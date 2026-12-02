@@ -1,0 +1,419 @@
+from datetime import date
+from decimal import Decimal
+
+from django import forms
+from django.utils import timezone
+
+from .models import ZERO, Account, Budget, Category, Tag, Transaction
+from .domain.formatting import (
+    currency_decimal_places,
+    currency_precision_message,
+    has_currency_precision,
+)
+
+
+class StyledFormMixin:
+    """Adds the project's CSS classes to every widget (keeps templates simple)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            widget = field.widget
+            if isinstance(widget, (forms.RadioSelect, forms.CheckboxSelectMultiple)):
+                continue
+            if isinstance(widget, forms.CheckboxInput):
+                css = "checkbox"
+            elif isinstance(widget, forms.Select):
+                css = "input select"
+            else:
+                css = "input"
+            widget.attrs["class"] = f"{css} {widget.attrs.get('class', '')}".strip()
+
+
+class SearchableSelect(forms.Select):
+    def __init__(self, *args, **kwargs):
+        attrs = kwargs.get("attrs") or {}
+        attrs["data-searchable-select"] = "true"
+        kwargs["attrs"] = attrs
+        super().__init__(*args, **kwargs)
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex, attrs)
+        if value:
+            option["attrs"]["data-decimal-places"] = currency_decimal_places(str(value))
+        return option
+
+
+class AccountSelect(forms.Select):
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex, attrs)
+        account = getattr(value, "instance", None)
+        if account is not None:
+            option["attrs"]["data-decimal-places"] = currency_decimal_places(account.currency)
+        return option
+
+
+class UserFormMixin:
+    """Forms that need to know the current user receive it as ``user=``."""
+
+    def __init__(self, *args, user=None, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+
+# ---------------------------------------------------------------------------
+# Accounts
+# ---------------------------------------------------------------------------
+class AccountForm(UserFormMixin, StyledFormMixin, forms.ModelForm):
+    opening_balance = forms.DecimalField(
+        max_digits=14,
+        decimal_places=4,
+        initial=ZERO,
+        help_text="In the selected currency. Use a negative number for credit card debt.",
+    )
+
+    class Meta:
+        model = Account
+        fields = ["name", "kind", "currency", "credit_limit"]
+        widgets = {
+            "name": forms.TextInput(attrs={"placeholder": "e.g. Main bank account"}),
+            "currency": SearchableSelect,
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._original_kind = self.instance.kind
+        self.fields["currency"].required = False
+        self.fields["currency"].initial = self.instance.currency or Account.Currency.USD
+        self.fields["credit_limit"].help_text = "In the selected currency. Cash accounts must use 0."
+        self._set_amount_precision(self.instance.currency or Account.Currency.USD)
+        if self.instance.pk:
+            # The balance is changed by transactions only (encapsulation).
+            del self.fields["opening_balance"]
+
+    def _set_amount_precision(self, currency):
+        places = currency_decimal_places(currency)
+        step = "1" if places == 0 else f"0.{'0' * (places - 1)}1"
+        for name in ("opening_balance", "credit_limit"):
+            field = self.fields.get(name)
+            if field:
+                field.widget.attrs["step"] = step
+                field.widget.attrs["placeholder"] = f"0.{('0' * places)}" if places else "0"
+
+    def clean_name(self):
+        name = self.cleaned_data["name"].strip()
+        duplicates = Account.objects.filter(owner=self.user, name__iexact=name).exclude(pk=self.instance.pk)
+        if duplicates.exists():
+            raise forms.ValidationError("You already have an account with this name.")
+        return name
+
+    def clean_currency(self):
+        return self.cleaned_data.get("currency") or (
+            self.instance.currency if self.instance.pk else Account.Currency.USD
+        )
+
+    def clean(self):
+        cleaned = super().clean()
+        kind = cleaned.get("kind")
+        limit = cleaned.get("credit_limit") or ZERO
+        if kind == Account.Kind.CASH and limit > 0:
+            self.add_error("credit_limit", "Cash accounts cannot have an overdraft or credit limit.")
+            return cleaned
+        balance = cleaned.get("opening_balance") if not self.instance.pk else self.instance.balance
+        currency = cleaned.get("currency")
+        for field_name in ("opening_balance", "credit_limit"):
+            value = cleaned.get(field_name)
+            if value is not None and currency and not has_currency_precision(value, currency):
+                self.add_error(field_name, currency_precision_message(currency))
+        if balance is not None and balance + limit < 0:
+            self.add_error(
+                "credit_limit" if self.instance.pk else "opening_balance",
+                "The balance cannot be lower than the overdraft / credit limit allows.",
+            )
+        if (
+            self.instance.pk
+            and currency != self.instance.currency
+            and self.instance.transactions.exists()
+        ):
+            self.add_error("currency", "The currency cannot change after transactions have been recorded.")
+        return cleaned
+
+    def save(self, commit=True):
+        account = super().save(commit=False)
+        account.owner = self.user
+        if account.pk and account.kind != self._original_kind:
+            account.__class__ = Account
+        if not account.pk:
+            account.balance = self.cleaned_data.get("opening_balance") or ZERO
+        if commit:
+            account.save()
+        return account
+
+
+# ---------------------------------------------------------------------------
+# Categories
+# ---------------------------------------------------------------------------
+class CategoryForm(UserFormMixin, StyledFormMixin, forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ["name", "kind", "icon", "color"]
+        widgets = {
+            "color": forms.TextInput(attrs={"type": "color", "class": "color-input"}),
+            "icon": forms.TextInput(
+                attrs={
+                    "placeholder": "Choose an emoji or type your own",
+                    "maxlength": 8,
+                }
+            ),
+        }
+
+    def __init__(self, *args, default=False, **kwargs):
+        # ``default=True`` is used by administrators editing shared categories.
+        self.is_default = default
+        super().__init__(*args, **kwargs)
+
+    def clean(self):
+        cleaned = super().clean()
+        name, kind = cleaned.get("name"), cleaned.get("kind")
+        if name and kind:
+            owner = None if self.is_default else self.user
+            clash = Category.objects.filter(owner=owner, name__iexact=name.strip(), kind=kind)
+            if clash.exclude(pk=self.instance.pk).exists():
+                self.add_error("name", "A category with this name and type already exists.")
+        if self.instance.pk and kind and kind != self.instance.kind and self.instance.transactions.exists():
+            self.add_error("kind", "The type cannot change while transactions use this category.")
+        return cleaned
+
+    def save(self, commit=True):
+        category = super().save(commit=False)
+        category.owner = None if self.is_default else self.user
+        category.name = category.name.strip()
+        if commit:
+            category.save()
+        return category
+
+
+# ---------------------------------------------------------------------------
+# Transactions
+# ---------------------------------------------------------------------------
+class CategorySelect(forms.Select):
+    """A <select> whose options carry ``data-kind`` so JavaScript can filter them."""
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex, attrs)
+        instance = getattr(value, "instance", None)
+        if instance is not None:
+            option["attrs"]["data-kind"] = instance.kind
+        return option
+
+
+class AccountChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return f"{obj.name} ({obj.currency})"
+
+
+class TransactionForm(UserFormMixin, StyledFormMixin, forms.ModelForm):
+    tags_text = forms.CharField(
+        label="Tags",
+        required=False,
+        help_text="Optional, separated by commas – e.g. travel, work",
+        widget=forms.TextInput(attrs={"placeholder": "travel, work"}),
+    )
+
+    class Meta:
+        model = Transaction
+        fields = ["kind", "amount", "date", "description", "account", "category", "note"]
+        widgets = {
+            "kind": forms.RadioSelect(attrs={"class": "segmented-input"}),
+            "amount": forms.NumberInput(attrs={"step": "0.01", "min": "0.01", "placeholder": "0.00"}),
+            "date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "description": forms.TextInput(attrs={"placeholder": "e.g. Weekly groceries"}),
+            "category": CategorySelect,
+            "note": forms.Textarea(attrs={"rows": 3, "placeholder": "Anything worth remembering…"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["amount"].help_text = "Uses the currency of the selected account."
+        self.fields["kind"].choices = Transaction.Kind.choices
+        self.fields["account"] = AccountChoiceField(
+            queryset=Account.objects.filter(owner=self.user), widget=AccountSelect()
+        )
+        self.fields["account"].empty_label = "Choose an account"
+        self.fields["category"].queryset = Category.objects.available_to(self.user)
+        self.fields["category"].empty_label = "Choose a category"
+        self.fields["date"].widget.attrs["max"] = timezone.localdate().isoformat()
+        if self.instance.pk:
+            self.fields["tags_text"].initial = ", ".join(t.name for t in self.instance.tags.all())
+
+    def clean_description(self):
+        return self.cleaned_data["description"].strip()
+
+    def clean_tags_text(self):
+        raw = self.cleaned_data.get("tags_text", "")
+        names = []
+        for part in raw.split(","):
+            name = part.strip().lower()
+            if not name:
+                continue
+            if len(name) > 30:
+                raise forms.ValidationError("Each tag can be at most 30 characters long.")
+            if name not in names:
+                names.append(name)
+        if len(names) > 8:
+            raise forms.ValidationError("Use at most 8 tags.")
+        return names
+
+    def clean(self):
+        cleaned = super().clean()
+        kind, category = cleaned.get("kind"), cleaned.get("category")
+        if kind and category and category.kind != kind:
+            self.add_error(
+                "category", f"Pick an {Transaction.Kind(kind).label.lower()} category for this transaction."
+            )
+        account, amount = cleaned.get("account"), cleaned.get("amount")
+        if account and amount is not None and not has_currency_precision(amount, account.currency):
+            self.add_error("amount", currency_precision_message(account.currency))
+        return cleaned
+
+    def tag_objects(self) -> list[Tag]:
+        return [
+            Tag.objects.get_or_create(owner=self.user, name=name)[0]
+            for name in self.cleaned_data.get("tags_text", [])
+        ]
+
+
+# ---------------------------------------------------------------------------
+# Budgets
+# ---------------------------------------------------------------------------
+class MonthField(forms.DateField):
+    """Accepts ``YYYY-MM`` from an <input type="month"> and returns the 1st of that month."""
+
+    widget = forms.DateInput(attrs={"type": "month"}, format="%Y-%m")
+    input_formats = ["%Y-%m", "%Y-%m-%d"]
+
+    def to_python(self, value):
+        result = super().to_python(value)
+        return result.replace(day=1) if result else result
+
+
+class BudgetForm(UserFormMixin, StyledFormMixin, forms.ModelForm):
+    month = MonthField()
+
+    class Meta:
+        model = Budget
+        fields = ["category", "currency", "month", "limit", "policy"]
+        widgets = {
+            "currency": SearchableSelect,
+            "limit": forms.NumberInput(attrs={"step": "0.01", "min": "0.01", "placeholder": "0.00"}),
+            "policy": forms.RadioSelect,
+        }
+        labels = {"limit": "Monthly limit"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["category"].queryset = Category.objects.available_to(self.user).expenses()
+        self.fields["category"].empty_label = "Choose an expense category"
+        self.fields["currency"].required = False
+        self.fields["currency"].initial = self.instance.currency or Account.Currency.USD
+        self._set_limit_precision(self.instance.currency or Account.Currency.USD)
+
+    def _set_limit_precision(self, currency):
+        places = currency_decimal_places(currency)
+        step = "1" if places == 0 else f"0.{'0' * (places - 1)}1"
+        self.fields["limit"].widget.attrs.update(
+            step=step,
+            min=step,
+            placeholder=f"0.{('0' * places)}" if places else "0",
+        )
+
+    def clean_currency(self):
+        return self.cleaned_data.get("currency") or (
+            self.instance.currency if self.instance.pk else Account.Currency.USD
+        )
+
+    def clean(self):
+        cleaned = super().clean()
+        category, month, currency = (
+            cleaned.get("category"),
+            cleaned.get("month"),
+            cleaned.get("currency"),
+        )
+        limit = cleaned.get("limit")
+        if currency and limit is not None and not has_currency_precision(limit, currency):
+            self.add_error("limit", currency_precision_message(currency))
+        if category and month and currency:
+            clash = Budget.objects.filter(
+                owner=self.user, category=category, month=month, currency=currency
+            )
+            if clash.exclude(pk=self.instance.pk).exists():
+                self.add_error(
+                    "category",
+                    f"You already have a {category.name} budget in {currency} for {month:%B %Y}.",
+                )
+        return cleaned
+
+    def save(self, commit=True):
+        budget = super().save(commit=False)
+        budget.owner = self.user
+        if commit:
+            budget.save()
+        return budget
+
+
+# ---------------------------------------------------------------------------
+# Search / filter form
+# ---------------------------------------------------------------------------
+class TransactionFilterForm(UserFormMixin, StyledFormMixin, forms.Form):
+    SORT_CHOICES = [
+        ("-date", "Newest first"),
+        ("date", "Oldest first"),
+        ("-amount", "Largest amount"),
+        ("amount", "Smallest amount"),
+        ("description", "Description A–Z"),
+    ]
+
+    q = forms.CharField(
+        required=False,
+        label="Search",
+        widget=forms.TextInput(attrs={"placeholder": "Search description, note or tag…", "type": "search"}),
+    )
+    kind = forms.ChoiceField(required=False, choices=[("", "All types")] + Transaction.Kind.choices)
+    currency = forms.ChoiceField(
+        required=False,
+        choices=[("", "All currencies")] + list(Account.Currency.choices),
+    )
+    category = forms.ModelChoiceField(required=False, queryset=Category.objects.none(), empty_label="All categories")
+    account = forms.ModelChoiceField(required=False, queryset=Account.objects.none(), empty_label="All accounts")
+    date_from = forms.DateField(required=False, label="From", widget=forms.DateInput(attrs={"type": "date"}))
+    date_to = forms.DateField(required=False, label="To", widget=forms.DateInput(attrs={"type": "date"}))
+    min_amount = forms.DecimalField(required=False, min_value=Decimal("0"), label="Min amount")
+    max_amount = forms.DecimalField(required=False, min_value=Decimal("0"), label="Max amount")
+    sort = forms.ChoiceField(required=False, choices=SORT_CHOICES)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["category"].queryset = Category.objects.available_to(self.user)
+        self.fields["account"].queryset = Account.objects.filter(owner=self.user)
+        amount_help = "Compared in each transaction's account currency; filter by currency for a single unit."
+        self.fields["min_amount"].help_text = amount_help
+        self.fields["max_amount"].help_text = amount_help
+
+    def clean(self):
+        cleaned = super().clean()
+        start, end = cleaned.get("date_from"), cleaned.get("date_to")
+        if start and end and start > end:
+            self.add_error("date_to", "The end date must be after the start date.")
+        low, high = cleaned.get("min_amount"), cleaned.get("max_amount")
+        if low is not None and high is not None and low > high:
+            self.add_error("max_amount", "The maximum must be larger than the minimum.")
+        return cleaned
+
+
+def parse_month(value: str | None, default: date) -> date:
+    """Parse ``YYYY-MM`` from a query string; fall back to ``default`` if invalid."""
+    try:
+        year, month = (int(part) for part in (value or "").split("-"))
+        return date(year, month, 1)
+    except (TypeError, ValueError):
+        return default.replace(day=1)

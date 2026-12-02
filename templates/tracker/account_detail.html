@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load tracker_extras %}
+{% block title %}{{ object.name }}{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% url 'account-list' %}">{% icon "chevron-left" 16 %} All accounts</a>
+
+<div class="page-header">
+  <div class="header-with-icon">
+    <span class="account-chip-icon acc-{{ object.kind }} big">{% icon object.icon 26 %}</span>
+    <div>
+      <span class="eyebrow">{{ object.type_label }}</span>
+      <h1>{{ object.name }}</h1>
+      <p class="muted">{{ object.limit_description }}</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <a class="btn btn-ghost" href="{% url 'account-update' object.pk %}">{% icon "edit" 16 %} Edit</a>
+    <a class="btn btn-danger-ghost" href="{% url 'account-delete' object.pk %}">{% icon "trash" 16 %} Delete</a>
+  </div>
+</div>
+
+<section class="kpis kpis-3">
+  <div class="card kpi">
+    <span class="kpi-icon kpi-net">{% icon "wallet" %}</span>
+    <div><small>Balance · {{ object.currency }}</small><strong class="{% if object.is_overdrawn %}amount-expense{% endif %}">{{ object.balance|money_in:object.currency }}</strong></div>
+  </div>
+  <div class="card kpi">
+    <span class="kpi-icon kpi-income">{% icon "check" %}</span>
+    <div><small>Available to spend</small><strong>{{ object.available_funds|money_in:object.currency }}</strong>
+      {% if object.kind == "credit" %}<span class="kpi-note">{{ object.utilisation }}% of limit used</span>{% endif %}
+    </div>
+  </div>
+  <div class="card kpi">
+    <span class="kpi-icon kpi-budget">{% icon "list" %}</span>
+    <div><small>Transactions</small><strong>{{ txn_count }}</strong>
+      <span class="kpi-note"><span class="text-income">+{{ totals.income|default:0|money_in:object.currency }}</span> · <span class="text-expense">-{{ totals.expense|default:0|money_in:object.currency }}</span></span>
+    </div>
+  </div>
+</section>
+
+<div class="card">
+  <div class="card-head">
+    <h2>Latest transactions</h2>
+    {% if txn_count %}<a class="link" href="{% url 'transaction-list' %}?account={{ object.pk }}">See all {{ txn_count }}</a>{% endif %}
+  </div>
+  <div class="txn-list">
+    {% for t in transactions %}
+      {% include "includes/transaction_item.html" with t=t %}
+    {% empty %}
+      <p class="muted center pad">No transactions in this account yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

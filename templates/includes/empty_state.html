@@ -1,0 +1,6 @@
+{% load tracker_extras %}<div class="empty">
+  <div class="empty-icon">{% icon icon_name|default:"sparkles" 28 %}</div>
+  <h3>{{ title }}</h3>
+  {% if text %}<p>{{ text }}</p>{% endif %}
+  {% if action_url %}<a class="btn btn-primary" href="{{ action_url }}">{% icon "plus" 16 %} {{ action_label }}</a>{% endif %}
+</div>

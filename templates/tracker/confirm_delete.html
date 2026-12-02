@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load tracker_extras %}
+{% block title %}Delete {{ kind_label }}{% endblock %}
+
+{% block content %}
+<div class="confirm-wrap">
+  <div class="card confirm-card">
+    <span class="confirm-icon">{% icon "trash" 26 %}</span>
+    <h1>Delete this {{ kind_label }}?</h1>
+    <p class="confirm-name">“{{ object }}”</p>
+    {% if consequence %}<p class="muted">{{ consequence }}</p>{% endif %}
+    <p class="muted"><strong>This cannot be undone.</strong></p>
+    <form method="post" class="confirm-actions">
+      {% csrf_token %}
+      <a class="btn btn-ghost" href="{{ cancel_url }}">Cancel</a>
+      <button class="btn btn-danger" type="submit">{% icon "trash" 16 %} Yes, delete</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load tracker_extras %}
+{% block title %}Create account{% endblock %}
+
+{% block public_content %}
+<section class="auth">
+  <div class="card auth-card">
+    <div class="auth-head">
+      <span class="brand-mark brand-mark-lg">B</span>
+      <h1>Create your account</h1>
+      <p class="muted">It takes less than a minute.</p>
+    </div>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "includes/form_errors.html" %}
+      <div class="grid-2">
+        {% include "includes/field.html" with field=form.first_name %}
+        {% include "includes/field.html" with field=form.username %}
+      </div>
+      {% include "includes/field.html" with field=form.email %}
+      {% include "includes/field.html" with field=form.password1 %}
+      {% include "includes/field.html" with field=form.password2 %}
+      <button class="btn btn-primary btn-block btn-lg" type="submit">Create account</button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+  </div>
+</section>
+{% endblock %}

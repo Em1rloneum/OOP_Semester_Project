@@ -1,0 +1,137 @@
+# BudgetWise – Personal Expense & Budget Tracker
+
+A Django web application for tracking income and expenses across several
+accounts (cash, bank, credit card) and staying on budget with monthly
+spending limits. Built as the semester project for **Object-Oriented
+Programming with Python**.
+
+| Document | What it covers |
+|---|---|
+| [`docs/OOP_REPORT.md`](docs/OOP_REPORT.md) | The four OOP pillars in this project, models and relationships, business rules |
+| [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md) | The latest test run and which requirement each test covers |
+
+---
+
+## Features
+
+- **Accounts** – Cash, bank account (with overdraft) and credit card (with credit limit). Choose from a searchable list of active ISO 4217 currencies per account; amounts honor each currency's minor-unit precision, and balances, budgets and reports stay separate without implicit conversion.
+- **Transactions** – Record income and expenses with category, account, date, tags and notes. Amounts use the account currency, and exports include the currency code.
+- **Budgets** – A monthly limit per expense category and currency, with three policies:
+  *Strict* (blocks overspending), *Flexible* (warns) and *Rollover* (adds last month's unspent money).
+- **Dashboard** – Monthly totals, savings rate, a spending-by-category donut chart, a 6-month trend chart, budget progress and recent activity.
+- **Search, filter and sort** – By text, type, category, account, date range and amount. Results can be exported to **CSV** or **JSON**.
+- **Categories** – Shared default categories (managed by administrators) plus each user's own. Pick a suggested emoji or type a custom one.
+- **Users and roles** – Register, log in and log out. Regular users only ever see their own data. Administrators get an **Admin panel** (default categories, usage overview) and the Django admin.
+- **UI** – Responsive layout (phone to desktop), light and dark mode, toast messages, confirmation pages before deleting, and clear validation errors.
+
+## Tech stack
+
+- Python 3.12+ (tested with 3.13)
+- Django 5.2
+- SQLite (Django's default relational database)
+- Plain HTML templates, CSS and a small amount of vanilla JavaScript – no front-end framework
+
+---
+
+## Installation
+
+```bash
+# 1. Get the code
+git clone <repository-url> budgetwise
+cd budgetwise
+
+# 2. Create and activate a virtual environment
+python -m venv .venv
+# Windows (PowerShell):
+.venv\Scripts\Activate.ps1
+# macOS / Linux:
+source .venv/bin/activate
+
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. Create the database (also creates the default categories)
+python manage.py migrate
+
+# 5. (Optional) Load demo users and four months of sample data
+python manage.py seed_demo
+```
+
+## Running the application
+
+```bash
+python manage.py runserver
+```
+
+Open <http://127.0.0.1:8000/>.
+
+If you ran `seed_demo`, you can log in with:
+
+| Username | Password | Role |
+|---|---|---|
+| `demo` | `demo12345` | Regular user with sample data |
+| `admin` | `admin12345` | Administrator (Admin panel + Django admin at `/admin/`) |
+
+These are demo credentials for local use only. To create your own
+administrator, run `python manage.py createsuperuser`.
+`python manage.py seed_demo --reset` recreates the demo data.
+
+## Running the tests
+
+```bash
+python manage.py test
+```
+
+There are 94 tests covering models, business rules, OOP behaviour, views,
+access control, search and export. See [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md).
+
+## Configuration
+
+Settings are read from environment variables, with safe defaults for local
+development:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | development key | **Must** be set in production |
+| `DJANGO_DEBUG` | `1` | Set to `0` in production |
+| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host names |
+| `DJANGO_TIME_ZONE` | `UTC` | e.g. `Asia/Tashkent`, `Europe/London` |
+
+---
+
+## Project structure
+
+```
+config/                 Django project (settings, root URLs)
+tracker/                Main app
+  models.py             Account hierarchy, Category, Tag, Transaction, Budget
+  domain/               Business logic as plain Python classes
+    policies.py         BudgetPolicy (abstract) + Strict / Warning / Rollover
+    services.py         TransactionService – enforces all money rules
+    reports.py          MonthlySummary – dashboard calculations
+    exporters.py        TransactionExporter (abstract) + CSV / JSON
+    exceptions.py       BusinessRuleError hierarchy
+  filters.py            TransactionFilter – search, filter, sort
+  forms.py              ModelForms with validation
+  views.py              Thin class-based views
+  migrations/           Schema + default categories data migration
+  management/commands/  seed_demo
+  tests/                Model, policy, service, view and exporter tests
+users/                  Registration, login/logout, onboarding
+templates/              Django templates (base layout, pages, partials)
+static/                 CSS and JavaScript
+docs/                   OOP report and test results
+```
+
+## Main pages
+
+| Page | URL | Access |
+|---|---|---|
+| Landing page | `/` | Everyone |
+| Register / Log in | `/auth/register/`, `/auth/login/` | Everyone |
+| Dashboard | `/dashboard/` | Logged-in users |
+| Transactions (search/filter/sort, export) | `/transactions/` | Logged-in users |
+| Transaction detail / create / edit / delete | `/transactions/<id>/…` | Owner only |
+| Accounts, Categories, Budgets | `/accounts/`, `/categories/`, `/budgets/` | Logged-in users (own data) |
+| Admin panel | `/manage/` | Administrators only |
+| Django admin | `/admin/` | Administrators only |

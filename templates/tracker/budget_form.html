@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load tracker_extras %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% url 'budget-list' %}">{% icon "chevron-left" 16 %} Budgets</a>
+
+<div class="card form-card form-card-narrow">
+  <div class="form-card-head">
+    <h1>{{ title }}</h1>
+    <p class="muted">Set a monthly limit for one expense category.</p>
+  </div>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    {% include "includes/field.html" with field=form.category %}
+    <div class="grid-2">
+      {% include "includes/field.html" with field=form.month %}
+      {% include "includes/field.html" with field=form.limit %}
+    </div>
+
+    <fieldset class="field">
+      <legend>How strict should it be?<span class="req">*</span></legend>
+      <div class="choice-cards">
+        {% for radio in form.policy %}
+          <label class="choice-card">
+            {{ radio.tag }}
+            <span class="choice-body">
+              <strong>{{ radio.choice_label }}</strong>
+              <small>
+                {% if radio.data.value == "strict" %}Blocks expenses that would go over the limit.
+                {% elif radio.data.value == "warning" %}Allows overspending, but warns you.
+                {% else %}Adds last month's unspent money to this month.{% endif %}
+              </small>
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+      {% for error in form.policy.errors %}<small class="error-text">{{ error }}</small>{% endfor %}
+    </fieldset>
+
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{% url 'budget-list' %}">Cancel</a>
+      <button class="btn btn-primary" type="submit">{% icon "check" 16 %} Save budget</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

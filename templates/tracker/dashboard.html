@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% load tracker_extras %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Dashboard</span>
+    <h1>Hi, {{ user.get_short_name|default:user.username }} 👋</h1>
+    <p class="muted">Here is how {{ summary.month|date:"F Y" }} is going.</p>
+  </div>
+  <div class="month-switch" role="group" aria-label="Choose month">
+    <a class="icon-btn" href="?month={{ summary.previous_month|date:'Y-m' }}" aria-label="Previous month">{% icon "chevron-left" %}</a>
+    <span class="month-label">{% icon "calendar" 16 %} {{ summary.month|date:"F Y" }}</span>
+    {% if summary.next_month %}
+      <a class="icon-btn" href="?month={{ summary.next_month|date:'Y-m' }}" aria-label="Next month">{% icon "chevron-right" %}</a>
+    {% else %}
+      <span class="icon-btn disabled" aria-hidden="true">{% icon "chevron-right" %}</span>
+    {% endif %}
+  </div>
+</div>
+
+{% if not has_accounts %}
+  {% url 'account-create' as create_url %}
+  {% include "includes/empty_state.html" with icon_name="wallet" title="Add your first account" text="Accounts are where your money lives – a wallet, a bank account or a credit card." action_url=create_url action_label="Add account" %}
+{% else %}
+
+{% for currency in summary.currency_summaries %}
+<section class="currency-report">
+  <div class="card">
+    <div class="card-head">
+      <h2>{{ currency.currency }} overview</h2>
+    </div>
+    <section class="kpis">
+      <div class="card kpi">
+        <span class="kpi-icon kpi-income">{% icon "arrow-down" %}</span>
+        <div><small>Income</small><strong class="amount-income">{{ currency.total_income|money_in:currency.currency }}</strong></div>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-icon kpi-expense">{% icon "arrow-up" %}</span>
+        <div><small>Expenses</small><strong class="amount-expense">{{ currency.total_expenses|money_in:currency.currency }}</strong></div>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-icon kpi-net">{% icon "trend" %}</span>
+        <div>
+          <small>Net savings</small>
+          <strong>{{ currency.net|signed_money_in:currency.currency }}</strong>
+          {% if currency.total_income %}<span class="kpi-note">{{ currency.savings_rate }}% of income saved</span>{% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="grid-dashboard">
+  <div class="card">
+    <div class="card-head">
+      <h2>Spending by category · {{ currency.currency }}</h2>
+      <a class="link" href="{% url 'transaction-list' %}?kind=expense&date_from={{ summary.month|date:'Y-m-d' }}">See all</a>
+    </div>
+    {% if currency.spending_by_category %}
+      <div class="donut-wrap">
+        <div class="donut" style="background: {{ currency.donut_gradient }}">
+          <span><small>Spent</small><strong>{{ currency.total_expenses|money_in:currency.currency }}</strong></span>
+        </div>
+        <ul class="legend">
+          {% for row in currency.spending_by_category|slice:":6" %}
+            <li>
+              <span class="dot" style="--c: {{ row.color }}"></span>
+              <span class="legend-name">{{ row.icon }} {{ row.name }}</span>
+              <span class="legend-value">{{ row.total|money_in:currency.currency }}</span>
+              <span class="legend-pct">{{ row.percent }}%</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% else %}
+      <p class="muted center pad">No {{ currency.currency }} expenses recorded for {{ summary.month|date:"F" }} yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>Last 6 months · {{ currency.currency }}</h2>
+      <div class="chart-legend"><span class="dot" style="--c: var(--income)"></span> Income <span class="dot" style="--c: var(--expense)"></span> Expenses</div>
+    </div>
+    <div class="bars">
+      {% for m in currency.trend %}
+        <div class="bar-group {% if m.month == summary.month %}is-current{% endif %}">
+          <div class="bar-pair">
+            <span class="bar bar-income" style="height: {{ m.income_pct }}%" title="Income {{ m.income|money_in:currency.currency }}"></span>
+            <span class="bar bar-expense" style="height: {{ m.expense_pct }}%" title="Expenses {{ m.expense|money_in:currency.currency }}"></span>
+          </div>
+          <small>{{ m.month|date:"M" }}</small>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  </section>
+</section>
+{% endfor %}
+
+<section class="kpis">
+  <div class="card kpi">
+    <span class="kpi-icon kpi-budget">{% icon "target" %}</span>
+    <div>
+      <small>Budgets</small>
+      <strong>{{ summary.budgets|length }} set</strong>
+      {% if summary.budgets_over_limit %}
+        <span class="kpi-note text-expense">{{ summary.budgets_over_limit }} over limit</span>
+      {% elif summary.budgets %}
+        <span class="kpi-note text-income">All on track</span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="grid-dashboard">
+  <div class="card">
+    <div class="card-head">
+      <h2>Budgets</h2>
+      <a class="link" href="{% url 'budget-list' %}?month={{ summary.month|date:'Y-m' }}">Manage</a>
+    </div>
+    {% for budget in summary.budgets %}
+      <div class="budget-row">
+        <div class="budget-row-top">
+          <span>{{ budget.category.icon }} {{ budget.category.name }} <small class="muted">{{ budget.currency }}</small></span>
+          <span class="muted">{{ budget.spent|money_in:budget.currency }} / {{ budget.allowance|money_in:budget.currency }}</span>
+        </div>
+        <div class="progress progress-{{ budget.status }}"><span style="width: {{ budget.percent_used|clamp_percent }}%"></span></div>
+      </div>
+    {% empty %}
+      <div class="mini-empty">
+        <p class="muted">No budgets for this month.</p>
+        <a class="btn btn-soft btn-sm" href="{% url 'budget-create' %}?month={{ summary.month|date:'Y-m' }}">{% icon "plus" 14 %} Set a budget</a>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>Recent activity</h2>
+      <a class="link" href="{% url 'transaction-list' %}">View all</a>
+    </div>
+    <div class="txn-list">
+      {% for t in summary.recent_transactions %}
+        {% include "includes/transaction_item.html" with t=t show_account=True %}
+      {% empty %}
+        <div class="mini-empty">
+          <p class="muted">Nothing recorded in {{ summary.month|date:"F" }}.</p>
+          <a class="btn btn-soft btn-sm" href="{% url 'transaction-create' %}">{% icon "plus" 14 %} Add transaction</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Accounts</h2>
+    <a class="link" href="{% url 'account-list' %}">Manage</a>
+  </div>
+  <div class="account-strip">
+    {% for account in accounts %}
+      <a class="account-chip" href="{{ account.get_absolute_url }}">
+        <span class="account-chip-icon acc-{{ account.kind }}">{% icon account.icon 18 %}</span>
+        <span><small>{{ account.name }} · {{ account.currency }}</small><strong class="{% if account.is_overdrawn %}text-expense{% endif %}">{{ account.balance|money_in:account.currency }}</strong></span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

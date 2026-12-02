@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load tracker_extras %}
+{% block title %}Budgets{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Planning</span>
+    <h1>Budgets</h1>
+    <p class="muted">Monthly spending limits per category.</p>
+  </div>
+  <div class="header-actions">
+    <div class="month-switch" role="group" aria-label="Choose month">
+      <a class="icon-btn" href="?month={{ previous_month|date:'Y-m' }}" aria-label="Previous month">{% icon "chevron-left" %}</a>
+      <span class="month-label">{% icon "calendar" 16 %} {{ month|date:"F Y" }}</span>
+      <a class="icon-btn" href="?month={{ next_month|date:'Y-m' }}" aria-label="Next month">{% icon "chevron-right" %}</a>
+    </div>
+    <a class="btn btn-primary" href="{% url 'budget-create' %}?month={{ month|date:'Y-m' }}">{% icon "plus" 16 %} New budget</a>
+  </div>
+</div>
+
+{% if budgets %}
+  {% for group in currency_groups %}
+    <div class="card budget-total">
+      <div class="budget-total-text">
+        <small>Total for {{ month|date:"F" }} · {{ group.currency }}</small>
+        <strong>{{ group.total_spent|money_in:group.currency }} <span class="muted">of {{ group.total_limit|money_in:group.currency }}</span></strong>
+      </div>
+      <div class="progress progress-lg progress-{% if group.total_percent > 100 %}over{% elif group.total_percent >= 80 %}warning{% else %}ok{% endif %}"><span style="width: {{ group.total_percent|clamp_percent }}%"></span></div>
+      <small class="muted">{{ group.total_percent }}% used</small>
+    </div>
+  {% endfor %}
+
+  <div class="budget-grid">
+    {% for b in budgets %}
+      <div class="card budget-card status-{{ b.status }}">
+        <div class="budget-card-head">
+          <span class="cat-icon" style="--c: {{ b.category.color }}">{{ b.category.icon }}</span>
+          <div>
+            <h3>{{ b.category.name }}</h3>
+            <span class="badge badge-policy-{{ b.policy }}">{{ b.get_policy_display }}</span>
+          </div>
+          <span class="status-pill status-pill-{{ b.status }}">
+            {% if b.status == "over" %}Over budget{% elif b.status == "warning" %}Almost there{% else %}On track{% endif %}
+          </span>
+        </div>
+        <div class="budget-numbers">
+          <strong>{{ b.spent|money_in:b.currency }}</strong>
+          <span class="muted">of {{ b.allowance|money_in:b.currency }}</span>
+        </div>
+        <div class="progress progress-{{ b.status }}"><span style="width: {{ b.percent_used|clamp_percent }}%"></span></div>
+        <div class="budget-card-foot">
+          {% if b.remaining >= 0 %}
+            <span>{{ b.remaining|money_in:b.currency }} left</span>
+          {% else %}
+            <span class="text-expense">{{ b.remaining|money_in:b.currency }} over</span>
+          {% endif %}
+          {% if b.carried_over > 0 %}<span class="muted" title="Unspent money carried over from last month">+{{ b.carried_over|money_in:b.currency }} rolled over</span>{% endif %}
+          <span class="row-actions">
+            <a class="icon-btn icon-btn-sm" href="{% url 'transaction-list' %}?category={{ b.category.pk }}&kind=expense&date_from={{ b.month|date:'Y-m-d' }}" aria-label="See transactions">{% icon "list" 16 %}</a>
+            <a class="icon-btn icon-btn-sm" href="{% url 'budget-update' b.pk %}" aria-label="Edit budget">{% icon "edit" 16 %}</a>
+            <a class="icon-btn icon-btn-sm danger" href="{% url 'budget-delete' b.pk %}" aria-label="Delete budget">{% icon "trash" 16 %}</a>
+          </span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  {% url 'budget-create' as create_url %}
+  {% include "includes/empty_state.html" with icon_name="target" title="No budgets for this month" text="Set a spending limit for a category and choose how strict it should be." action_url=create_url action_label="Create a budget" %}
+{% endif %}
+
+<section class="policy-explainer">
+  <h2>Budget types</h2>
+  <div class="policy-cards">
+    <div class="card policy-card"><span class="badge badge-policy-strict">Strict</span><p>Blocks any expense that would go over the limit.</p></div>
+    <div class="card policy-card"><span class="badge badge-policy-warning">Flexible</span><p>Lets you go over the limit, but warns you when you do.</p></div>
+    <div class="card policy-card"><span class="badge badge-policy-rollover">Rollover</span><p>Flexible, plus last month's unspent money is added to this month.</p></div>
+  </div>
+</section>
+{% endblock %}

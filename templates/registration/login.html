@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load tracker_extras %}
+{% block title %}Log in{% endblock %}
+
+{% block public_content %}
+<section class="auth">
+  <div class="card auth-card">
+    <div class="auth-head">
+      <span class="brand-mark brand-mark-lg">B</span>
+      <h1>Welcome back</h1>
+      <p class="muted">Log in to see your dashboard.</p>
+    </div>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" role="alert">{% icon "alert" 20 %}<div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div></div>
+      {% endif %}
+      {% include "includes/field.html" with field=form.username %}
+      {% include "includes/field.html" with field=form.password %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-primary btn-block btn-lg" type="submit">Log in</button>
+    </form>
+    <p class="auth-switch">New here? <a href="{% url 'register' %}">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}

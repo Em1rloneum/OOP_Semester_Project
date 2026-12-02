@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load tracker_extras %}
+{% block title %}{% if object %}Edit transaction{% else %}New transaction{% endif %}{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'transaction-list' %}{% endif %}">{% icon "chevron-left" 16 %} Back</a>
+
+<div class="form-layout">
+  <div class="card form-card">
+    <div class="form-card-head">
+      <h1>{% if object %}Edit transaction{% else %}New transaction{% endif %}</h1>
+      <p class="muted">Balances and budgets update automatically when you save.</p>
+    </div>
+
+    <form method="post" novalidate data-transaction-form>
+      {% csrf_token %}
+      {% include "includes/form_errors.html" %}
+
+      <div class="segmented" role="radiogroup" aria-label="Transaction type">
+        {% for radio in form.kind %}
+          <label class="segment segment-{{ radio.data.value }}">
+            {{ radio.tag }}
+            <span>{% if radio.data.value == "expense" %}{% icon "arrow-up" 16 %}{% else %}{% icon "arrow-down" 16 %}{% endif %} {{ radio.choice_label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+
+      <div class="amount-field {% if form.amount.errors %}has-error{% endif %}">
+        <label for="{{ form.amount.id_for_label }}">Amount<span class="req">*</span></label>
+        <div class="amount-input">{{ form.amount }}</div>
+        {% for error in form.amount.errors %}<small class="error-text">{% icon "alert" 14 %} {{ error }}</small>{% endfor %}
+      </div>
+
+      {% include "includes/field.html" with field=form.description %}
+      <div class="grid-2">
+        {% include "includes/field.html" with field=form.category %}
+        {% include "includes/field.html" with field=form.account %}
+      </div>
+      <div class="grid-2">
+        {% include "includes/field.html" with field=form.date %}
+        {% include "includes/field.html" with field=form.tags_text %}
+      </div>
+      {% include "includes/field.html" with field=form.note %}
+
+      <div class="form-actions">
+        <a class="btn btn-ghost" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'transaction-list' %}{% endif %}">Cancel</a>
+        {% if not object %}
+          <button class="btn btn-ghost" type="submit" name="next" value="list">Save &amp; view list</button>
+        {% endif %}
+        <button class="btn btn-primary" type="submit">{% icon "check" 16 %} {% if object %}Save changes{% else %}Save transaction{% endif %}</button>
+      </div>
+    </form>
+  </div>
+
+  <aside class="form-aside">
+    <div class="card tip-card">
+      <h3>{% icon "info" 18 %} How the rules work</h3>
+      <ul>
+        <li><strong>Cash</strong> can't go below zero.</li>
+        <li><strong>Bank accounts</strong> may use their overdraft.</li>
+        <li><strong>Credit cards</strong> can spend up to their credit limit.</li>
+        <li><strong>Strict budgets</strong> block expenses over the limit; flexible ones just warn you.</li>
+      </ul>
+      <a class="link" href="{% url 'category-create' %}">Need a new category?</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}

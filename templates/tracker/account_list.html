@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load tracker_extras %}
+{% block title %}Accounts{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Setup</span>
+    <h1>Accounts</h1>
+    <p class="muted">Each account type follows its own spending rule.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'account-create' %}">{% icon "plus" 16 %} New account</a>
+</div>
+
+{% if accounts %}
+  <div class="summary-strip">
+    {% for totals in currency_totals %}
+      <span><small>Net worth · {{ totals.currency }}</small><strong class="{% if totals.net_worth < 0 %}amount-expense{% endif %}">{{ totals.net_worth|money_in:totals.currency }}</strong></span>
+      <span><small>Available · {{ totals.currency }}</small><strong>{{ totals.total_available|money_in:totals.currency }}</strong></span>
+    {% endfor %}
+    <span><small>Accounts</small><strong>{{ accounts|length }}</strong></span>
+  </div>
+
+  <div class="account-grid">
+    {% for account in accounts %}
+      <a class="card account-card acc-card-{{ account.kind }}" href="{{ account.get_absolute_url }}">
+        <div class="account-card-top">
+          <span class="account-chip-icon acc-{{ account.kind }}">{% icon account.icon 20 %}</span>
+          <span class="badge">{{ account.type_label }}</span>
+        </div>
+        <h3>{{ account.name }}</h3>
+        <p class="account-balance {% if account.is_overdrawn %}text-expense{% endif %}">{{ account.balance|money_in:account.currency }}</p>
+        <div class="account-card-foot">
+          <span>{{ account.limit_description }}</span>
+          <span>{{ account.txn_count }} transaction{{ account.txn_count|pluralize }}</span>
+        </div>
+        {% if account.kind == "credit" %}
+          <div class="progress progress-{% if account.utilisation >= 80 %}over{% elif account.utilisation >= 50 %}warning{% else %}ok{% endif %}" title="{{ account.utilisation }}% of the credit limit used"><span style="width: {{ account.utilisation }}%"></span></div>
+        {% endif %}
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  {% url 'account-create' as create_url %}
+  {% include "includes/empty_state.html" with icon_name="wallet" title="No accounts yet" text="Add a wallet, bank account or credit card." action_url=create_url action_label="Add account" %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% load tracker_extras %}<li class="cat-row">
+  <span class="cat-icon" style="--c: {{ c.color }}">{{ c.icon }}</span>
+  <span class="cat-row-main">
+    <strong>{{ c.name }}</strong>
+    <small class="muted">{% if c.is_default %}Default{% else %}Yours{% endif %} · {{ c.txn_count }} transaction{{ c.txn_count|pluralize }}</small>
+  </span>
+  {% if c.is_default %}
+    <span class="badge badge-muted" title="Managed by administrators">{% icon "lock" 12 %} Shared</span>
+  {% else %}
+    <span class="row-actions">
+      <a class="icon-btn icon-btn-sm" href="{% url 'category-update' c.pk %}" aria-label="Edit {{ c.name }}">{% icon "edit" 16 %}</a>
+      <a class="icon-btn icon-btn-sm danger" href="{% url 'category-delete' c.pk %}" aria-label="Delete {{ c.name }}">{% icon "trash" 16 %}</a>
+    </span>
+  {% endif %}
+</li>

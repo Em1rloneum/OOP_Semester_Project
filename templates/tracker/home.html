@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load tracker_extras %}
+{% block title %}Take control of your money{% endblock %}
+
+{% block public_content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="pill">{% icon "sparkles" 14 %} Personal finance, made simple</span>
+    <h1>Know where your money goes.<br><span class="gradient-text">Spend with a plan.</span></h1>
+    <p class="lead">
+      {{ APP_NAME }} tracks your income and expenses across cash, bank and credit card accounts,
+      and keeps you on budget with smart monthly limits.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="{% url 'register' %}">Create a free account</a>
+      <a class="btn btn-ghost btn-lg" href="{% url 'login' %}">I already have an account</a>
+    </div>
+  </div>
+
+  <div class="hero-preview" aria-hidden="true">
+    <div class="card preview-card">
+      <div class="preview-row">
+        <div><small class="muted">This month</small><strong class="preview-big">$1,840.20</strong><small class="amount-income">+12% saved</small></div>
+        <div class="donut donut-sm" style="background: conic-gradient(#22C55E 0 34%, #6366F1 34% 62%, #F97316 62% 80%, #0EA5E9 80% 100%)"><span></span></div>
+      </div>
+      <div class="budget-mini"><span>🛒 Groceries</span><div class="progress"><span style="width:64%"></span></div></div>
+      <div class="budget-mini"><span>🍔 Eating out</span><div class="progress progress-warning"><span style="width:86%"></span></div></div>
+      <div class="budget-mini"><span>🎬 Entertainment</span><div class="progress progress-over"><span style="width:100%"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="feature">
+    <span class="feature-icon">{% icon "wallet" 22 %}</span>
+    <h3>All your accounts</h3>
+    <p>Cash, bank accounts with overdrafts and credit cards – each with its own spending rules.</p>
+  </div>
+  <div class="feature">
+    <span class="feature-icon">{% icon "target" 22 %}</span>
+    <h3>Budgets that fit you</h3>
+    <p>Strict, flexible or rollover budgets per category. Get warned before you overspend.</p>
+  </div>
+  <div class="feature">
+    <span class="feature-icon">{% icon "search" 22 %}</span>
+    <h3>Find anything</h3>
+    <p>Search, filter and sort every transaction, then export the results to CSV or JSON.</p>
+  </div>
+</section>
+{% endblock %}

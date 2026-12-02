@@ -1,0 +1,115 @@
+{% load static tracker_extras %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ APP_NAME }}{% endblock %} · {{ APP_NAME }}</title>
+  <meta name="description" content="{{ APP_NAME }} – a personal expense and budget tracker.">
+  <script>
+    // Apply the saved (or system) colour theme before the page paints.
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem("bw-theme"); } catch (e) {}
+      if (!theme) theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%234f46e5'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>B</text></svg>">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% if user.is_authenticated %}is-app{% else %}is-public{% endif %}">
+{% if user.is_authenticated %}
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="{% url 'dashboard' %}">
+        <span class="brand-mark">B</span>
+        <span class="brand-name">{{ APP_NAME }}</span>
+      </a>
+
+      <a class="btn btn-primary btn-block sidebar-cta" href="{% url 'transaction-create' %}">
+        {% icon "plus" 18 %} New transaction
+      </a>
+
+      <nav class="nav">
+        <span class="nav-label">Overview</span>
+        <a href="{% url 'dashboard' %}" class="nav-link {% if nav_section == 'dashboard' %}active{% endif %}">{% icon "dashboard" %} Dashboard</a>
+        <a href="{% url 'transaction-list' %}" class="nav-link {% if nav_section == 'transaction' %}active{% endif %}">{% icon "list" %} Transactions</a>
+        <a href="{% url 'budget-list' %}" class="nav-link {% if nav_section == 'budget' %}active{% endif %}">{% icon "target" %} Budgets</a>
+        <span class="nav-label">Setup</span>
+        <a href="{% url 'account-list' %}" class="nav-link {% if nav_section == 'account' %}active{% endif %}">{% icon "wallet" %} Accounts</a>
+        <a href="{% url 'category-list' %}" class="nav-link {% if nav_section == 'category' %}active{% endif %}">{% icon "folder" %} Categories</a>
+        {% if user.is_staff %}
+          <span class="nav-label">Administration</span>
+          <a href="{% url 'manage-dashboard' %}" class="nav-link {% if nav_section == 'manage' %}active{% endif %}">{% icon "shield" %} Admin panel</a>
+          <a href="{% url 'admin:index' %}" class="nav-link">{% icon "lock" %} Django admin</a>
+        {% endif %}
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <span class="avatar">{{ user.get_short_name|default:user.username|first|upper }}</span>
+          <span class="user-meta">
+            <strong>{{ user.get_short_name|default:user.username }}</strong>
+            <small>{% if user.is_staff %}Administrator{% else %}Member{% endif %}</small>
+          </span>
+          <button class="icon-btn" type="button" data-theme-toggle title="Toggle dark mode" aria-label="Toggle dark mode">
+            <span class="show-light">{% icon "moon" %}</span><span class="show-dark">{% icon "sun" %}</span>
+          </button>
+        </div>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="nav-link nav-button" type="submit">{% icon "logout" %} Log out</button>
+        </form>
+      </div>
+    </aside>
+    <div class="backdrop" data-nav-close></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn" type="button" data-nav-open aria-label="Open menu">{% icon "menu" 22 %}</button>
+        <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">B</span><span class="brand-name">{{ APP_NAME }}</span></a>
+        <a class="icon-btn icon-btn-primary" href="{% url 'transaction-create' %}" aria-label="New transaction">{% icon "plus" 22 %}</a>
+      </header>
+      <main class="content" id="content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+{% else %}
+  <header class="public-header">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark">B</span><span class="brand-name">{{ APP_NAME }}</span></a>
+    <nav class="public-nav">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode">
+        <span class="show-light">{% icon "moon" %}</span><span class="show-dark">{% icon "sun" %}</span>
+      </button>
+      <a class="btn btn-ghost" href="{% url 'login' %}">Log in</a>
+      <a class="btn btn-primary" href="{% url 'register' %}">Get started</a>
+    </nav>
+  </header>
+  <main class="public-main">
+    {% block public_content %}{% endblock %}
+  </main>
+{% endif %}
+
+  {% if messages %}
+    <div class="toasts" role="status" aria-live="polite">
+      {% for message in messages %}
+        <div class="toast toast-{{ message.tags }}" data-toast>
+          <span class="toast-icon">
+            {% if message.tags == "success" %}{% icon "check" %}{% elif message.tags == "error" %}{% icon "alert" %}{% elif message.tags == "warning" %}{% icon "alert" %}{% else %}{% icon "info" %}{% endif %}
+          </span>
+          <span class="toast-text">{{ message }}</span>
+          <button class="toast-close" type="button" aria-label="Dismiss" data-toast-close>{% icon "x" 16 %}</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
