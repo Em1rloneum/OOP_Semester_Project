@@ -60,3 +60,23 @@ class LoginLogoutTests(TestCase):
     def test_logged_in_user_skips_landing_page(self):
         self.client.force_login(self.user)
         self.assertRedirects(self.client.get(reverse("home")), reverse("dashboard"))
+
+
+class ProfileTests(TestCase):
+    def test_profile_requires_login(self):
+        url = reverse("profile")
+        self.assertRedirects(self.client.get(url), f"{reverse('login')}?next={url}")
+
+    def test_sidebar_opens_the_signed_in_users_profile(self):
+        user = User.objects.create_user("sam", "sam@example.com", first_name="Sam", last_name="Lee")
+        other = User.objects.create_user("other", "other@example.com", is_staff=True)
+        self.client.force_login(user)
+        self.assertContains(self.client.get(reverse("dashboard")), 'aria-label="View profile for Sam"')
+        response = self.client.get(reverse("profile"), {"user": other.pk})
+        for value in ("Sam Lee", "sam@example.com", "Member since", "<dd>sam</dd>", "<dd>Member</dd>"):
+            self.assertContains(response, value)
+        self.assertNotContains(response, other.email)
+        self.client.force_login(other)
+        response = self.client.get(reverse("profile"))
+        self.assertContains(response, "<dd>Administrator</dd>")
+        self.assertContains(response, "<dd>Not provided</dd>")

@@ -55,11 +55,14 @@
 
       <div class="sidebar-footer">
         <div class="user-chip">
-          <span class="avatar">{{ user.get_short_name|default:user.username|first|upper }}</span>
-          <span class="user-meta">
-            <strong>{{ user.get_short_name|default:user.username }}</strong>
-            <small>{% if user.is_staff %}Administrator{% else %}Member{% endif %}</small>
-          </span>
+          <a class="profile-link" href="{% url 'profile' %}" aria-label="View profile for {{ user.get_short_name|default:user.username }}"{% if nav_section == 'profile' %} aria-current="page"{% endif %}>
+            <span class="avatar" aria-hidden="true">{{ user.get_short_name|default:user.username|first|upper }}</span>
+            <span class="user-meta">
+              <strong>{{ user.get_short_name|default:user.username }}</strong>
+              <small>{% if user.is_staff %}Administrator{% else %}Member{% endif %}</small>
+            </span>
+            {% icon "chevron-right" 14 %}
+          </a>
           <button class="icon-btn" type="button" data-theme-toggle title="Toggle dark mode" aria-label="Toggle dark mode">
             <span class="show-light">{% icon "moon" %}</span><span class="show-dark">{% icon "sun" %}</span>
           </button>

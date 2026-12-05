@@ -149,7 +149,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 .nav-button { width: 100%; border: 0; background: none; font: inherit; cursor: pointer; text-align: left; }
 
 .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border); padding-top: 14px; }
-.user-chip { display: flex; align-items: center; gap: 10px; padding: 6px 8px; }
+.user-chip { display: flex; align-items: center; gap: 6px; }
+.profile-link { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--radius-sm); }
+.profile-link:hover, .profile-link[aria-current] { background: var(--surface-2); }
+.profile-link > .icon { color: var(--muted); }
+.profile-card { max-width: 40rem; }
+.profile-card h1 { margin-bottom: 16px; }
+.profile-card dd { min-width: 0; overflow-wrap: anywhere; }
 .user-meta { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.25; }
 .user-meta strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .user-meta small { color: var(--muted); }
