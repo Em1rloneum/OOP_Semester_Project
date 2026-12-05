@@ -285,7 +285,7 @@ Example: a user saves a new $45 expense.
 
 ## 9. Testing the OOP behaviour
 
-The `tracker/tests/` and `users/tests/` folders contain 94 tests. The ones
+The `tracker/tests/` and `users/tests/` folders contain 97 tests. The ones
 that target OOP directly:
 
 - `test_loading_base_account_returns_specialised_subclass` – inheritance and the automatic subclass conversion

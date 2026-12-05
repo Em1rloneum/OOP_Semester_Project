@@ -9,6 +9,8 @@
       <div class="emoji-picker-options" id="{{ field.id_for_label }}-emoji-options" role="group" aria-label="Choose a suggested emoji" hidden></div>
     </div>
   {% elif prefix %}<div class="input-group"><span class="input-prefix">{{ prefix }}</span>{{ field }}</div>{% else %}{{ field }}{% endif %}
-  {% if field.help_text %}<small class="help">{{ field.help_text|safe }}</small>{% endif %}
-  {% for error in field.errors %}<small class="error-text">{% icon "alert" 14 %} {{ error }}</small>{% endfor %}
+  {% if field.help_text %}<small class="help" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</small>{% endif %}
+  {% if field.errors %}
+    <div id="{{ field.auto_id }}_error">{% for error in field.errors %}<small class="error-text">{% icon "alert" 14 %} {{ error }}</small>{% endfor %}</div>
+  {% endif %}
 </div>

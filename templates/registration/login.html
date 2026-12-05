@@ -12,9 +12,7 @@
     </div>
     <form method="post" novalidate>
       {% csrf_token %}
-      {% if form.non_field_errors %}
-        <div class="alert alert-error" role="alert">{% icon "alert" 20 %}<div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div></div>
-      {% endif %}
+      {% include "includes/form_errors.html" %}
       {% include "includes/field.html" with field=form.username %}
       {% include "includes/field.html" with field=form.password %}
       <input type="hidden" name="next" value="{{ next }}">

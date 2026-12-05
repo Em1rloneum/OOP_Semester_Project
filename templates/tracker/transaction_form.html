@@ -16,7 +16,7 @@
       {% csrf_token %}
       {% include "includes/form_errors.html" %}
 
-      <div class="segmented" role="radiogroup" aria-label="Transaction type">
+      <div class="segmented" role="radiogroup" id="{{ form.kind.auto_id }}" tabindex="-1" aria-label="Transaction type"{% if form.kind.errors %} aria-describedby="{{ form.kind.auto_id }}_error"{% endif %}>
         {% for radio in form.kind %}
           <label class="segment segment-{{ radio.data.value }}">
             {{ radio.tag }}
@@ -25,10 +25,16 @@
         {% endfor %}
       </div>
 
+      {% if form.kind.errors %}
+        <div id="{{ form.kind.auto_id }}_error">{% for error in form.kind.errors %}<small class="error-text">{{ error }}</small>{% endfor %}</div>
+      {% endif %}
       <div class="amount-field {% if form.amount.errors %}has-error{% endif %}">
         <label for="{{ form.amount.id_for_label }}">Amount<span class="req">*</span></label>
         <div class="amount-input">{{ form.amount }}</div>
-        {% for error in form.amount.errors %}<small class="error-text">{% icon "alert" 14 %} {{ error }}</small>{% endfor %}
+        <small class="help" id="{{ form.amount.auto_id }}_helptext">{{ form.amount.help_text }}</small>
+        {% if form.amount.errors %}
+          <div id="{{ form.amount.auto_id }}_error">{% for error in form.amount.errors %}<small class="error-text">{% icon "alert" 14 %} {{ error }}</small>{% endfor %}</div>
+        {% endif %}
       </div>
 
       {% include "includes/field.html" with field=form.description %}

@@ -102,6 +102,8 @@ class TransactionCrudTests(TrackerTestMixin, TestCase):
         self.assertIn("budget_reason", response.context["form"].errors)
         self.assertContains(response, 'class="budget-reason" open')
         self.assertFalse(Transaction.objects.exists())
+        self.assertContains(response, 'href="#id_budget_reason"')
+        self.assertContains(response, 'id="id_budget_reason_error"')
         self.assertFalse(self.user.tag_set.exists())
         self.assertEqual(self.refresh(self.cash).balance, D("100"))
 
@@ -112,6 +114,8 @@ class TransactionCrudTests(TrackerTestMixin, TestCase):
         self.assertContains(response, reason)
         self.assertEqual(txn.budget_reason, reason)
         self.assertEqual(self.refresh(self.cash).balance, D("74.50"))
+        budgets = self.client.get(reverse("budget-list"))
+        self.assertContains(budgets, '<span class="text-expense">USD $5.50 over</span>', html=True)
 
     def test_update_transaction(self):
         txn = self.record("10", account=self.cash)

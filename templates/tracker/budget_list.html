@@ -26,7 +26,7 @@
         <small>Total for {{ month|date:"F" }} · {{ group.currency }}</small>
         <strong>{{ group.total_spent|money_in:group.currency }} <span class="muted">of {{ group.total_limit|money_in:group.currency }}</span></strong>
       </div>
-      <div class="progress progress-lg progress-{% if group.total_percent > 100 %}over{% elif group.total_percent >= 80 %}warning{% else %}ok{% endif %}"><span style="width: {{ group.total_percent|clamp_percent }}%"></span></div>
+      <div class="progress progress-lg progress-{% if group.total_spent > group.total_limit %}over{% elif group.total_percent >= 80 %}warning{% else %}ok{% endif %}"><span style="width: {{ group.total_percent|clamp_percent }}%"></span></div>
       <small class="muted">{{ group.total_percent }}% used</small>
     </div>
   {% endfor %}
@@ -53,7 +53,7 @@
           {% if b.remaining >= 0 %}
             <span>{{ b.remaining|money_in:b.currency }} left</span>
           {% else %}
-            <span class="text-expense">{{ b.remaining|money_in:b.currency }} over</span>
+            <span class="text-expense">{{ b.remaining.copy_abs|money_in:b.currency }} over</span>
           {% endif %}
           {% if b.carried_over > 0 %}<span class="muted" title="Unspent money carried over from last month">+{{ b.carried_over|money_in:b.currency }} rolled over</span>{% endif %}
           <span class="row-actions">

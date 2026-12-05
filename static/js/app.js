@@ -2,6 +2,9 @@
 (function () {
   "use strict";
 
+  var errorSummary = document.querySelector("[data-error-summary]");
+  if (errorSummary) errorSummary.focus();
+
   // --- Theme toggle (light / dark) ---------------------------------------
   document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
     button.addEventListener("click", function () {
@@ -170,6 +173,14 @@
     input.placeholder = "Type a currency code or name";
     input.setAttribute("role", "combobox");
     input.setAttribute("aria-autocomplete", "list");
+    ["aria-describedby", "aria-invalid"].forEach(function (attribute) {
+      if (select.hasAttribute(attribute)) input.setAttribute(attribute, select.getAttribute(attribute));
+    });
+    if (errorSummary) {
+      errorSummary.querySelectorAll("a").forEach(function (link) {
+        if (link.hash === "#" + select.id) link.hash = input.id;
+      });
+    }
     input.setAttribute("aria-expanded", "false");
 
     var label = Array.prototype.find.call(

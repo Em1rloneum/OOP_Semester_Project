@@ -15,7 +15,9 @@ from .helpers import TrackerTestMixin
 class ExporterTests(TrackerTestMixin, TestCase):
     def setUp(self):
         super().setUp()
-        self.record("9.99", description="Lunch")
+        lunch = self.make_txn("9.99", description="Lunch")
+        lunch.budget_reason = "Lunch with a visitor"
+        self.service.record(lunch)
         self.transactions = Transaction.objects.filter(owner=self.user)
 
     def test_exporter_is_abstract(self):
@@ -26,6 +28,8 @@ class ExporterTests(TrackerTestMixin, TestCase):
         csv_rows = list(csv.DictReader(io.StringIO(CsvExporter(self.transactions).render())))
         json_rows = json.loads(JsonExporter(self.transactions).render())["transactions"]
         self.assertEqual(csv_rows[0]["description"], "Lunch")
+        for row in (csv_rows[0], json_rows[0]):
+            self.assertEqual(row["budget_reason"], "Lunch with a visitor")
         self.assertEqual(csv_rows[0]["currency"], "USD")
         self.assertEqual(json_rows[0]["currency"], "USD")
         self.assertEqual(json_rows[0]["amount"], "-9.99")

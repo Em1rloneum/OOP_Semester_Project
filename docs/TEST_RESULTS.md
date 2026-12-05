@@ -1,10 +1,11 @@
 # Test Results
 
 Command: `python manage.py test`  
-Date: 2026-12-02  
-Environment: Python 3.13.0, Django 5.2.19, SQLite
+Date: 2026-12-05
 
-**Result: Ran 94 tests in 2.898s – OK**
+Environment: Python 3.12.14, Django 5.2.20, SQLite
+
+**Result: Ran 97 tests in 0.470s – OK**
 
 ## Requirement coverage (section 7 of the brief)
 
@@ -15,6 +16,7 @@ Environment: Python 3.13.0, Django 5.2.19, SQLite
 | Invalid form submissions produce validation errors | `test_invalid_submission_shows_errors_and_saves_nothing`, `test_account_form_rejects_duplicate_name_and_cash_limit`, `test_invalid_category_colour_is_rejected`, `test_mismatched_passwords_show_error`, `test_duplicate_email_is_rejected` |
 | Unauthenticated users cannot access restricted operations | `test_anonymous_users_are_redirected_to_login`, `test_anonymous_post_cannot_create_records`, `test_users_cannot_see_or_edit_other_users_records`, `test_admin_panel_is_staff_only`, `test_regular_users_cannot_edit_default_categories` |
 | Business rules prevent invalid operations | `test_cash_overspending_is_blocked_and_nothing_is_saved`, `test_credit_card_can_spend_up_to_limit_only`, `test_strict_budget_requires_a_reason_above_the_limit`, `test_deleting_spent_income_from_cash_is_blocked`, `test_category_in_use_cannot_be_deleted`, `test_business_rule_error_is_shown_on_the_form` |
+| Strict-budget exceptions keep the reason and the correct balance | `test_strict_expense_can_be_retried_with_a_reason`, `test_reason_cannot_override_available_funds`, `test_update_respects_strict_budget_without_double_counting` |
 | Related objects are stored and retrieved correctly | `test_related_objects_are_stored_and_retrieved`, `test_moving_to_another_account_updates_both`, `test_default_categories_are_available_to_everyone` |
 | Currencies remain distinct in accounts, budgets, reports and transaction filters | `test_account_currency_cannot_change_after_transactions_exist`, `test_budgets_are_applied_only_to_the_matching_currency`, `test_dashboard_groups_totals_by_currency`, `test_currency_filter_keeps_totals_in_that_currency` |
 | Currency picker supports the full searchable catalog | `test_currency_picker_includes_all_codes_and_is_searchable` |
@@ -26,8 +28,8 @@ Environment: Python 3.13.0, Django 5.2.19, SQLite
 ## Run summary
 
 ```text
-Found 94 test(s).
-Ran 94 tests in 2.898s
+Found 97 test(s).
+Ran 97 tests in 0.470s
 OK
 System check identified no issues (0 silenced).
 ```

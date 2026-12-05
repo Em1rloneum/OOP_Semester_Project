@@ -342,6 +342,11 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
   padding: 14px 16px; border-radius: 12px; margin-bottom: 18px;
   font-size: .9rem; font-weight: 500;
 }
+.error-summary a { display: inline-block; padding-block: 3px; text-decoration: underline; text-underline-offset: 3px; }
+.error-summary ul:not(:empty) { margin-top: 4px; }
+.budget-reason { border-block-start: 1px solid var(--border); padding-top: 8px; }
+.budget-reason summary { cursor: pointer; color: var(--primary); padding: 10px 0; font-weight: 600; }
+.budget-reason[open] .field { margin-top: 8px; }
 .alert p + p { margin-top: 4px; }
 .alert-error { background: var(--expense-soft); color: var(--expense); }
 

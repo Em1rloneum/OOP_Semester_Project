@@ -82,7 +82,7 @@ administrator, run `python manage.py createsuperuser`.
 python manage.py test
 ```
 
-There are 94 tests covering models, business rules, OOP behaviour, views,
+There are 97 tests covering models, business rules, OOP behaviour, views,
 access control, search and export. See [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md).
 
 ## Configuration

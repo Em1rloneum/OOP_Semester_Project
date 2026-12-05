@@ -22,7 +22,7 @@
       {% include "includes/field.html" with field=form.limit %}
     </div>
 
-    <fieldset class="field">
+    <fieldset class="field" id="{{ form.policy.auto_id }}" tabindex="-1"{% if form.policy.errors %} aria-describedby="{{ form.policy.auto_id }}_error"{% endif %}>
       <legend>Budget policy<span class="req">*</span></legend>
       <div class="choice-cards">
         {% for radio in form.policy %}
@@ -39,7 +39,7 @@
           </label>
         {% endfor %}
       </div>
-      {% for error in form.policy.errors %}<small class="error-text">{{ error }}</small>{% endfor %}
+      {% if form.policy.errors %}<div id="{{ form.policy.auto_id }}_error">{% for error in form.policy.errors %}<small class="error-text">{{ error }}</small>{% endfor %}</div>{% endif %}
     </fieldset>
 
     <div class="form-actions">
