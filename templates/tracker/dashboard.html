@@ -52,22 +52,28 @@
   </div>
 
   <section class="grid-dashboard">
-  <div class="card">
+  <div class="card spending-card">
     <div class="card-head">
       <h2>Spending by category · {{ currency.currency }}</h2>
-      <a class="link" href="{% url 'transaction-list' %}?kind=expense&date_from={{ summary.month|date:'Y-m-d' }}">See all</a>
+      <a class="link" href="{% url 'transaction-list' %}?kind=expense&amp;currency={{ currency.currency }}&amp;date_from={{ summary.month|date:'Y-m-d' }}&amp;date_to={{ summary.month|date:'Y-m-t' }}">See all</a>
     </div>
     {% if currency.spending_by_category %}
       <div class="donut-wrap">
-        <div class="donut" style="background: {{ currency.donut_gradient }}">
-          <span><small>Spent</small><strong>{{ currency.total_expenses|money_in:currency.currency }}</strong></span>
-        </div>
+        {% with amount=currency.total_expenses|chart_amount:currency.currency %}
+          <figure class="donut-figure{% if amount|length > 12 %} wide-total{% endif %}">
+            <div class="donut" aria-hidden="true" style="background: {{ currency.donut_gradient }}"></div>
+            <figcaption class="donut-total">
+              <span>Spent · {{ currency.currency }}</span>
+              <strong>{{ amount }}</strong>
+            </figcaption>
+          </figure>
+        {% endwith %}
         <ul class="legend">
-          {% for row in currency.spending_by_category|slice:":6" %}
+          {% for row in currency.spending_by_category %}
             <li>
               <span class="dot" style="--c: {{ row.color }}"></span>
               <span class="legend-name">{{ row.icon }} {{ row.name }}</span>
-              <span class="legend-value">{{ row.total|money_in:currency.currency }}</span>
+              <span class="legend-value">{{ row.total|chart_amount:currency.currency }}</span>
               <span class="legend-pct">{{ row.percent }}%</span>
             </li>
           {% endfor %}

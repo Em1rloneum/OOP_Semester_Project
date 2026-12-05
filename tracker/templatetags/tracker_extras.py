@@ -35,6 +35,12 @@ def money_in(value, currency):
 
 
 @register.filter
+def chart_amount(value, currency):
+    """Format a chart value whose heading already names the currency."""
+    return format_currency(value, currency, include_code=False)
+
+
+@register.filter
 def signed_money_in(value, currency):
     try:
         text = format_currency(value, currency)

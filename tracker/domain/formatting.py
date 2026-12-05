@@ -60,8 +60,8 @@ def format_money(value, symbol: str | None = None) -> str:
     return f"{sign}{symbol}{abs(amount):,.2f}"
 
 
-def format_currency(value, currency: str) -> str:
-    """Format money with its ISO code so similar symbols remain distinguishable."""
+def format_currency(value, currency: str, *, include_code: bool = True) -> str:
+    """Include the ISO code unless the containing chart already labels the currency."""
     symbol = CURRENCY_SYMBOLS.get(currency, "")
     places = currency_decimal_places(currency)
     amount = to_money(value, currency)
@@ -73,4 +73,5 @@ def format_currency(value, currency: str) -> str:
         formatted = f"{symbol}{value_text}"
     else:
         formatted = f"{symbol} {value_text}"
-    return f"{sign}{currency} {formatted}"
+    code = f"{currency} " if include_code else ""
+    return f"{sign}{code}{formatted}"

@@ -1,6 +1,7 @@
 """View tests: CRUD, validation, access control, search and export."""
 
 import json
+from datetime import timedelta
 
 from django.test import TestCase
 from django.urls import reverse
@@ -307,6 +308,17 @@ class OtherCrudTests(TrackerTestMixin, TestCase):
             reverse("transaction-create"),
         ]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
+
+    def test_spending_chart_lists_every_category_and_links_to_its_month(self):
+        for index in range(7):
+            category = Category.objects.create(owner=self.user, name=f"Sample {index}", kind="expense")
+            self.record("1", category=category, day=self.previous_month())
+        month = self.previous_month()
+        response = self.client.get(reverse("dashboard"), {"month": month.strftime("%Y-%m")})
+        self.assertContains(response, 'class="legend-name"', count=7)
+        self.assertContains(response, '<span>Spent · USD</span>')
+        self.assertContains(response, '<strong>$7.00</strong>')
+        self.assertContains(response, f'currency=USD&amp;date_from={month}&amp;date_to={self.month - timedelta(days=1)}')
 
     def test_dashboard_groups_totals_by_currency(self):
         kzt = Account.objects.create(
