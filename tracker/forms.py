@@ -222,13 +222,14 @@ class TransactionForm(UserFormMixin, StyledFormMixin, forms.ModelForm):
 
     class Meta:
         model = Transaction
-        fields = ["kind", "amount", "date", "description", "account", "category", "note"]
+        fields = ["kind", "amount", "date", "description", "account", "category", "note", "budget_reason"]
         widgets = {
             "kind": forms.RadioSelect(attrs={"class": "segmented-input"}),
             "amount": forms.NumberInput(attrs={"step": "0.01", "min": "0.01", "placeholder": "0.00"}),
             "date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "description": forms.TextInput(attrs={"placeholder": "e.g. Weekly groceries"}),
             "category": CategorySelect,
+            "budget_reason": forms.Textarea(attrs={"rows": 2}),
             "note": forms.Textarea(attrs={"rows": 3, "placeholder": "Anything worth remembering…"}),
         }
 

@@ -25,6 +25,9 @@
       <div><dt>Account</dt><dd><a class="link" href="{{ object.account.get_absolute_url }}">{% icon object.account.icon 16 %} {{ object.account.name }}</a> <span class="muted">({{ object.account.type_label }} · {{ object.account.currency }})</span></dd></div>
       <div><dt>Tags</dt><dd>{% for tag in object.tags.all %}<a class="tag" href="{% url 'transaction-list' %}?q={{ tag.name|urlencode }}">#{{ tag.name }}</a>{% empty %}<span class="muted">None</span>{% endfor %}</dd></div>
       <div><dt>Note</dt><dd>{{ object.note|default:"—"|linebreaksbr }}</dd></div>
+      {% if object.budget_reason %}
+        <div><dt>Reason for going over budget</dt><dd>{{ object.budget_reason|linebreaksbr }}</dd></div>
+      {% endif %}
       <div><dt>Recorded</dt><dd class="muted">{{ object.created_at|date:"M j, Y H:i" }}{% if object.updated_at|date:"U" != object.created_at|date:"U" %} · edited {{ object.updated_at|timesince }} ago{% endif %}</dd></div>
     </dl>
   </div>

@@ -457,6 +457,7 @@ class Transaction(OwnedModel):
     date = models.DateField(default=timezone.localdate, validators=[validate_not_in_future])
     description = models.CharField(max_length=120)
     note = models.TextField(blank=True)
+    budget_reason = models.TextField("Reason for going over budget", blank=True)
     tags = models.ManyToManyField(Tag, blank=True, related_name="transactions")
 
     class Meta:

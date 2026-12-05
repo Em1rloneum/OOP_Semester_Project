@@ -41,6 +41,10 @@
         {% include "includes/field.html" with field=form.tags_text %}
       </div>
       {% include "includes/field.html" with field=form.note %}
+      <details class="budget-reason"{% if form.budget_reason.errors or form.budget_reason.value %} open{% endif %}>
+        <summary>Budget exception</summary>
+        {% include "includes/field.html" with field=form.budget_reason %}
+      </details>
 
       <div class="form-actions">
         <a class="btn btn-ghost" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'transaction-list' %}{% endif %}">Cancel</a>

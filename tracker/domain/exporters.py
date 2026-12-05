@@ -17,7 +17,7 @@ from .formatting import currency_decimal_places
 class TransactionExporter(ABC):
     content_type: str = "text/plain"
     extension: str = "txt"
-    columns = ("date", "description", "type", "category", "account", "currency", "amount", "tags", "note")
+    columns = ("date", "description", "type", "category", "account", "currency", "amount", "tags", "note", "budget_reason")
 
     def __init__(self, transactions):
         self._transactions = transactions
@@ -36,6 +36,7 @@ class TransactionExporter(ABC):
                     "amount": f"{txn.signed_amount:.{currency_decimal_places(txn.account.currency)}f}",
                     "tags": ", ".join(tag.name for tag in txn.tags.all()),
                     "note": txn.note,
+                    "budget_reason": txn.budget_reason,
                 }
             )
         return rows
