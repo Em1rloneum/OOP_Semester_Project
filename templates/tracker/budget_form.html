@@ -20,7 +20,7 @@
     </div>
 
     <fieldset class="field">
-      <legend>How strict should it be?<span class="req">*</span></legend>
+      <legend>Budget policy<span class="req">*</span></legend>
       <div class="choice-cards">
         {% for radio in form.policy %}
           <label class="choice-card">
@@ -28,8 +28,8 @@
             <span class="choice-body">
               <strong>{{ radio.choice_label }}</strong>
               <small>
-                {% if radio.data.value == "strict" %}Blocks expenses that would go over the limit.
-                {% elif radio.data.value == "warning" %}Allows overspending, but warns you.
+                {% if radio.data.value == "strict" %}Save an over-limit expense with a written reason.
+                {% elif radio.data.value == "warning" %}Show a warning when spending exceeds the limit.
                 {% else %}Adds last month's unspent money to this month.{% endif %}
               </small>
             </span>

@@ -17,7 +17,7 @@ Programming with Python**.
 - **Accounts** – Cash, bank account (with overdraft) and credit card (with credit limit). Choose from a searchable list of active ISO 4217 currencies per account; amounts honor each currency's minor-unit precision, and balances, budgets and reports stay separate without implicit conversion.
 - **Transactions** – Record income and expenses with category, account, date, tags and notes. Amounts use the account currency, and exports include the currency code.
 - **Budgets** – A monthly limit per expense category and currency, with three policies:
-  *Strict* (blocks overspending), *Flexible* (warns) and *Rollover* (adds last month's unspent money).
+  *Strict* (requires a reason for an over-limit expense), *Flexible* (warns) and *Rollover* (adds last month's unspent money).
 - **Dashboard** – Monthly totals, savings rate, a spending-by-category donut chart, a 6-month trend chart, budget progress and recent activity.
 - **Search, filter and sort** – By text, type, category, account, date range and amount. Results can be exported to **CSV** or **JSON**.
 - **Categories** – Shared default categories (managed by administrators) plus each user's own. Pick a suggested emoji or type a custom one.

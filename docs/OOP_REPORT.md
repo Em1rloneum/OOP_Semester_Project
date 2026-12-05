@@ -171,7 +171,7 @@ decision = budget.get_policy().evaluate(amount)
 The service never asks "is this a strict budget?". The same `evaluate()`
 call returns:
 
-- `StrictPolicy` → `allowed=False` (blocked)
+- `StrictPolicy` asks for a reason above the limit. Once the reason is supplied, the service records the expense and its explanation.
 - `WarningPolicy` → `allowed=True` with a warning message
 - `RolloverPolicy` → a larger allowance, then the same behaviour as `WarningPolicy`
 
@@ -253,7 +253,7 @@ transaction type (`Transaction.clean()`).
 | # | Rule | Where it is enforced |
 |---|---|---|
 | 1 | An account cannot be overdrawn beyond what its type allows (cash ≥ 0, bank ≥ −overdraft, card ≥ −credit limit) | `Account.withdraw()` + subclasses, called by `TransactionService` |
-| 2 | An expense must respect its category's budget policy for that month (strict blocks, flexible warns, rollover extends) | `BudgetPolicy.evaluate()` via `TransactionService._check_budget()` |
+| 2 | An expense must respect its category's budget policy for that month (strict requires a reason, flexible warns, rollover extends) | `BudgetPolicy.evaluate()` via `TransactionService._check_budget()` |
 | 3 | Editing or deleting a transaction must keep balances valid; deleting income that was already spent is refused | `TransactionService.update()` / `delete()` |
 | 4 | A transaction's category type must match its type (expense vs. income) | `TransactionService._validate()`, `Transaction.clean()`, `TransactionForm.clean()` |
 | 5 | Accounts and categories that are still used by transactions cannot be deleted | `SafeDeleteMixin.delete_safely()` + `on_delete=PROTECT` |
