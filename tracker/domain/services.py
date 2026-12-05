@@ -115,7 +115,7 @@ class TransactionService:
         if not txn.is_expense:
             return
         budget = (
-            Budget.objects.select_related("category")
+            Budget.objects.select_for_update().select_related("category")
             .filter(
                 owner=self._user,
                 category_id=txn.category_id,
@@ -137,9 +137,11 @@ class TransactionService:
         ):
             already_counted = original.amount
 
-        decision = budget.get_policy().evaluate(txn.amount, already_counted=already_counted)
+        decision = budget.get_policy().evaluate(
+            txn.amount, already_counted=already_counted, reason=txn.budget_reason
+        )
         if not decision.allowed:
-            raise BudgetExceededError(decision.message, field="amount")
+            raise BudgetExceededError(decision.message, field="budget_reason")
         if decision.level == "warning":
             self._warnings.append(decision.message)
 

@@ -4,6 +4,7 @@ TransactionFilter, exporters, SafeDeleteMixin)."""
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
@@ -141,7 +142,8 @@ class TransactionFormMixin(UserFormKwargsMixin):
         service = TransactionService(self.request.user)
         txn = form.save(commit=False)
         try:
-            self.object = self.run_service(service, txn, form.tag_objects())
+            with transaction.atomic():
+                self.object = self.run_service(service, txn, form.tag_objects())
         except BusinessRuleError as exc:
             field = exc.field if exc.field in form.fields else None
             form.add_error(field, exc.message)

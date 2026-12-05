@@ -32,12 +32,24 @@ class RecordTests(TrackerTestMixin, TestCase):
         with self.assertRaises(InsufficientFundsError):
             self.record("0.01", account=self.card)
 
-    def test_strict_budget_blocks_expense(self):
+    def test_strict_budget_requires_a_reason_above_the_limit(self):
         self.make_budget(50, Budget.Policy.STRICT)
         self.record("45")
         with self.assertRaises(BudgetExceededError):
             self.record("10")
         self.assertEqual(Transaction.objects.count(), 1)
+        txn = self.make_txn("10")
+        txn.budget_reason = "Bought groceries for a guest."
+        self.service.record(txn)
+        self.assertEqual(self.refresh(self.bank).balance, D("445"))
+
+    def test_reason_cannot_override_available_funds(self):
+        self.make_budget(5, Budget.Policy.STRICT)
+        txn = self.make_txn("101", account=self.cash)
+        txn.budget_reason = "Unexpected purchase"
+        with self.assertRaises(InsufficientFundsError):
+            self.service.record(txn)
+        self.assertFalse(Transaction.objects.exists())
 
     def test_flexible_budget_allows_but_warns(self):
         self.make_budget(50, Budget.Policy.WARNING)
@@ -143,6 +155,10 @@ class UpdateAndDeleteTests(TrackerTestMixin, TestCase):
         with self.assertRaises(BudgetExceededError):
             self.service.update(txn)
         self.assertEqual(Transaction.objects.get(pk=txn.pk).amount, D("100.00"))
+        txn.budget_reason = "Price changed at checkout"
+        self.service.update(txn)
+        self.assertEqual(self.refresh(self.bank).balance, D("399"))
+        self.assertEqual(Transaction.objects.count(), 1)
 
     def test_delete_restores_balance(self):
         txn = self.record("30", account=self.cash)

@@ -5,7 +5,7 @@ calls ``policy.evaluate(amount)`` and never needs to know *which* policy a
 budget uses. Each concrete policy decides differently what happens when an
 expense would push spending over the limit:
 
-* ``StrictPolicy``   - blocks the expense.
+* ``StrictPolicy``   - requires a recorded reason for the expense.
 * ``WarningPolicy``  - allows it, but warns the user.
 * ``RolloverPolicy`` - like ``WarningPolicy`` (inherits from it), but the
                        allowance also includes money left unspent last month.
@@ -47,7 +47,9 @@ class BudgetPolicy(ABC):
         """How much may be spent this month. Subclasses may extend it."""
         return to_money(self._budget.limit, self._budget.currency)
 
-    def evaluate(self, amount: Decimal, already_counted: Decimal = Decimal("0")) -> PolicyDecision:
+    def evaluate(
+        self, amount: Decimal, already_counted: Decimal = Decimal("0"), *, reason: str = ""
+    ) -> PolicyDecision:
         """Check a new expense of ``amount`` against the budget.
 
         ``already_counted`` is the part of ``amount`` that is already included in
@@ -66,7 +68,7 @@ class BudgetPolicy(ABC):
         )
 
         if new_total > allowance:
-            return self.on_over_limit(new_total, allowance)
+            return self.on_over_limit(new_total, allowance, reason)
 
         if allowance > 0 and new_total >= allowance * WARNING_RATIO:
             percent = int(new_total / allowance * 100)
@@ -81,7 +83,7 @@ class BudgetPolicy(ABC):
         return PolicyDecision(allowed=True, level="ok")
 
     @abstractmethod
-    def on_over_limit(self, new_total: Decimal, allowance: Decimal) -> PolicyDecision:
+    def on_over_limit(self, new_total: Decimal, allowance: Decimal, reason: str) -> PolicyDecision:
         """Decide what happens when spending would exceed the allowance."""
 
     @property
@@ -92,17 +94,21 @@ class BudgetPolicy(ABC):
 class StrictPolicy(BudgetPolicy):
     code = "strict"
     label = "Strict"
-    description = "Blocks any expense that would go over the limit."
+    description = "A reason is required for expenses above the limit."
 
-    def on_over_limit(self, new_total, allowance):
+    def on_over_limit(self, new_total, allowance, reason):
+        excess = format_currency(new_total - allowance, self.budget.currency)
+        if not reason.strip():
+            return PolicyDecision(
+                allowed=False,
+                level="blocked",
+                message=f"This expense puts {self.category_name} {excess} over budget. "
+                        "Add a reason to save it.",
+            )
         return PolicyDecision(
-            allowed=False,
-            level="blocked",
-            message=(
-                f"Blocked by your strict {self.category_name} budget: this expense would bring "
-                f"spending to {format_currency(new_total, self.budget.currency)}, "
-                f"but the limit is {format_currency(allowance, self.budget.currency)}."
-            ),
+            allowed=True,
+            level="warning",
+            message=f"{self.category_name} is {excess} over budget. Your reason was saved.",
         )
 
 
@@ -111,7 +117,7 @@ class WarningPolicy(BudgetPolicy):
     label = "Flexible"
     description = "Allows going over the limit, but warns you."
 
-    def on_over_limit(self, new_total, allowance):
+    def on_over_limit(self, new_total, allowance, reason):
         return PolicyDecision(
             allowed=True,
             level="warning",

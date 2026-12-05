@@ -95,6 +95,24 @@ class TransactionCrudTests(TrackerTestMixin, TestCase):
         messages = [str(m) for m in response.context["messages"]]
         self.assertTrue(any("over your Groceries budget" in m for m in messages))
 
+    def test_strict_expense_can_be_retried_with_a_reason(self):
+        self.make_budget(20, Budget.Policy.STRICT)
+        url = reverse("transaction-create")
+        response = self.client.post(url, self.form_data(budget_reason="   "))
+        self.assertIn("budget_reason", response.context["form"].errors)
+        self.assertContains(response, 'class="budget-reason" open')
+        self.assertFalse(Transaction.objects.exists())
+        self.assertFalse(self.user.tag_set.exists())
+        self.assertEqual(self.refresh(self.cash).balance, D("100"))
+
+        reason = "Extra food for a family visit."
+        response = self.client.post(url, self.form_data(budget_reason=reason), follow=True)
+        txn = Transaction.objects.get()
+        self.assertRedirects(response, txn.get_absolute_url())
+        self.assertContains(response, reason)
+        self.assertEqual(txn.budget_reason, reason)
+        self.assertEqual(self.refresh(self.cash).balance, D("74.50"))
+
     def test_update_transaction(self):
         txn = self.record("10", account=self.cash)
         response = self.client.post(
