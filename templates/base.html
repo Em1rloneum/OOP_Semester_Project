@@ -86,8 +86,11 @@
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode">
         <span class="show-light">{% icon "moon" %}</span><span class="show-dark">{% icon "sun" %}</span>
       </button>
-      <a class="btn btn-ghost" href="{% url 'login' %}">Log in</a>
-      <a class="btn btn-primary" href="{% url 'register' %}">Get started</a>
+      {% if request.resolver_match.url_name == "login" %}
+        <a class="text-action" href="{% url 'register' %}">Create account</a>
+      {% else %}
+        <a class="text-action" href="{% url 'login' %}">Log in</a>
+      {% endif %}
     </nav>
   </header>
   <main class="public-main">

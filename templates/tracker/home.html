@@ -1,50 +1,50 @@
 {% extends "base.html" %}
 {% load tracker_extras %}
-{% block title %}Take control of your money{% endblock %}
+{% block title %}Personal spending ledger{% endblock %}
 
 {% block public_content %}
 <section class="hero">
   <div class="hero-copy">
-    <span class="pill">{% icon "sparkles" 14 %} Personal finance, made simple</span>
-    <h1>Know where your money goes.<br><span class="gradient-text">Spend with a plan.</span></h1>
-    <p class="lead">
-      {{ APP_NAME }} tracks your income and expenses across cash, bank and credit card accounts,
-      and keeps you on budget with smart monthly limits.
-    </p>
+    <h1>Your monthly<br>spending ledger<span class="ink-stop">.</span></h1>
+    <p class="lead">Record what comes in, what goes out, and how much you have left in each budget.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary btn-lg" href="{% url 'register' %}">Create a free account</a>
-      <a class="btn btn-ghost btn-lg" href="{% url 'login' %}">I already have an account</a>
+      <a class="btn btn-primary btn-lg" href="{% url 'register' %}">Create an account {% icon "chevron-right" 16 %}</a>
+      <a class="text-action" href="{% url 'login' %}">Log in</a>
     </div>
   </div>
 
-  <div class="hero-preview" aria-hidden="true">
-    <div class="card preview-card">
-      <div class="preview-row">
-        <div><small class="muted">This month</small><strong class="preview-big">$1,840.20</strong><small class="amount-income">+12% saved</small></div>
-        <div class="donut donut-sm" style="background: conic-gradient(#22C55E 0 34%, #6366F1 34% 62%, #F97316 62% 80%, #0EA5E9 80% 100%)"><span></span></div>
-      </div>
-      <div class="budget-mini"><span>🛒 Groceries</span><div class="progress"><span style="width:64%"></span></div></div>
-      <div class="budget-mini"><span>🍔 Eating out</span><div class="progress progress-warning"><span style="width:86%"></span></div></div>
-      <div class="budget-mini"><span>🎬 Entertainment</span><div class="progress progress-over"><span style="width:100%"></span></div></div>
+  <section class="ledger-sample" aria-labelledby="sample-title">
+    <header class="ledger-cover">
+      <div class="ledger-caption"><span>Example budget</span><span>USD</span></div>
+      <h2 id="sample-title">November ledger</h2>
+    </header>
+    <div class="ledger-sheet">
+      <table class="ledger-table">
+        <thead><tr><th scope="col">Category</th><th scope="col">Budget</th><th scope="col">Spent</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Groceries</th><td>250.00</td><td>186.40</td></tr>
+          <tr><th scope="row">Eating out</th><td>80.00</td><td class="ledger-over">92.50</td></tr>
+          <tr><th scope="row">Transit</th><td>60.00</td><td>48.00</td></tr>
+        </tbody>
+      </table>
+      <div class="ledger-balance"><span>Budget remaining</span><strong>$63.10</strong></div>
+      <p class="ledger-note">Eating out is $12.50 over budget.</p>
     </div>
-  </div>
+  </section>
 </section>
 
-<section class="features">
+<section class="features" aria-label="What you can track">
   <div class="feature">
-    <span class="feature-icon">{% icon "wallet" 22 %}</span>
-    <h3>All your accounts</h3>
-    <p>Cash, bank accounts with overdrafts and credit cards – each with its own spending rules.</p>
+    <h2>Account balances</h2>
+    <p>Keep cash, bank accounts, and credit cards in their own currencies.</p>
   </div>
   <div class="feature">
-    <span class="feature-icon">{% icon "target" 22 %}</span>
-    <h3>Budgets that fit you</h3>
-    <p>Strict, flexible or rollover budgets per category. Get warned before you overspend.</p>
+    <h2>Monthly budgets</h2>
+    <p>Choose a spending limit for each category and record why you went over.</p>
   </div>
   <div class="feature">
-    <span class="feature-icon">{% icon "search" 22 %}</span>
-    <h3>Find anything</h3>
-    <p>Search, filter and sort every transaction, then export the results to CSV or JSON.</p>
+    <h2>Transaction history</h2>
+    <p>Find a purchase by category, tag, or date and export the matching entries.</p>
   </div>
 </section>
 {% endblock %}
