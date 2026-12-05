@@ -14,12 +14,48 @@
 
   // --- Mobile navigation ----------------------------------------------------
   var openNav = document.querySelector("[data-nav-open]");
-  var closeNav = document.querySelector("[data-nav-close]");
-  if (openNav) openNav.addEventListener("click", function () { document.body.classList.add("nav-open"); });
-  if (closeNav) closeNav.addEventListener("click", function () { document.body.classList.remove("nav-open"); });
+  if (openNav) {
+    var sidebar = document.getElementById(openNav.getAttribute("aria-controls"));
+    var dismissNav = sidebar.querySelector("[data-nav-dismiss]");
+    var mobileNav = window.matchMedia("(max-width: 900px)");
+    var mainPane = document.querySelector(".main");
+
+    function setNav(open, returnFocus) {
+      document.body.classList.toggle("nav-open", open);
+      openNav.setAttribute("aria-expanded", String(open));
+      sidebar.inert = mobileNav.matches && !open;
+      mainPane.inert = open;
+      if (open) {
+        sidebar.setAttribute("role", "dialog");
+        sidebar.setAttribute("aria-modal", "true");
+        dismissNav.focus();
+      } else {
+        sidebar.removeAttribute("role");
+        sidebar.removeAttribute("aria-modal");
+        if (returnFocus) openNav.focus();
+      }
+    }
+    openNav.addEventListener("click", function () { setNav(true, false); });
+    [dismissNav, document.querySelector("[data-nav-close]")].forEach(function (control) {
+      control.addEventListener("click", function () { setNav(false, true); });
+    });
+    sidebar.addEventListener("keydown", function (event) {
+      if (!document.body.classList.contains("nav-open")) return;
+      if (event.key === "Escape") { setNav(false, true); return; }
+      if (event.key !== "Tab") return;
+      var items = sidebar.querySelectorAll("a[href], button:not(:disabled)");
+      var first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus();
+      }
+    });
+    mobileNav.addEventListener("change", function () { setNav(false, false); });
+    setNav(false, false);
+  }
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
-      document.body.classList.remove("nav-open");
       document.querySelectorAll("[data-dropdown].is-open").forEach(function (d) { d.classList.remove("is-open"); });
     }
   });

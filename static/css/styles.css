@@ -130,6 +130,10 @@ ul { margin: 0; padding: 0; list-style: none; }
 .brand-mark { display: inline-block; width: 36px; height: 36px; flex: none; vertical-align: middle; }
 .brand-mark-lg { width: 48px; height: 48px; }
 
+.sidebar-brand { display: flex; align-items: center; justify-content: space-between; }
+.sidebar .sidebar-close { display: none; }
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 70; transform: translateY(-160%); padding: 10px 16px; color: var(--primary-text); background: var(--primary); border-radius: var(--radius-sm); }
+.skip-link:focus { transform: none; }
 .sidebar-cta { margin: 4px 0; }
 
 .nav { display: flex; flex-direction: column; gap: 2px; }
@@ -662,6 +666,8 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
 
 @media (max-width: 900px) {
   .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-lg); }
+  body.nav-open { overflow: hidden; }
+  .sidebar .sidebar-close { display: inline-grid; }
   body.nav-open .sidebar { transform: translateX(0); }
   body.nav-open .backdrop { display: block; position: fixed; inset: 0; background: rgba(29, 42, 32, .45); z-index: 30; }
   .main { margin-left: 0; }
