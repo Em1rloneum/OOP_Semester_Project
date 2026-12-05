@@ -5,71 +5,73 @@
 
 /* ---------- Design tokens ---------- */
 :root {
-  --bg: #f5f6fb;
-  --surface: #ffffff;
-  --surface-2: #f1f3f9;
-  --surface-3: #e8ebf4;
-  --border: #e4e7f0;
-  --text: #0f172a;
-  --text-2: #334155;
-  --muted: #64748b;
+  --bg: #f7f6f0;
+  --surface: #fffefa;
+  --surface-2: #f0efe7;
+  --surface-3: #e6e5da;
+  --border: #d7d9cb;
+  --text: #202d26;
+  --text-2: #3c4942;
+  --muted: #5a675e;
 
-  --primary: #4f46e5;
-  --primary-600: #4338ca;
-  --primary-soft: #eef2ff;
-  --primary-text: #ffffff;
-  --accent: #06b6d4;
+  --primary: #1b503f;
+  --primary-600: #103f30;
+  --primary-soft: #e2ece2;
+  --primary-text: #fffefa;
+  --accent: #955135;
 
-  --income: #059669;
-  --income-soft: #e7f8f1;
-  --expense: #e11d48;
-  --expense-soft: #fdeef2;
-  --warning: #d97706;
-  --warning-soft: #fef6e7;
-  --info: #2563eb;
-  --info-soft: #eaf1fe;
+  --income: #286449;
+  --income-soft: #e5f1e3;
+  --expense: #a13b30;
+  --expense-soft: #f8e9e3;
+  --warning: #805417;
+  --warning-soft: #faf0d4;
+  --info: #305c6a;
+  --info-soft: #e6eff0;
 
-  --radius-sm: 8px;
-  --radius: 14px;
-  --radius-lg: 20px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
-  --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 6px 20px -8px rgba(15, 23, 42, .10);
-  --shadow-lg: 0 20px 50px -20px rgba(15, 23, 42, .30);
-  --ring: 0 0 0 4px rgba(79, 70, 229, .18);
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(29, 42, 32, .05);
+  --shadow: 0 1px 2px rgba(29, 42, 32, .04), 0 6px 20px -8px rgba(29, 42, 32, .10);
+  --shadow-lg: 0 20px 50px -20px rgba(29, 42, 32, .30);
+  --ring: 0 0 0 4px rgba(27, 80, 63, .23);
 
   --sidebar-w: 260px;
+  --display: "STIX Two Text", Georgia, serif;
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: #0b1020;
-  --surface: #121a2e;
-  --surface-2: #19223a;
-  --surface-3: #222c47;
-  --border: #253050;
-  --text: #e8ecf6;
-  --text-2: #c3cbdd;
-  --muted: #8b97b0;
+  --bg: #181c19;
+  --surface: #202621;
+  --surface-2: #29312b;
+  --surface-3: #323c34;
+  --border: #404b43;
+  --text: #f1f0e6;
+  --text-2: #d0d4c8;
+  --muted: #a9b3a8;
 
-  --primary: #7c74ff;
-  --primary-600: #6a61f5;
-  --primary-soft: #222049;
-  --accent: #22d3ee;
+  --primary: #a6d4b4;
+  --primary-600: #bde4c8;
+  --primary-soft: #2b4033;
+  --accent: #e5a882;
+  --primary-text: #172b20;
 
-  --income: #34d399;
-  --income-soft: #10302a;
-  --expense: #fb7185;
-  --expense-soft: #3a1826;
-  --warning: #fbbf24;
-  --warning-soft: #3a2c12;
-  --info: #60a5fa;
-  --info-soft: #172a4a;
+  --income: #9cd2ad;
+  --income-soft: #24382c;
+  --expense: #f2a596;
+  --expense-soft: #412b27;
+  --warning: #e6c37e;
+  --warning-soft: #3c3425;
+  --info: #9fc7d0;
+  --info-soft: #28383c;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
   --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 8px 24px -10px rgba(0, 0, 0, .5);
   --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, .7);
-  --ring: 0 0 0 4px rgba(124, 116, 255, .25);
+  --ring: 0 0 0 4px rgba(166, 212, 180, .28);
   color-scheme: dark;
 }
 
@@ -86,7 +88,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 h1, h2, h3 { margin: 0; line-height: 1.25; letter-spacing: -.015em; }
-h1 { font-size: 1.75rem; font-weight: 800; }
+h1 { font: 500 clamp(1.9rem, 3vw, 2.6rem)/1.12 var(--display); letter-spacing: -.035em; }
 h2 { font-size: 1.05rem; font-weight: 700; }
 h3 { font-size: 1rem; font-weight: 700; }
 p { margin: 0; }
@@ -122,14 +124,16 @@ ul { margin: 0; padding: 0; list-style: none; }
 .main { flex: 1; min-width: 0; margin-left: var(--sidebar-w); }
 .content { max-width: 1200px; margin: 0 auto; padding: 32px 32px 64px; }
 
-.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; letter-spacing: -.02em; padding: 0 8px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+.brand-name { font: 600 1.55rem/1 var(--display); letter-spacing: -.055em; }
+.detail-amount, .budget-numbers, .budget-total, .table { font-variant-numeric: tabular-nums; }
 .brand-mark { display: inline-block; width: 36px; height: 36px; flex: none; vertical-align: middle; }
 .brand-mark-lg { width: 48px; height: 48px; }
 
 .sidebar-cta { margin: 4px 0; }
 
 .nav { display: flex; flex-direction: column; gap: 2px; }
-.nav-label { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 14px 12px 6px; }
+.nav-label { font-size: .8rem; font-weight: 600; color: var(--muted); padding: 14px 12px 6px; }
 .nav-link {
   display: flex; align-items: center; gap: 12px;
   padding: 9px 12px; border-radius: 10px;
@@ -220,7 +224,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
 .page-header p { margin-top: 4px; }
-.eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); margin-bottom: 6px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 500; color: var(--primary); margin-bottom: 6px; }
 .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .header-with-icon { display: flex; align-items: center; gap: 16px; }
 
@@ -519,7 +523,7 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
 .table-card .card-head { padding: 18px 22px 0; }
 .table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .table th {
-  text-align: left; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  text-align: left; font-size: .8rem; font-weight: 600;
   color: var(--muted); padding: 14px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border);
 }
 .table td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
@@ -645,7 +649,7 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
 @media (max-width: 900px) {
   .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-lg); }
   body.nav-open .sidebar { transform: translateX(0); }
-  body.nav-open .backdrop { display: block; position: fixed; inset: 0; background: rgba(15, 23, 42, .45); z-index: 30; }
+  body.nav-open .backdrop { display: block; position: fixed; inset: 0; background: rgba(29, 42, 32, .45); z-index: 30; }
   .main { margin-left: 0; }
   .topbar {
     display: flex; align-items: center; justify-content: space-between;
