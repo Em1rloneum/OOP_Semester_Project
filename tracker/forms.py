@@ -317,7 +317,8 @@ class BudgetForm(UserFormMixin, StyledFormMixin, forms.ModelForm):
         self.fields["category"].empty_label = "Choose an expense category"
         self.fields["currency"].required = False
         self.fields["currency"].initial = self.instance.currency or Account.Currency.USD
-        self._set_limit_precision(self.instance.currency or Account.Currency.USD)
+        self.fields["currency"].help_text = "Only expenses in this currency count toward the limit."
+        self._set_limit_precision(self["currency"].value() or Account.Currency.USD)
 
     def _set_limit_precision(self, currency):
         places = currency_decimal_places(currency)

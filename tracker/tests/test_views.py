@@ -235,6 +235,19 @@ class OtherCrudTests(TrackerTestMixin, TestCase):
         self.assertTrue(Account.objects.filter(pk=self.cash.pk).exists())
         self.assertContains(response, "still has transactions")
 
+    def test_budget_form_exposes_the_currency_on_create_and_edit(self):
+        create = self.client.get(reverse("budget-create"))
+        self.assertContains(create, 'name="currency"')
+        response = self.client.post(reverse("budget-create"), {
+            "category": self.groceries.pk, "month": self.month.strftime("%Y-%m"),
+            "currency": "KWD", "limit": "10.125", "policy": "strict",
+        })
+        self.assertEqual(response.status_code, 302)
+        budget = Budget.objects.get(owner=self.user)
+        edit = self.client.get(reverse("budget-update", args=[budget.pk]))
+        self.assertEqual(edit.context["form"]["currency"].value(), "KWD")
+        self.assertContains(edit, 'step="0.001"')
+
     def test_category_crud(self):
         self.client.post(reverse("category-create"), {"name": "Books", "kind": "expense", "icon": "📚", "color": "#123456"})
         category = Category.objects.get(name="Books")

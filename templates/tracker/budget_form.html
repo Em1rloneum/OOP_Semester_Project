@@ -13,7 +13,10 @@
   <form method="post" novalidate>
     {% csrf_token %}
     {% include "includes/form_errors.html" %}
-    {% include "includes/field.html" with field=form.category %}
+    <div class="grid-2">
+      {% include "includes/field.html" with field=form.category %}
+      {% include "includes/field.html" with field=form.currency %}
+    </div>
     <div class="grid-2">
       {% include "includes/field.html" with field=form.month %}
       {% include "includes/field.html" with field=form.limit %}
