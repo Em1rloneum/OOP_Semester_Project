@@ -13,7 +13,7 @@
     <form method="post" class="confirm-actions">
       {% csrf_token %}
       <a class="btn btn-ghost" href="{{ cancel_url }}">Cancel</a>
-      <button class="btn btn-danger" type="submit">{% icon "trash" 16 %} Yes, delete</button>
+      <button class="btn btn-danger" type="submit">{% icon "trash" 16 %} Delete {{ kind_label }}</button>
     </form>
   </div>
 </div>

@@ -47,11 +47,11 @@
       </details>
 
       <div class="form-actions">
-        <a class="btn btn-ghost" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'transaction-list' %}{% endif %}">Cancel</a>
+        <button class="btn btn-primary" type="submit">{% if object %}Save changes{% else %}Save transaction{% endif %}</button>
         {% if not object %}
-          <button class="btn btn-ghost" type="submit" name="next" value="list">Save &amp; view list</button>
+          <button class="btn btn-ghost" type="submit" name="next" value="list">Save and view list</button>
         {% endif %}
-        <button class="btn btn-primary" type="submit">{% icon "check" 16 %} {% if object %}Save changes{% else %}Save transaction{% endif %}</button>
+        <a class="btn btn-ghost" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'transaction-list' %}{% endif %}">Cancel</a>
       </div>
     </form>
   </div>

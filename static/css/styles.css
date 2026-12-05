@@ -103,7 +103,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .text-income { color: var(--income); }
 .text-expense { color: var(--expense); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--radius-sm); }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 
 [data-theme="light"] .show-dark, [data-theme="dark"] .show-light { display: none; }
 
@@ -170,39 +170,41 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 40px; padding: 0 16px;
-  border-radius: 10px; border: 1px solid transparent;
-  font: inherit; font-weight: 600; font-size: .9rem; white-space: nowrap;
+  min-height: 44px; padding: 8px 16px;
+  border-radius: var(--radius-sm); border: 1px solid transparent;
+  font: inherit; font-weight: 600; font-size: .9rem; line-height: 1.25; text-align: center;
   cursor: pointer; transition: background .15s, border-color .15s, color .15s, transform .05s, box-shadow .15s;
 }
-.btn:active { transform: translateY(1px); }
-.btn-primary { background: var(--primary); color: var(--primary-text); box-shadow: 0 6px 14px -8px var(--primary); }
+.btn:not(:disabled):active { transform: translateY(1px); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: var(--primary-text); }
 .btn-primary:hover { background: var(--primary-600); }
 .btn-ghost { background: var(--surface); color: var(--text-2); border-color: var(--border); }
 .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
 .btn-soft { background: var(--primary-soft); color: var(--primary); }
 .btn-soft:hover { filter: brightness(.97); }
 .btn-danger { background: var(--expense); color: #fff; }
+[data-theme="dark"] .btn-danger { color: #331b17; }
 .btn-danger:hover { filter: brightness(.95); }
 .btn-danger-ghost { background: var(--surface); color: var(--expense); border-color: var(--border); }
 .btn-danger-ghost:hover { background: var(--expense-soft); border-color: transparent; }
-.btn-sm { height: 32px; padding: 0 12px; font-size: .82rem; border-radius: 8px; }
-.btn-lg { height: 48px; padding: 0 22px; font-size: 1rem; border-radius: 12px; }
+.btn-sm { min-height: 36px; padding: 6px 12px; font-size: .85rem; }
+.btn-lg { min-height: 48px; padding: 12px 20px; font-size: .95rem; }
 .btn-block { width: 100%; }
 
 .icon-btn {
   display: inline-grid; place-items: center;
-  width: 38px; height: 38px; border-radius: 10px;
+  width: 44px; height: 44px; border-radius: var(--radius-sm);
   border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
   cursor: pointer; transition: background .15s, color .15s;
 }
 .icon-btn:hover { background: var(--surface-2); color: var(--text); }
 .icon-btn.disabled { opacity: .4; pointer-events: none; }
-.icon-btn-sm { width: 32px; height: 32px; border-radius: 8px; border-color: transparent; background: transparent; }
+.icon-btn-sm { width: 36px; height: 36px; border-radius: var(--radius-sm); border-color: transparent; background: transparent; }
 .icon-btn-sm:hover { background: var(--surface-2); }
 .icon-btn.danger:hover { color: var(--expense); background: var(--expense-soft); }
-.icon-btn-primary { background: var(--primary); color: #fff; border-color: transparent; }
-.icon-btn-primary:hover { background: var(--primary-600); color: #fff; }
+.icon-btn-primary { background: var(--primary); color: var(--primary-text); border-color: transparent; }
+.icon-btn-primary:hover { background: var(--primary-600); color: var(--primary-text); }
 
 .link { color: var(--primary); font-weight: 600; font-size: .88rem; }
 .link:hover { text-decoration: underline; }
@@ -690,6 +692,8 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
   .month-label { min-width: 0; flex: 1; }
   .details > div { grid-template-columns: 1fr; gap: 2px; }
   .public-nav .btn-ghost { display: none; }
+  .form-actions .btn { flex: 1 1 8rem; }
+  .icon-btn-sm, .btn-sm { min-width: 44px; min-height: 44px; }
   .toasts { right: 12px; left: 12px; bottom: 12px; max-width: none; }
 }
 
