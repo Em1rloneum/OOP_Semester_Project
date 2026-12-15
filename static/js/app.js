@@ -327,29 +327,45 @@
     if (!form) return;
     function updateAmounts() {
       var option = select.options[select.selectedIndex];
-      ["opening_balance", "credit_limit", "limit"].forEach(function (name) {
-        applyCurrencyPrecision(form.elements.namedItem(name), option, name === "limit");
+      ["opening_balance", "credit_limit", "limit", "amount"].forEach(function (name) {
+        applyCurrencyPrecision(
+          form.elements.namedItem(name),
+          option,
+          name === "limit" || name === "amount"
+        );
       });
     }
     select.addEventListener("change", updateAmounts);
     updateAmounts();
   });
 
-  document.querySelectorAll("select[name='account']").forEach(function (select) {
-    var form = select.closest("form");
-    var amount = form && form.elements.namedItem("amount");
-    function updateAmountPrecision() {
-      applyCurrencyPrecision(amount, select.options[select.selectedIndex], true);
+  // Close dashboard currency switcher popovers on outside click / Escape
+  document.addEventListener("click", function (event) {
+    document.querySelectorAll("details.currency-switcher[open]").forEach(function (el) {
+      if (!el.contains(event.target)) el.removeAttribute("open");
+    });
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      document.querySelectorAll("details.currency-switcher[open]").forEach(function (el) {
+        el.removeAttribute("open");
+      });
     }
-    select.addEventListener("change", updateAmountPrecision);
-    updateAmountPrecision();
   });
 
-  // --- Transaction form: only show categories matching the chosen type ---------
+  // --- Transaction form: categories by type + live automatic currency conversion
   var form = document.querySelector("[data-transaction-form]");
   if (form) {
     var category = form.querySelector("select[name='category']");
     var radios = form.querySelectorAll("input[name='kind']");
+    var accountSelect = form.querySelector("select[name='account']");
+    var currencySelect = form.querySelector("select[name='currency']");
+    var amountInput = form.querySelector("input[name='amount']");
+    var previewEl = form.querySelector("[data-conversion-preview]");
+    var exchangeUrl = form.getAttribute("data-exchange-rate-url");
+    var currencyPinned = false;
+    var previewTimer = null;
+    var previewSeq = 0;
 
     function currentKind() {
       var checked = form.querySelector("input[name='kind']:checked");
@@ -367,6 +383,79 @@
       });
       var selected = category.options[category.selectedIndex];
       if (selected && selected.disabled) category.value = "";
+    }
+
+    function selectedAccountOption() {
+      return accountSelect && accountSelect.options[accountSelect.selectedIndex];
+    }
+
+    function updateConversionPreview() {
+      if (!previewEl || !exchangeUrl || !accountSelect || !currencySelect) return;
+      var accOpt = selectedAccountOption();
+      var toCurrency = accOpt ? accOpt.getAttribute("data-currency") : "";
+      var accName = accOpt ? accOpt.getAttribute("data-account-name") : "";
+      var fromCurrency = currencySelect.value;
+
+      if (!fromCurrency || !toCurrency || fromCurrency === toCurrency) {
+        previewEl.hidden = true;
+        previewEl.textContent = "";
+        return;
+      }
+
+      var rawAmount = amountInput ? amountInput.value.trim() : "";
+      var parsed = parseFloat(rawAmount);
+      var query = "?from=" + encodeURIComponent(fromCurrency) + "&to=" + encodeURIComponent(toCurrency);
+      if (rawAmount && !isNaN(parsed) && parsed > 0) {
+        query += "&amount=" + encodeURIComponent(rawAmount);
+      }
+
+      clearTimeout(previewTimer);
+      var seq = ++previewSeq;
+      previewTimer = setTimeout(function () {
+        fetch(exchangeUrl + query, { headers: { Accept: "application/json" } })
+          .then(function (resp) { return resp.ok ? resp.json() : null; })
+          .then(function (data) {
+            if (seq !== previewSeq || !data || data.same_currency) return;
+            var targetLabel = accName ? " on " + accName : "";
+            if (data.formatted_converted) {
+              previewEl.textContent =
+                "Auto-converts to " + data.formatted_converted + targetLabel +
+                " (1 " + data.from + " = " + data.rate + " " + data.to + ")";
+            } else {
+              previewEl.textContent =
+                "Will auto-convert from " + data.from + " to " + data.to + targetLabel +
+                " (1 " + data.from + " = " + data.rate + " " + data.to + ")";
+            }
+            previewEl.hidden = false;
+          })
+          .catch(function () { /* ignore preview network errors; server converts on submit */ });
+      }, 150);
+    }
+
+    if (currencySelect && accountSelect) {
+      var initialAcc = selectedAccountOption();
+      if (initialAcc && currencySelect.value && currencySelect.value !== initialAcc.getAttribute("data-currency")) {
+        currencyPinned = true;
+      }
+      currencySelect.addEventListener("change", function (event) {
+        if (!event.detail || !event.detail.fromAccountSync) {
+          currencyPinned = true;
+        }
+        updateConversionPreview();
+      });
+      accountSelect.addEventListener("change", function () {
+        var accOpt = selectedAccountOption();
+        var accCurrency = accOpt ? accOpt.getAttribute("data-currency") : "";
+        if (accCurrency && !currencyPinned && currencySelect.value !== accCurrency) {
+          currencySelect.value = accCurrency;
+          currencySelect.dispatchEvent(new CustomEvent("change", { bubbles: true, detail: { fromAccountSync: true } }));
+        }
+        updateConversionPreview();
+      });
+      if (amountInput) {
+        amountInput.addEventListener("input", updateConversionPreview);
+      }
+      updateConversionPreview();
     }
 
     radios.forEach(function (radio) { radio.addEventListener("change", filterCategories); });
