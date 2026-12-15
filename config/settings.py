@@ -115,3 +115,12 @@ MESSAGE_TAGS = {
 # --- App settings ----------------------------------------------------------
 APP_NAME = "BudgetWise"
 CURRENCY_SYMBOL = os.environ.get("BUDGETWISE_CURRENCY", "$")
+EXCHANGE_RATES_URL = os.environ.get(
+    "BUDGETWISE_EXCHANGE_RATES_URL",
+    "https://open.er-api.com/v6/latest/USD",
+)
+EXCHANGE_RATES_CACHE_SECONDS = int(os.environ.get("BUDGETWISE_EXCHANGE_CACHE_SECONDS", str(6 * 60 * 60)))
+EXCHANGE_RATES_FETCH_LIVE = (
+    os.environ.get("BUDGETWISE_LIVE_RATES", "1") == "1"
+    and not (len(sys.argv) > 1 and sys.argv[1] == "test")
+)
