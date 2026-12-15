@@ -5,11 +5,23 @@ from django import forms
 from django.utils import timezone
 
 from .icons import CATEGORY_ICON_CHOICES, DEFAULT_CATEGORY_ICON, resolve_icon_name
-from .models import ZERO, Account, Budget, Category, Tag, Transaction
+from .models import (
+    ZERO,
+    Account,
+    Budget,
+    Category,
+    Tag,
+    Transaction,
+    get_user_base_currency,
+)
+from .domain.exceptions import BusinessRuleError
+from .domain.exchange import get_converter
 from .domain.formatting import (
     currency_decimal_places,
     currency_precision_message,
+    format_currency,
     has_currency_precision,
+    to_money,
 )
 
 
@@ -51,6 +63,8 @@ class AccountSelect(forms.Select):
         account = getattr(value, "instance", None)
         if account is not None:
             option["attrs"]["data-decimal-places"] = currency_decimal_places(account.currency)
+            option["attrs"]["data-currency"] = account.currency
+            option["attrs"]["data-account-name"] = account.name
         return option
 
 
@@ -84,10 +98,11 @@ class AccountForm(UserFormMixin, StyledFormMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._original_kind = self.instance.kind
+        default_currency = self.instance.currency if self.instance.pk else get_user_base_currency(self.user)
         self.fields["currency"].required = False
-        self.fields["currency"].initial = self.instance.currency or Account.Currency.USD
+        self.fields["currency"].initial = default_currency
         self.fields["credit_limit"].help_text = "In the selected currency. Cash accounts must use 0."
-        self._set_amount_precision(self.instance.currency or Account.Currency.USD)
+        self._set_amount_precision(default_currency)
         if self.instance.pk:
             # The balance is changed by transactions only (encapsulation).
             del self.fields["opening_balance"]
@@ -110,7 +125,7 @@ class AccountForm(UserFormMixin, StyledFormMixin, forms.ModelForm):
 
     def clean_currency(self):
         return self.cleaned_data.get("currency") or (
-            self.instance.currency if self.instance.pk else Account.Currency.USD
+            self.instance.currency if self.instance.pk else get_user_base_currency(self.user)
         )
 
     def clean(self):
@@ -214,6 +229,13 @@ class AccountChoiceField(forms.ModelChoiceField):
 
 
 class TransactionForm(UserFormMixin, StyledFormMixin, forms.ModelForm):
+    currency = forms.ChoiceField(
+        choices=Account.Currency.choices,
+        required=False,
+        label="Currency",
+        widget=SearchableSelect,
+        help_text="Pick any currency. If it differs from the account currency, it converts automatically.",
+    )
     tags_text = forms.CharField(
         label="Tags",
         required=False,
@@ -236,7 +258,8 @@ class TransactionForm(UserFormMixin, StyledFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["amount"].help_text = "Uses the currency of the selected account."
+        self._conversion: tuple[Decimal, str, Decimal, Decimal] | None = None
+        self.fields["amount"].help_text = "Converted automatically when the transaction currency differs from the account."
         self.fields["kind"].choices = Transaction.Kind.choices
         self.fields["account"] = AccountChoiceField(
             queryset=Account.objects.filter(owner=self.user), widget=AccountSelect()
@@ -247,6 +270,27 @@ class TransactionForm(UserFormMixin, StyledFormMixin, forms.ModelForm):
         self.fields["date"].widget.attrs["max"] = timezone.localdate().isoformat()
         if self.instance.pk:
             self.fields["tags_text"].initial = ", ".join(t.name for t in self.instance.tags.all())
+            self.fields["currency"].initial = self.instance.entered_currency
+            if self.instance.is_converted:
+                self.initial["amount"] = self.instance.original_amount
+        else:
+            initial_account = self.initial.get("account")
+            if isinstance(initial_account, Account):
+                default_currency = initial_account.currency
+            else:
+                default_currency = get_user_base_currency(self.user)
+            self.fields["currency"].initial = default_currency
+        active_currency = self["currency"].value() or get_user_base_currency(self.user)
+        self._set_amount_precision(active_currency)
+
+    def _set_amount_precision(self, currency):
+        places = currency_decimal_places(currency)
+        step = "1" if places == 0 else f"0.{'0' * (places - 1)}1"
+        self.fields["amount"].widget.attrs.update(
+            step=step,
+            min=step,
+            placeholder=f"0.{('0' * places)}" if places else "0",
+        )
 
     def clean_description(self):
         return self.cleaned_data["description"].strip()
@@ -274,15 +318,93 @@ class TransactionForm(UserFormMixin, StyledFormMixin, forms.ModelForm):
                 "category", f"Pick an {Transaction.Kind(kind).label.lower()} category for this transaction."
             )
         account, amount = cleaned.get("account"), cleaned.get("amount")
-        if account and amount is not None and not has_currency_precision(amount, account.currency):
-            self.add_error("amount", currency_precision_message(account.currency))
+        entered_currency = cleaned.get("currency") or (
+            account.currency if account else get_user_base_currency(self.user)
+        )
+        cleaned["currency"] = entered_currency
+        self._conversion = None
+
+        if account and amount is not None:
+            if not has_currency_precision(amount, entered_currency):
+                self.add_error("amount", currency_precision_message(entered_currency))
+                return cleaned
+            if entered_currency != account.currency:
+                source_amount = to_money(amount, entered_currency)
+                preserve_existing = (
+                    self.instance.pk
+                    and self.instance.original_currency == entered_currency
+                    and self.instance.original_amount == source_amount
+                    and self.instance.account_id
+                    and self.instance.account.currency == account.currency
+                    and self.instance.exchange_rate is not None
+                )
+                if preserve_existing:
+                    converted = self.instance.amount
+                    rate = self.instance.exchange_rate
+                else:
+                    try:
+                        converted, rate = get_converter().convert_with_rate(
+                            source_amount, entered_currency, account.currency
+                        )
+                    except BusinessRuleError as exc:
+                        self.add_error("currency", exc.message)
+                        return cleaned
+                if converted <= 0:
+                    self.add_error(
+                        "amount",
+                        f"Converted amount in {account.currency} is too small "
+                        f"(rounds to {format_currency(0, account.currency)}). Enter a larger amount.",
+                    )
+                    return cleaned
+                self._conversion = (source_amount, entered_currency, converted, rate)
+                cleaned["amount"] = converted
         return cleaned
+
+    def _post_clean(self):
+        if self._conversion is not None:
+            source_amount, entered_currency, converted, rate = self._conversion
+            self.instance.original_amount = source_amount
+            self.instance.original_currency = entered_currency
+            self.instance.exchange_rate = rate
+            self.instance.amount = converted
+        else:
+            self.instance.original_amount = None
+            self.instance.original_currency = ""
+            self.instance.exchange_rate = None
+        super()._post_clean()
+
+    def save(self, commit=True):
+        txn = super().save(commit=False)
+        if self._conversion is not None:
+            source_amount, entered_currency, converted, rate = self._conversion
+            txn.original_amount = source_amount
+            txn.original_currency = entered_currency
+            txn.amount = converted
+            txn.exchange_rate = rate
+        else:
+            txn.original_amount = None
+            txn.original_currency = ""
+            txn.exchange_rate = None
+        if commit:
+            txn.save()
+        return txn
 
     def tag_objects(self) -> list[Tag]:
         return [
             Tag.objects.get_or_create(owner=self.user, name=name)[0]
             for name in self.cleaned_data.get("tags_text", [])
         ]
+
+
+class BaseCurrencyForm(StyledFormMixin, forms.Form):
+    """Select the user's standard dashboard display currency."""
+
+    base_currency = forms.ChoiceField(
+        choices=Account.Currency.choices,
+        label="Standard currency",
+        widget=SearchableSelect,
+        help_text="Dashboard totals and charts are combined and shown in this currency.",
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -332,7 +454,7 @@ class BudgetForm(UserFormMixin, StyledFormMixin, forms.ModelForm):
 
     def clean_currency(self):
         return self.cleaned_data.get("currency") or (
-            self.instance.currency if self.instance.pk else Account.Currency.USD
+            self.instance.currency if self.instance.pk else get_user_base_currency(self.user)
         )
 
     def clean(self):
