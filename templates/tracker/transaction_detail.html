@@ -11,6 +11,9 @@
     <span class="badge badge-{{ object.kind }}">{{ object.get_kind_display }}</span>
     <h1>{{ object.description }}</h1>
     <p class="detail-amount amount-{{ object.kind }}">{{ object.signed_amount|signed_money_in:object.account.currency }}</p>
+    {% if object.is_converted %}
+      <p class="muted">Originally {{ object.signed_original_amount|signed_money_in:object.original_currency }}</p>
+    {% endif %}
     <p class="muted">{{ object.date|date:"l, F j, Y" }}</p>
     <div class="detail-actions">
       <a class="btn btn-primary" href="{% url 'transaction-update' object.pk %}">{% icon "edit" 16 %} Edit</a>
@@ -23,6 +26,9 @@
     <dl class="details">
       <div><dt>Category</dt><dd><span class="badge" style="--c: {{ object.category.color }}">{% category_icon object.category.icon 14 %} {{ object.category.name }}</span></dd></div>
       <div><dt>Account</dt><dd><a class="link" href="{{ object.account.get_absolute_url }}">{% icon object.account.icon 16 %} {{ object.account.name }}</a> <span class="muted">({{ object.account.type_label }} · {{ object.account.currency }})</span></dd></div>
+      {% if object.is_converted %}
+        <div><dt>Conversion</dt><dd>{{ object.original_amount|money_in:object.original_currency }} → {{ object.amount|money_in:object.account.currency }} <span class="muted">(1 {{ object.original_currency }} = {{ object.exchange_rate|floatformat:-6 }} {{ object.account.currency }})</span></dd></div>
+      {% endif %}
       <div><dt>Tags</dt><dd>{% for tag in object.tags.all %}<a class="tag" href="{% url 'transaction-list' %}?q={{ tag.name|urlencode }}">#{{ tag.name }}</a>{% empty %}<span class="muted">None</span>{% endfor %}</dd></div>
       <div><dt>Note</dt><dd>{{ object.note|default:"—"|linebreaksbr }}</dd></div>
       {% if object.budget_reason %}

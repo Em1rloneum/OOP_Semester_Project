@@ -56,7 +56,10 @@
   {% for total in totals %}
     <span><small>Income · {{ total.currency }}</small><strong class="amount-income">{{ total.income|money_in:total.currency }}</strong></span>
     <span><small>Expenses · {{ total.currency }}</small><strong class="amount-expense">{{ total.expense|money_in:total.currency }}</strong></span>
-    <span><small>Net · {{ total.currency }}</small><strong>{{ total.net|signed_money_in:total.currency }}</strong></span>
+    <span>
+      <small>Net · {{ total.currency }}{% if total.converted_from %} · incl. {{ total.converted_from|join:", " }}{% endif %}</small>
+      <strong>{{ total.net|signed_money_in:total.currency }}</strong>
+    </span>
   {% endfor %}
 </div>
 {% endif %}
@@ -90,7 +93,10 @@
             </td>
             <td class="hide-sm"><span class="badge" style="--c: {{ t.category.color }}">{% category_icon t.category.icon 14 %} {{ t.category.name }}</span></td>
             <td class="hide-md muted">{{ t.account.name }}</td>
-            <td class="num amount amount-{{ t.kind }}">{{ t.signed_amount|signed_money_in:t.account.currency }}</td>
+            <td class="num amount amount-{{ t.kind }}">
+              <span>{{ t.signed_amount|signed_money_in:t.account.currency }}</span>
+              {% if t.is_converted %}<small class="txn-orig muted">{{ t.signed_original_amount|signed_money_in:t.original_currency }}</small>{% endif %}
+            </td>
             <td class="actions-col hide-sm">
               <a class="icon-btn icon-btn-sm" href="{% url 'transaction-update' t.pk %}" aria-label="Edit {{ t.description }}">{% icon "edit" 16 %}</a>
             </td>

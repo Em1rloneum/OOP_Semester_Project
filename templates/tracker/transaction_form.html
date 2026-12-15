@@ -12,7 +12,7 @@
       <p class="muted">Balances and budgets update automatically when you save.</p>
     </div>
 
-    <form method="post" novalidate data-transaction-form>
+    <form method="post" novalidate data-transaction-form data-exchange-rate-url="{% url 'exchange-rate' %}">
       {% csrf_token %}
       {% include "includes/form_errors.html" %}
 
@@ -32,11 +32,13 @@
         <label for="{{ form.amount.id_for_label }}">Amount<span class="req">*</span></label>
         <div class="amount-input">{{ form.amount }}</div>
         <small class="help" id="{{ form.amount.auto_id }}_helptext">{{ form.amount.help_text }}</small>
+        <p class="conversion-preview" data-conversion-preview aria-live="polite" hidden></p>
         {% if form.amount.errors %}
           <div id="{{ form.amount.auto_id }}_error">{% for error in form.amount.errors %}<small class="error-text">{% icon "alert" 14 %} {{ error }}</small>{% endfor %}</div>
         {% endif %}
       </div>
 
+      {% include "includes/field.html" with field=form.currency %}
       {% include "includes/field.html" with field=form.description %}
       <div class="grid-2">
         {% include "includes/field.html" with field=form.category %}
@@ -66,6 +68,7 @@
     <div class="card tip-card">
       <h3>{% icon "info" 18 %} How the rules work</h3>
       <ul>
+        <li><strong>Any currency</strong> can be entered and converts automatically into the selected account's currency.</li>
         <li><strong>Cash</strong> can't go below zero.</li>
         <li><strong>Bank accounts</strong> may use their overdraft.</li>
         <li><strong>Credit cards</strong> can spend up to their credit limit.</li>
