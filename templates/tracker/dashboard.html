@@ -6,7 +6,7 @@
 <div class="page-header">
   <div>
     <span class="eyebrow">Dashboard</span>
-    <h1>Hi, {{ user.get_short_name|default:user.username }} 👋</h1>
+    <h1>Hi, {{ user.get_short_name|default:user.username }}</h1>
     <p class="muted">Here is how {{ summary.month|date:"F Y" }} is going.</p>
   </div>
   <div class="month-switch" role="group" aria-label="Choose month">
@@ -72,7 +72,7 @@
           {% for row in currency.spending_by_category %}
             <li>
               <span class="dot" style="--c: {{ row.color }}"></span>
-              <span class="legend-name">{{ row.icon }} {{ row.name }}</span>
+              <span class="legend-name">{% category_icon row.icon 15 "legend-icon" %}<span>{{ row.name }}</span></span>
               <span class="legend-value">{{ row.total|chart_amount:currency.currency }}</span>
               <span class="legend-pct">{{ row.percent }}%</span>
             </li>
@@ -130,7 +130,7 @@
     {% for budget in summary.budgets %}
       <div class="budget-row">
         <div class="budget-row-top">
-          <span>{{ budget.category.icon }} {{ budget.category.name }} <small class="muted">{{ budget.currency }}</small></span>
+          <span class="budget-row-label"><span class="cat-icon cat-icon-xs" style="--c: {{ budget.category.color }}">{% category_icon budget.category.icon 14 %}</span><span>{{ budget.category.name }} <small class="muted">{{ budget.currency }}</small></span></span>
           <span class="muted">{{ budget.spent|money_in:budget.currency }} / {{ budget.allowance|money_in:budget.currency }}</span>
         </div>
         <div class="progress progress-{{ budget.status }}"><span style="width: {{ budget.percent_used|clamp_percent }}%"></span></div>

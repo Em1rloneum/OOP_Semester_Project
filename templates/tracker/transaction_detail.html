@@ -7,7 +7,7 @@
 
 <div class="detail-layout">
   <div class="card detail-hero">
-    <span class="cat-icon cat-icon-lg" style="--c: {{ object.category.color }}">{{ object.category.icon }}</span>
+    <span class="cat-icon cat-icon-lg" style="--c: {{ object.category.color }}">{% category_icon object.category.icon 28 %}</span>
     <span class="badge badge-{{ object.kind }}">{{ object.get_kind_display }}</span>
     <h1>{{ object.description }}</h1>
     <p class="detail-amount amount-{{ object.kind }}">{{ object.signed_amount|signed_money_in:object.account.currency }}</p>
@@ -21,7 +21,7 @@
   <div class="card">
     <h2 class="card-title">Details</h2>
     <dl class="details">
-      <div><dt>Category</dt><dd><span class="badge" style="--c: {{ object.category.color }}">{{ object.category }}</span></dd></div>
+      <div><dt>Category</dt><dd><span class="badge" style="--c: {{ object.category.color }}">{% category_icon object.category.icon 14 %} {{ object.category.name }}</span></dd></div>
       <div><dt>Account</dt><dd><a class="link" href="{{ object.account.get_absolute_url }}">{% icon object.account.icon 16 %} {{ object.account.name }}</a> <span class="muted">({{ object.account.type_label }} · {{ object.account.currency }})</span></dd></div>
       <div><dt>Tags</dt><dd>{% for tag in object.tags.all %}<a class="tag" href="{% url 'transaction-list' %}?q={{ tag.name|urlencode }}">#{{ tag.name }}</a>{% empty %}<span class="muted">None</span>{% endfor %}</dd></div>
       <div><dt>Note</dt><dd>{{ object.note|default:"—"|linebreaksbr }}</dd></div>

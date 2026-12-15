@@ -99,63 +99,46 @@
     });
   });
 
-  // --- Category emoji picker; the icon field remains editable ---------------
-  var categoryEmojis = [
-    ["🍎", "Food"], ["🛒", "Groceries"], ["🍽️", "Dining"], ["☕", "Coffee"],
-    ["🏠", "Home"], ["💡", "Utilities"], ["🧹", "Household"], ["🚗", "Car"],
-    ["🚌", "Transit"], ["🚆", "Train"], ["✈️", "Travel"], ["🏖️", "Vacation"],
-    ["🛍️", "Shopping"], ["👕", "Clothing"], ["🎁", "Gifts"], ["💊", "Medicine"],
-    ["🏥", "Health"], ["🏋️", "Fitness"], ["⚽", "Sports"], ["🐶", "Pets"],
-    ["🐱", "Pets"], ["🎓", "Education"], ["📚", "Books"], ["🎮", "Games"],
-    ["🎬", "Movies"], ["🎵", "Music"], ["📱", "Phone"], ["💻", "Technology"],
-    ["💰", "Savings"], ["💵", "Income"], ["💳", "Card"], ["🏦", "Bank"],
-    ["💼", "Work"], ["📈", "Investment"], ["📦", "Package"], ["🧾", "Bills"],
-    ["🌱", "Garden"], ["🌍", "Environment"], ["💎", "Luxury"], ["🔧", "Repairs"],
-    ["🏷️", "Tag"], ["🎉", "Celebration"], ["🍔", "Fast food"], ["🥦", "Produce"]
-  ];
+  // --- Category icon picker live preview & colour sync ---------------------
+  document.querySelectorAll("[data-icon-picker]").forEach(function (picker) {
+    var preview = picker.querySelector("[data-icon-preview]");
+    var previewLabel = picker.querySelector("[data-icon-preview-label]");
+    var radios = picker.querySelectorAll("input[type='radio'][name='icon']");
+    var form = picker.closest("form");
+    var colorInput = form && form.querySelector("input[name='color']");
 
-  document.querySelectorAll("[data-emoji-picker]").forEach(function (picker) {
-    var input = picker.querySelector("input[name='icon']");
-    var toggle = picker.querySelector("[data-emoji-picker-toggle]");
-    var options = picker.querySelector(".emoji-picker-options");
-    if (!input || !toggle || !options) return;
-
-    toggle.hidden = false;
-    categoryEmojis.forEach(function (choice) {
-      var option = document.createElement("button");
-      option.type = "button";
-      option.className = "emoji-picker-option";
-      option.textContent = choice[0];
-      option.title = choice[1];
-      option.setAttribute("aria-label", choice[1] + " emoji " + choice[0]);
-      option.addEventListener("click", function () {
-        input.value = choice[0];
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-        options.hidden = true;
-        toggle.setAttribute("aria-expanded", "false");
-        input.focus();
-      });
-      options.appendChild(option);
-    });
-
-    toggle.addEventListener("click", function () {
-      var isOpen = options.hidden;
-      options.hidden = !isOpen;
-      toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
-    });
-    document.addEventListener("click", function (event) {
-      if (!picker.contains(event.target)) {
-        options.hidden = true;
-        toggle.setAttribute("aria-expanded", "false");
+    function syncPreview() {
+      var checked = picker.querySelector("input[type='radio'][name='icon']:checked");
+      if (!checked) return;
+      var option = checked.closest(".icon-picker-option");
+      var svg = option && option.querySelector("svg");
+      if (preview && svg) {
+        preview.innerHTML = "";
+        var clone = svg.cloneNode(true);
+        clone.setAttribute("width", "20");
+        clone.setAttribute("height", "20");
+        preview.appendChild(clone);
       }
-    });
-    picker.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && !options.hidden) {
-        options.hidden = true;
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.focus();
+      if (previewLabel && option) {
+        previewLabel.textContent = option.getAttribute("title") || checked.value;
       }
+    }
+
+    function syncColor() {
+      if (!colorInput || !colorInput.value) return;
+      picker.style.setProperty("--picker-color", colorInput.value);
+      if (preview) preview.style.setProperty("--c", colorInput.value);
+    }
+
+    radios.forEach(function (radio) {
+      radio.addEventListener("change", syncPreview);
     });
+    if (colorInput) {
+      colorInput.addEventListener("input", syncColor);
+      colorInput.addEventListener("change", syncColor);
+      syncColor();
+    }
+    syncPreview();
   });
 
   // --- Searchable currency selects ----------------------------------------

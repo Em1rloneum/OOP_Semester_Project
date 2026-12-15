@@ -32,6 +32,7 @@ from .domain.formatting import (
     to_money,
 )
 from .currencies import CURRENCIES
+from .icons import CATEGORY_ICON_CHOICES, DEFAULT_CATEGORY_ICON
 
 ZERO = Decimal("0.00")
 MONEY = {"max_digits": 14, "decimal_places": 4}
@@ -381,7 +382,12 @@ class Category(SafeDeleteMixin, TimeStampedModel):
     )
     name = models.CharField(max_length=40)
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.EXPENSE)
-    icon = models.CharField(max_length=8, default="🏷️", help_text="An emoji shown next to the name.")
+    icon = models.CharField(
+        max_length=32,
+        choices=CATEGORY_ICON_CHOICES,
+        default=DEFAULT_CATEGORY_ICON,
+        help_text="Choose an icon shown next to the category name.",
+    )
     color = models.CharField(
         max_length=7,
         default="#6366F1",
@@ -410,7 +416,7 @@ class Category(SafeDeleteMixin, TimeStampedModel):
         ]
 
     def __str__(self) -> str:
-        return f"{self.icon} {self.name}"
+        return self.name
 
     @property
     def is_default(self) -> bool:

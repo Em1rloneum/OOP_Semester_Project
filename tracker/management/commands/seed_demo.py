@@ -83,7 +83,7 @@ class Command(BaseCommand):
             owner=user, name="Main bank", balance=Decimal("1200.00"), credit_limit=Decimal("300.00")
         )
         card = CreditCardAccount.objects.create(owner=user, name="Visa card", credit_limit=Decimal("1500.00"))
-        Category.objects.get_or_create(owner=user, name="Pets", kind="expense", defaults={"icon": "🐶", "color": "#B45309"})
+        Category.objects.get_or_create(owner=user, name="Pets", kind="expense", defaults={"icon": "paw", "color": "#B45309"})
 
         tags = {name: Tag.objects.create(owner=user, name=name) for name in ("work", "travel", "friends", "subscription")}
         service = TransactionService(user)

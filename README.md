@@ -20,7 +20,7 @@ Programming with Python**.
   *Strict* (requires a reason for an over-limit expense), *Flexible* (warns) and *Rollover* (adds last month's unspent money).
 - **Dashboard** – Monthly totals, savings rate, a spending-by-category donut chart, a 6-month trend chart, budget progress and recent activity.
 - **Search, filter and sort** – By text, type, category, account, date range and amount. Results can be exported to **CSV** or **JSON**.
-- **Categories** – Shared default categories (managed by administrators) plus each user's own. Pick a suggested emoji or type a custom one.
+- **Categories** – Shared default categories (managed by administrators) plus each user's own. Choose a vector icon and colour for each category.
 - **Users and roles** – Register, log in and log out. Regular users only ever see their own data. Administrators get an **Admin panel** (default categories, usage overview) and the Django admin.
 - **UI** – Responsive layout (phone to desktop), light and dark mode, toast messages, confirmation pages before deleting, and clear validation errors.
 

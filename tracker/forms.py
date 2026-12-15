@@ -4,6 +4,7 @@ from decimal import Decimal
 from django import forms
 from django.utils import timezone
 
+from .icons import CATEGORY_ICON_CHOICES, DEFAULT_CATEGORY_ICON, resolve_icon_name
 from .models import ZERO, Account, Budget, Category, Tag, Transaction
 from .domain.formatting import (
     currency_decimal_places,
@@ -159,18 +160,18 @@ class CategoryForm(UserFormMixin, StyledFormMixin, forms.ModelForm):
         fields = ["name", "kind", "icon", "color"]
         widgets = {
             "color": forms.TextInput(attrs={"type": "color", "class": "color-input"}),
-            "icon": forms.TextInput(
-                attrs={
-                    "placeholder": "Choose an emoji or type your own",
-                    "maxlength": 8,
-                }
-            ),
+            "icon": forms.RadioSelect,
         }
 
     def __init__(self, *args, default=False, **kwargs):
         # ``default=True`` is used by administrators editing shared categories.
         self.is_default = default
         super().__init__(*args, **kwargs)
+        self.fields["icon"].choices = CATEGORY_ICON_CHOICES
+        if self.instance.pk:
+            self.initial["icon"] = resolve_icon_name(self.instance.icon, default=DEFAULT_CATEGORY_ICON)
+        elif not self.initial.get("icon"):
+            self.initial["icon"] = DEFAULT_CATEGORY_ICON
 
     def clean(self):
         cleaned = super().clean()

@@ -28,7 +28,7 @@
     <ul class="cat-list">
       {% for c in default_categories %}
         <li class="cat-row">
-          <span class="cat-icon" style="--c: {{ c.color }}">{{ c.icon }}</span>
+          <span class="cat-icon" style="--c: {{ c.color }}">{% category_icon c.icon 19 %}</span>
           <span class="cat-row-main"><strong>{{ c.name }}</strong><small class="muted">{{ c.get_kind_display }} · used {{ c.txn_count }} time{{ c.txn_count|pluralize }}</small></span>
           <span class="row-actions">
             <a class="icon-btn icon-btn-sm" href="{% url 'default-category-update' c.pk %}" aria-label="Edit {{ c.name }}">{% icon "edit" 16 %}</a>

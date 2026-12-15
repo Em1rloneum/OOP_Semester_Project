@@ -254,24 +254,26 @@ class OtherCrudTests(TrackerTestMixin, TestCase):
         self.assertContains(edit, 'step="0.001"')
 
     def test_category_crud(self):
-        self.client.post(reverse("category-create"), {"name": "Books", "kind": "expense", "icon": "📚", "color": "#123456"})
+        self.client.post(reverse("category-create"), {"name": "Books", "kind": "expense", "icon": "book", "color": "#123456"})
         category = Category.objects.get(name="Books")
         self.assertEqual(category.owner, self.user)
-        self.client.post(reverse("category-update", args=[category.pk]), {"name": "Novels", "kind": "expense", "icon": "📚", "color": "#123456"})
+        self.assertEqual(category.icon, "book")
+        self.client.post(reverse("category-update", args=[category.pk]), {"name": "Novels", "kind": "expense", "icon": "graduation-cap", "color": "#123456"})
         category.refresh_from_db()
-        self.assertEqual(category.name, "Novels")
+        self.assertEqual((category.name, category.icon), ("Novels", "graduation-cap"))
         self.client.post(reverse("category-delete", args=[category.pk]))
         self.assertFalse(Category.objects.filter(pk=category.pk).exists())
 
-    def test_category_icon_form_offers_picker_and_custom_entry(self):
+    def test_category_icon_form_offers_svg_icon_picker(self):
         response = self.client.get(reverse("category-create"))
 
-        self.assertContains(response, 'data-emoji-picker-toggle')
-        self.assertContains(response, "Choose an emoji or type your own")
-        self.assertContains(response, 'maxlength="8"')
+        self.assertContains(response, 'data-icon-picker')
+        self.assertContains(response, 'value="cart"')
+        self.assertContains(response, '<svg class="icon')
+        self.assertNotContains(response, "emoji")
 
     def test_invalid_category_colour_is_rejected(self):
-        response = self.client.post(reverse("category-create"), {"name": "X", "kind": "expense", "icon": "x", "color": "red"})
+        response = self.client.post(reverse("category-create"), {"name": "X", "kind": "expense", "icon": "tag", "color": "red"})
         self.assertIn("color", response.context["form"].errors)
 
     def test_budget_create_and_duplicate_prevention(self):
@@ -290,8 +292,18 @@ class OtherCrudTests(TrackerTestMixin, TestCase):
 
     def test_staff_can_manage_default_categories(self):
         self.client.force_login(self.staff)
-        self.client.post(reverse("default-category-create"), {"name": "Travel", "kind": "expense", "icon": "✈️", "color": "#0088FF"})
-        self.assertTrue(Category.objects.filter(owner=None, name="Travel").exists())
+        self.client.post(reverse("default-category-create"), {"name": "Travel", "kind": "expense", "icon": "plane", "color": "#0088FF"})
+        self.assertTrue(Category.objects.filter(owner=None, name="Travel", icon="plane").exists())
+
+    def test_default_categories_and_dashboard_use_vector_icons_without_emojis(self):
+        self.record("25")
+        self.make_budget(100)
+        for category in Category.objects.filter(owner=None):
+            self.assertRegex(category.icon, r"^[a-z0-9-]+$")
+        response = self.client.get(reverse("dashboard"))
+        self.assertNotContains(response, "👋")
+        self.assertNotContains(response, "🛒")
+        self.assertContains(response, '<svg class="icon')
 
     def test_pages_render(self):
         self.record("12")
