@@ -14,8 +14,8 @@ Programming with Python**.
 
 ## Features
 
-- **Accounts** – Cash, bank account (with overdraft) and credit card (with credit limit). Choose from a searchable list of active ISO 4217 currencies per account; amounts honor each currency's minor-unit precision, and balances, budgets and reports stay separate without implicit conversion.
-- **Transactions** – Record income and expenses with category, account, date, tags and notes. Amounts use the account currency, and exports include the currency code.
+- **Accounts** – Cash, bank account (with overdraft) and credit card (with credit limit). Choose from a searchable list of active ISO 4217 currencies per account; amounts honor each currency's minor-unit precision.
+- **Transactions & Automatic Currency Conversion** – Record income and expenses in any ISO 4217 currency (e.g. KGS, PKR, INR, EUR) on any account; foreign-currency amounts convert automatically via USD into the account's currency while preserving the original amount and applied exchange rate. Choose a standard dashboard currency on registration or anytime later so spending across all currencies rolls up into one cumulative dashboard total.
 - **Budgets** – A monthly limit per expense category and currency, with three policies:
   *Strict* (requires a reason for an over-limit expense), *Flexible* (warns) and *Rollover* (adds last month's unspent money).
 - **Dashboard** – Monthly totals, savings rate, a spending-by-category donut chart, a 6-month trend chart, budget progress and recent activity.

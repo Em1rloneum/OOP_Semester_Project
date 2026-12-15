@@ -330,9 +330,9 @@ class OtherCrudTests(TrackerTestMixin, TestCase):
         self.assertContains(response, 'class="legend-name"', count=7)
         self.assertContains(response, '<span>Spent · USD</span>')
         self.assertContains(response, '<strong>$7.00</strong>')
-        self.assertContains(response, f'currency=USD&amp;date_from={month}&amp;date_to={self.month - timedelta(days=1)}')
+        self.assertContains(response, f'kind=expense&amp;date_from={month}&amp;date_to={self.month - timedelta(days=1)}')
 
-    def test_dashboard_groups_totals_by_currency(self):
+    def test_dashboard_combines_totals_into_users_standard_currency(self):
         kzt = Account.objects.create(
             owner=self.user,
             name="Tenge bank",
@@ -344,13 +344,13 @@ class OtherCrudTests(TrackerTestMixin, TestCase):
         self.record("1000", account=kzt)
 
         response = self.client.get(reverse("dashboard"))
-        summaries = {
-            item["currency"]: item for item in response.context["summary"].currency_summaries
-        }
-        self.assertEqual(summaries[Account.Currency.USD]["total_expenses"], D("10.00"))
-        self.assertEqual(summaries[Account.Currency.KZT]["total_expenses"], D("1000.00"))
-        self.assertContains(response, "USD $10.00")
-        self.assertContains(response, "KZT ₸1,000.00")
+        summary = response.context["summary"]
+        self.assertEqual(len(summary.currency_summaries), 1)
+        self.assertEqual(summary.display_currency, Account.Currency.USD)
+        self.assertGreater(summary.total_expenses, D("10.00"))
+        self.assertIn("KZT", summary.converted_from_currencies)
+        self.assertNotContains(response, "<h2>KZT overview</h2>")
+        self.assertContains(response, "<h2>USD overview</h2>")
 
 
 class SearchAndExportTests(TrackerTestMixin, TestCase):
