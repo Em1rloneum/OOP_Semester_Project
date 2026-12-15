@@ -1,7 +1,8 @@
 """Read-only reports used by the dashboard (encapsulation).
 
 ``MonthlySummary`` collects every number the dashboard needs for one user and
-one month, and hides the database queries behind simple attributes.
+one month, automatically converting multi-currency transactions into the user's
+standard display currency so the dashboard presents one cumulative total.
 """
 
 from datetime import date
@@ -11,7 +12,8 @@ from django.db.models import Count, Sum
 from django.utils import timezone
 from django.utils.functional import cached_property
 
-from ..models import Account, Budget, Transaction
+from ..models import Budget, Transaction, get_user_base_currency
+from .exchange import CurrencyConverter, get_converter
 from .formatting import to_money
 
 
@@ -24,9 +26,18 @@ def shift_month(value: date, months: int) -> date:
 class MonthlySummary:
     TREND_MONTHS = 6
 
-    def __init__(self, user, month: date | None = None):
+    def __init__(
+        self,
+        user,
+        month: date | None = None,
+        *,
+        display_currency: str | None = None,
+        converter: CurrencyConverter | None = None,
+    ):
         self.user = user
         self.month = (month or timezone.localdate()).replace(day=1)
+        self.display_currency = (display_currency or get_user_base_currency(user)).upper()
+        self.converter = converter or get_converter()
 
     # -- Navigation ----------------------------------------------------------
     @property
@@ -50,86 +61,93 @@ class MonthlySummary:
         ).count()
 
     @cached_property
-    def currency_summaries(self) -> list[dict]:
-        """Return independent dashboard totals and charts for each account currency."""
-        currencies = (
-            Account.objects.filter(owner=self.user)
-            .values_list("currency", flat=True)
-            .distinct()
-            .order_by("currency")
-        )
-        return [self._currency_summary(currency) for currency in currencies]
-
-    def _single_currency_summary(self) -> dict:
-        summaries = self.currency_summaries
-        if len(summaries) > 1:
-            raise ValueError("Use currency_summaries when accounts use multiple currencies.")
-        return summaries[0] if summaries else self._currency_summary(Account.Currency.USD)
-
-    @property
-    def total_income(self) -> Decimal:
-        return self._single_currency_summary()["total_income"]
-
-    @property
-    def total_expenses(self) -> Decimal:
-        return self._single_currency_summary()["total_expenses"]
-
-    @property
-    def net(self) -> Decimal:
-        return self._single_currency_summary()["net"]
-
-    @property
-    def savings_rate(self) -> int:
-        return self._single_currency_summary()["savings_rate"]
-
-    @property
-    def spending_by_category(self) -> list[dict]:
-        return self._single_currency_summary()["spending_by_category"]
-
-    @property
-    def donut_gradient(self) -> str:
-        return self._single_currency_summary()["donut_gradient"]
-
-    @property
-    def trend(self) -> list[dict]:
-        return self._single_currency_summary()["trend"]
-
-    def _currency_summary(self, currency: str) -> dict:
+    def overview(self) -> dict:
+        """Cumulative totals, category breakdown, and trend in ``display_currency``."""
+        target = self.display_currency
         transactions = Transaction.objects.filter(
             owner=self.user,
-            account__currency=currency,
             date__year=self.month.year,
             date__month=self.month.month,
         )
-        income = to_money(
-            transactions.filter(kind=Transaction.Kind.INCOME).aggregate(total=Sum("amount"))["total"],
-            currency,
-        )
-        expenses = to_money(
-            transactions.filter(kind=Transaction.Kind.EXPENSE).aggregate(total=Sum("amount"))["total"],
-            currency,
-        )
-        net = to_money(income - expenses, currency)
 
-        rows = (
-            transactions.filter(kind=Transaction.Kind.EXPENSE)
-            .values("category__id", "category__name", "category__icon", "category__color")
-            .annotate(total=Sum("amount"), count=Count("id"))
-            .order_by("-total")
+        # 1. Cumulative income and expenses across all currencies
+        totals_by_currency_kind = (
+            transactions.values("account__currency", "kind")
+            .annotate(total=Sum("amount"))
+            .order_by()
         )
+        exact_income = Decimal("0")
+        exact_expenses = Decimal("0")
+        source_currencies: set[str] = set()
+        for row in totals_by_currency_kind:
+            src_currency = row["account__currency"]
+            source_currencies.add(src_currency)
+            converted = self.converter.convert_exact(row["total"], src_currency, target)
+            if row["kind"] == Transaction.Kind.INCOME:
+                exact_income += converted
+            else:
+                exact_expenses += converted
+
+        # Also note any original foreign currencies entered directly on transactions.
+        orig_currencies = (
+            transactions.exclude(original_currency="")
+            .values_list("original_currency", flat=True)
+            .distinct()
+        )
+        source_currencies.update(orig_currencies)
+
+        income = to_money(exact_income, target)
+        expenses = to_money(exact_expenses, target)
+        net = to_money(income - expenses, target)
+
+        # 2. Cumulative spending by category across all currencies
+        cat_rows = (
+            transactions.filter(kind=Transaction.Kind.EXPENSE)
+            .values(
+                "category__id",
+                "category__name",
+                "category__icon",
+                "category__color",
+                "account__currency",
+            )
+            .annotate(total=Sum("amount"), count=Count("id"))
+            .order_by()
+        )
+        by_category: dict[int, dict] = {}
+        for row in cat_rows:
+            cid = row["category__id"]
+            entry = by_category.setdefault(
+                cid,
+                {
+                    "id": cid,
+                    "name": row["category__name"],
+                    "icon": row["category__icon"],
+                    "color": row["category__color"],
+                    "exact_total": Decimal("0"),
+                    "count": 0,
+                },
+            )
+            entry["exact_total"] += self.converter.convert_exact(
+                row["total"], row["account__currency"], target
+            )
+            entry["count"] += row["count"]
+
         denominator = expenses or Decimal("1")
-        spending_by_category = [
-            {
-                "id": row["category__id"],
-                "name": row["category__name"],
-                "icon": row["category__icon"],
-                "color": row["category__color"],
-                "total": to_money(row["total"], currency),
-                "count": row["count"],
-                "percent": round(float(row["total"] / denominator * 100), 1),
-            }
-            for row in rows
-        ]
+        spending_by_category = []
+        for entry in by_category.values():
+            cat_total = to_money(entry["exact_total"], target)
+            spending_by_category.append(
+                {
+                    "id": entry["id"],
+                    "name": entry["name"],
+                    "icon": entry["icon"],
+                    "color": entry["color"],
+                    "total": cat_total,
+                    "count": entry["count"],
+                    "percent": round(float(cat_total / denominator * 100), 1),
+                }
+            )
+        spending_by_category.sort(key=lambda item: (-item["total"], item["name"]))
 
         if spending_by_category:
             stops, start = [], 0.0
@@ -141,32 +159,38 @@ class MonthlySummary:
         else:
             donut_gradient = "conic-gradient(var(--surface-2) 0 100%)"
 
+        # 3. Cumulative 6-month trend across all currencies
         months = [shift_month(self.month, -offset) for offset in range(self.TREND_MONTHS - 1, -1, -1)]
         first = months[0]
         trend_rows = (
             Transaction.objects.filter(
                 owner=self.user,
-                account__currency=currency,
                 date__gte=first,
                 date__lt=shift_month(self.month, 1),
             )
-            .values("date__year", "date__month", "kind")
+            .values("date__year", "date__month", "account__currency", "kind")
             .annotate(total=Sum("amount"))
+            .order_by()
         )
-        totals = {
-            (row["date__year"], row["date__month"], row["kind"]): row["total"]
-            for row in trend_rows
-        }
+        trend_totals: dict[tuple[int, int, str], Decimal] = {}
+        for row in trend_rows:
+            key = (row["date__year"], row["date__month"], row["kind"])
+            trend_totals[key] = trend_totals.get(key, Decimal("0")) + self.converter.convert_exact(
+                row["total"], row["account__currency"], target
+            )
+
         trend = []
         for month in months:
             trend.append(
                 {
                     "month": month,
                     "income": to_money(
-                        totals.get((month.year, month.month, Transaction.Kind.INCOME)), currency
+                        trend_totals.get((month.year, month.month, Transaction.Kind.INCOME)),
+                        target,
                     ),
                     "expense": to_money(
-                        totals.get((month.year, month.month, Transaction.Kind.EXPENSE)), currency
+                        trend_totals.get((month.year, month.month, Transaction.Kind.EXPENSE)),
+                        target,
                     ),
                 }
             )
@@ -176,7 +200,7 @@ class MonthlySummary:
             item["expense_pct"] = int(item["expense"] / peak * 100)
 
         return {
-            "currency": currency,
+            "currency": target,
             "total_income": income,
             "total_expenses": expenses,
             "net": net,
@@ -184,9 +208,48 @@ class MonthlySummary:
             "spending_by_category": spending_by_category,
             "donut_gradient": donut_gradient,
             "trend": trend,
+            "source_currencies": sorted(source_currencies),
+            "converted_from_currencies": sorted(c for c in source_currencies if c != target),
         }
 
-    # -- Budgets, recent activity, trend --------------------------------------
+    @property
+    def currency_summaries(self) -> list[dict]:
+        """Single cumulative overview in ``display_currency``."""
+        return [self.overview]
+
+    @property
+    def total_income(self) -> Decimal:
+        return self.overview["total_income"]
+
+    @property
+    def total_expenses(self) -> Decimal:
+        return self.overview["total_expenses"]
+
+    @property
+    def net(self) -> Decimal:
+        return self.overview["net"]
+
+    @property
+    def savings_rate(self) -> int:
+        return self.overview["savings_rate"]
+
+    @property
+    def spending_by_category(self) -> list[dict]:
+        return self.overview["spending_by_category"]
+
+    @property
+    def donut_gradient(self) -> str:
+        return self.overview["donut_gradient"]
+
+    @property
+    def trend(self) -> list[dict]:
+        return self.overview["trend"]
+
+    @property
+    def converted_from_currencies(self) -> list[str]:
+        return self.overview["converted_from_currencies"]
+
+    # -- Budgets & recent activity --------------------------------------------
     @cached_property
     def budgets(self) -> list[Budget]:
         return list(
@@ -206,4 +269,3 @@ class MonthlySummary:
             .select_related("category", "account")
             .order_by("-date", "-id")[:6]
         )
-

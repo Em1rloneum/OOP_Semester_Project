@@ -1,10 +1,13 @@
 """Search, filtering and sorting of transactions (encapsulated in one class)."""
 
+from decimal import Decimal
+
 from django.db.models import Q, Sum
 
+from .domain.exchange import get_converter
 from .domain.formatting import to_money
 from .forms import TransactionFilterForm
-from .models import Transaction
+from .models import Transaction, get_user_base_currency
 
 
 class TransactionFilter:
@@ -40,25 +43,43 @@ class TransactionFilter:
             self._queryset = self._build()
         return self._queryset
 
-    def totals(self) -> dict:
+    def totals(self) -> list[dict]:
         # Re-select by primary key so the tag join used by search cannot double-count.
         matching = Transaction.objects.filter(pk__in=self.queryset.order_by().values("pk"))
         rows = matching.values("account__currency", "kind").annotate(total=Sum("amount")).order_by()
-        totals = {}
+        if not rows:
+            return []
+
+        selected_currency = (
+            self.form.cleaned_data.get("currency")
+            if self.form.is_bound and self.form.is_valid()
+            else ""
+        )
+        target_currency = selected_currency or get_user_base_currency(self.user)
+        converter = get_converter()
+
+        exact_income = Decimal("0")
+        exact_expense = Decimal("0")
+        source_currencies: set[str] = set()
         for row in rows:
-            currency = row["account__currency"]
-            totals.setdefault(
-                currency,
-                {
-                    "currency": currency,
-                    "income": to_money(0, currency),
-                    "expense": to_money(0, currency),
-                },
-            )
-            totals[currency][row["kind"]] = to_money(row["total"], currency)
+            src_currency = row["account__currency"]
+            source_currencies.add(src_currency)
+            converted = converter.convert_exact(row["total"], src_currency, target_currency)
+            if row["kind"] == Transaction.Kind.INCOME:
+                exact_income += converted
+            else:
+                exact_expense += converted
+
+        income = to_money(exact_income, target_currency)
+        expense = to_money(exact_expense, target_currency)
         return [
-            {**values, "net": values["income"] - values["expense"]}
-            for values in sorted(totals.values(), key=lambda item: item["currency"])
+            {
+                "currency": target_currency,
+                "income": income,
+                "expense": expense,
+                "net": to_money(income - expense, target_currency),
+                "converted_from": sorted(c for c in source_currencies if c != target_currency),
+            }
         ]
 
     def _build(self):
