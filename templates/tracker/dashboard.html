@@ -25,11 +25,48 @@
   {% include "includes/empty_state.html" with icon_name="wallet" title="Add your first account" text="Accounts are where your money lives – a wallet, a bank account or a credit card." action_url=create_url action_label="Add account" %}
 {% else %}
 
-{% for currency in summary.currency_summaries %}
+{% if not currency_confirmed %}
+<section class="card currency-setup-card" aria-labelledby="standard-currency-heading">
+  <div class="currency-setup-copy">
+    <h2 id="standard-currency-heading">Choose your standard currency</h2>
+    <p class="muted">Dashboard totals and charts automatically convert spending from any currency (such as KGS, PKR, INR, or EUR) into one combined total.</p>
+  </div>
+  <form class="currency-setup-form" method="post" action="{% url 'base-currency-update' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <div class="currency-setup-field">
+      <label class="sr-only" for="{{ base_currency_form.base_currency.id_for_label }}">Standard currency</label>
+      {{ base_currency_form.base_currency }}
+    </div>
+    <button class="btn btn-primary" type="submit">Set standard currency</button>
+  </form>
+</section>
+{% endif %}
+
+{% with currency=summary.overview %}
 <section class="currency-report">
   <div class="card">
     <div class="card-head">
-      <h2>{{ currency.currency }} overview</h2>
+      <div>
+        <h2>{{ currency.currency }} overview</h2>
+        {% if currency.converted_from_currencies %}
+          <small class="muted">Combined total in {{ currency.currency }} (auto-converted from {{ currency.converted_from_currencies|join:", " }})</small>
+        {% endif %}
+      </div>
+      <details class="currency-switcher">
+        <summary class="link">Change currency</summary>
+        <form class="currency-switcher-popover" method="post" action="{% url 'base-currency-update' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <label for="dashboard-base-currency">Standard currency</label>
+          <select name="base_currency" id="dashboard-base-currency" class="input select" data-searchable-select="true">
+            {% for code, label in base_currency_form.base_currency.field.choices %}
+              <option value="{{ code }}"{% if code == currency.currency %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-primary btn-sm btn-block" type="submit">Update</button>
+        </form>
+      </details>
     </div>
     <section class="kpis">
       <div class="card kpi">
@@ -55,7 +92,7 @@
   <div class="card spending-card">
     <div class="card-head">
       <h2>Spending by category · {{ currency.currency }}</h2>
-      <a class="link" href="{% url 'transaction-list' %}?kind=expense&amp;currency={{ currency.currency }}&amp;date_from={{ summary.month|date:'Y-m-d' }}&amp;date_to={{ summary.month|date:'Y-m-t' }}">See all</a>
+      <a class="link" href="{% url 'transaction-list' %}?kind=expense&amp;date_from={{ summary.month|date:'Y-m-d' }}&amp;date_to={{ summary.month|date:'Y-m-t' }}">See all</a>
     </div>
     {% if currency.spending_by_category %}
       <div class="donut-wrap">
@@ -80,7 +117,7 @@
         </ul>
       </div>
     {% else %}
-      <p class="muted center pad">No {{ currency.currency }} expenses recorded for {{ summary.month|date:"F" }} yet.</p>
+      <p class="muted center pad">No expenses recorded for {{ summary.month|date:"F" }} yet.</p>
     {% endif %}
   </div>
 
@@ -104,7 +141,7 @@
 
   </section>
 </section>
-{% endfor %}
+{% endwith %}
 
 <section class="kpis">
   <div class="card kpi">
@@ -170,7 +207,11 @@
     {% for account in accounts %}
       <a class="account-chip" href="{{ account.get_absolute_url }}">
         <span class="account-chip-icon acc-{{ account.kind }}">{% icon account.icon 18 %}</span>
-        <span><small>{{ account.name }} · {{ account.currency }}</small><strong class="{% if account.is_overdrawn %}text-expense{% endif %}">{{ account.balance|money_in:account.currency }}</strong></span>
+        <span>
+          <small>{{ account.name }} · {{ account.currency }}</small>
+          <strong class="{% if account.is_overdrawn %}text-expense{% endif %}">{{ account.balance|money_in:account.currency }}</strong>
+          {% if account.converted_balance is not None %}<small class="muted">≈ {{ account.converted_balance|money_in:base_currency }}</small>{% endif %}
+        </span>
       </a>
     {% endfor %}
   </div>
