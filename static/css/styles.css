@@ -260,9 +260,17 @@ ul { margin: 0; padding: 0; list-style: none; }
 .badge-muted { --c: var(--muted); }
 .badge-expense { --c: var(--expense); }
 .badge-income { --c: var(--income); }
-.badge-policy-strict { --c: var(--expense); }
-.badge-policy-warning { --c: var(--warning); }
-.badge-policy-rollover { --c: var(--info); }
+.badge-policy-strict,
+.badge-policy-warning,
+.badge-policy-rollover {
+  padding: 0; border-radius: 0; background: transparent;
+  font-size: .8rem; font-weight: 500; color: var(--muted);
+}
+[data-theme="dark"] .badge-policy-strict,
+[data-theme="dark"] .badge-policy-warning,
+[data-theme="dark"] .badge-policy-rollover {
+  background: transparent; color: var(--muted);
+}
 .tags { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 6px; }
 .tag { font-size: .74rem; color: var(--primary); background: var(--primary-soft); padding: 1px 8px; border-radius: 6px; font-weight: 500; margin-right: 4px; }
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: .82rem; font-weight: 600; }
@@ -653,18 +661,29 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
 .budget-card { display: flex; flex-direction: column; gap: 12px; }
 .budget-card.status-over { border-color: color-mix(in srgb, var(--expense) 40%, var(--border)); }
 .budget-card-head { display: flex; align-items: center; gap: 12px; }
-.budget-card-head > div { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.budget-card-head > div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .budget-numbers strong { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.budget-card-foot { display: flex; align-items: center; gap: 10px; font-size: .84rem; font-weight: 500; }
-.status-pill { font-size: .72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
-.status-pill-ok { background: var(--income-soft); color: var(--income); }
-.status-pill-warning { background: var(--warning-soft); color: var(--warning); }
-.status-pill-over { background: var(--expense-soft); color: var(--expense); }
+.budget-card-foot { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; font-size: .84rem; font-weight: 500; }
+.budget-card-foot > span:first-child { white-space: nowrap; }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: .8rem; font-weight: 600; white-space: nowrap;
+  padding: 0; border-radius: 0; background: transparent;
+}
+.status-pill::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor; flex-shrink: 0;
+}
+.status-pill-ok { color: var(--income); }
+.status-pill-warning { color: var(--warning); }
+.status-pill-over { color: var(--expense); }
 .policy-explainer { margin-top: 36px; }
 .policy-explainer h2 { margin-bottom: 12px; }
 .policy-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .policy-cards .card { margin: 0; box-shadow: none; }
-.policy-card p { color: var(--muted); font-size: .88rem; margin-top: 10px; }
+.policy-card .badge { font-size: .95rem; font-weight: 700; color: var(--text); }
+[data-theme="dark"] .policy-card .badge { color: var(--text); }
+.policy-card p { color: var(--muted); font-size: .88rem; margin-top: 6px; }
 
 /* ---------- Landing & auth ---------- */
 .hero {
