@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Account, Budget, Category, Tag, Transaction
+from .models import Account, Budget, Category, Tag, Transaction, UserPreference
 
 
 @admin.register(Account)
@@ -26,10 +26,26 @@ class TagAdmin(admin.ModelAdmin):
 
 @admin.register(Transaction)
 class TransactionAdmin(admin.ModelAdmin):
-    list_display = ("date", "description", "kind", "amount", "category", "account", "owner")
+    list_display = (
+        "date",
+        "description",
+        "kind",
+        "amount",
+        "original_amount",
+        "original_currency",
+        "category",
+        "account",
+        "owner",
+    )
     list_filter = ("kind", "date")
     search_fields = ("description", "note")
     date_hierarchy = "date"
+
+
+@admin.register(UserPreference)
+class UserPreferenceAdmin(admin.ModelAdmin):
+    list_display = ("user", "base_currency", "currency_confirmed")
+    search_fields = ("user__username", "base_currency")
 
 
 @admin.register(Budget)

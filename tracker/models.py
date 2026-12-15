@@ -460,6 +460,13 @@ class Transaction(OwnedModel):
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="transactions")
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.EXPENSE)
     amount = models.DecimalField(**MONEY, validators=[MinValueValidator(Decimal("0.0001"))])
+    original_amount = models.DecimalField(
+        **MONEY, null=True, blank=True, validators=[MinValueValidator(Decimal("0.0001"))]
+    )
+    original_currency = models.CharField(
+        max_length=3, choices=Account.Currency.choices, blank=True, default=""
+    )
+    exchange_rate = models.DecimalField(max_digits=16, decimal_places=8, null=True, blank=True)
     date = models.DateField(default=timezone.localdate, validators=[validate_not_in_future])
     description = models.CharField(max_length=120)
     note = models.TextField(blank=True)
@@ -486,6 +493,33 @@ class Transaction(OwnedModel):
         amount = self.amount or ZERO
         return -amount if self.is_expense else amount
 
+    @property
+    def is_converted(self) -> bool:
+        return bool(
+            self.original_currency
+            and self.original_amount is not None
+            and self.account_id
+            and self.original_currency != self.account.currency
+        )
+
+    @property
+    def entered_currency(self) -> str:
+        if self.original_currency:
+            return self.original_currency
+        return self.account.currency if self.account_id else Account.Currency.USD
+
+    @property
+    def entered_amount(self) -> Decimal:
+        if self.is_converted:
+            return self.original_amount
+        return self.amount
+
+    @property
+    def signed_original_amount(self) -> Decimal | None:
+        if self.original_amount is None:
+            return None
+        return -self.original_amount if self.is_expense else self.original_amount
+
     def clean(self):
         super().clean()
         if self.account_id and self.amount and not has_currency_precision(
@@ -493,6 +527,12 @@ class Transaction(OwnedModel):
         ):
             raise ValidationError(
                 {"amount": currency_precision_message(self.account.currency)}
+            )
+        if self.original_currency and self.original_amount is not None and not has_currency_precision(
+            self.original_amount, self.original_currency
+        ):
+            raise ValidationError(
+                {"original_amount": currency_precision_message(self.original_currency)}
             )
         if self.category_id and self.category.kind != self.kind:
             raise ValidationError(
@@ -610,3 +650,49 @@ class Budget(OwnedModel):
 
     def get_absolute_url(self) -> str:
         return reverse("budget-list") + f"?month={self.month:%Y-%m}"
+
+
+# ---------------------------------------------------------------------------
+# User preferences
+# ---------------------------------------------------------------------------
+class UserPreference(TimeStampedModel):
+    """Stores a user's standard dashboard currency for cumulative reporting."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="preference",
+    )
+    base_currency = models.CharField(
+        max_length=3,
+        choices=Account.Currency.choices,
+        default=Account.Currency.USD,
+        verbose_name="Standard currency",
+        help_text="Dashboard totals and charts are combined and shown in this currency.",
+    )
+    currency_confirmed = models.BooleanField(default=False)
+
+    def __str__(self) -> str:
+        return f"{self.user} ({self.base_currency})"
+
+
+def get_user_preference(user) -> UserPreference | None:
+    if not user or not getattr(user, "is_authenticated", False):
+        return None
+    try:
+        return user.preference
+    except UserPreference.DoesNotExist:
+        return None
+
+
+def get_user_base_currency(user) -> str:
+    preference = get_user_preference(user)
+    return preference.base_currency if preference else Account.Currency.USD
+
+
+def set_user_base_currency(user, currency: str) -> UserPreference:
+    preference, _ = UserPreference.objects.update_or_create(
+        user=user,
+        defaults={"base_currency": currency, "currency_confirmed": True},
+    )
+    return preference
