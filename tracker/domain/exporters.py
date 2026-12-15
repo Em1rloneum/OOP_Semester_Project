@@ -17,7 +17,21 @@ from .formatting import currency_decimal_places
 class TransactionExporter(ABC):
     content_type: str = "text/plain"
     extension: str = "txt"
-    columns = ("date", "description", "type", "category", "account", "currency", "amount", "tags", "note", "budget_reason")
+    columns = (
+        "date",
+        "description",
+        "type",
+        "category",
+        "account",
+        "currency",
+        "amount",
+        "original_currency",
+        "original_amount",
+        "exchange_rate",
+        "tags",
+        "note",
+        "budget_reason",
+    )
 
     def __init__(self, transactions):
         self._transactions = transactions
@@ -25,6 +39,13 @@ class TransactionExporter(ABC):
     def rows(self) -> list[dict]:
         rows = []
         for txn in self._transactions:
+            orig_currency = txn.original_currency if txn.is_converted else ""
+            orig_amount = (
+                f"{txn.signed_original_amount:.{currency_decimal_places(txn.original_currency)}f}"
+                if txn.is_converted
+                else ""
+            )
+            rate = f"{txn.exchange_rate:.8f}".rstrip("0").rstrip(".") if txn.is_converted and txn.exchange_rate else ""
             rows.append(
                 {
                     "date": txn.date.isoformat(),
@@ -34,6 +55,9 @@ class TransactionExporter(ABC):
                     "account": txn.account.name,
                     "currency": txn.account.currency,
                     "amount": f"{txn.signed_amount:.{currency_decimal_places(txn.account.currency)}f}",
+                    "original_currency": orig_currency,
+                    "original_amount": orig_amount,
+                    "exchange_rate": rate,
                     "tags": ", ".join(tag.name for tag in txn.tags.all()),
                     "note": txn.note,
                     "budget_reason": txn.budget_reason,
