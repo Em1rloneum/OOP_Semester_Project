@@ -11,11 +11,15 @@ CURRENCY_SYMBOLS = {
     "USD": "$",
     "EUR": "€",
     "GBP": "£",
+    "INR": "₹",
     "KZT": "₸",
     "UZS": "so'm",
     "RUB": "₽",
     "JPY": "¥",
     "CNY": "¥",
+    "KRW": "₩",
+    "TRY": "₺",
+    "UAH": "₴",
     "CAD": "$",
     "AUD": "$",
     "CHF": "Fr.",
@@ -69,7 +73,7 @@ def format_currency(value, currency: str, *, include_code: bool = True) -> str:
     value_text = f"{abs(amount):,.{places}f}"
     if not symbol:
         formatted = value_text
-    elif symbol in {"$", "€", "£", "₸", "₽", "¥"}:
+    elif symbol in {"$", "€", "£", "₹", "₸", "₽", "¥", "₩", "₺", "₴"}:
         formatted = f"{symbol}{value_text}"
     else:
         formatted = f"{symbol} {value_text}"
