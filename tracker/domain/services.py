@@ -18,12 +18,19 @@ from django.db import transaction as db_transaction
 
 from ..models import Account, Budget, Transaction
 from .exceptions import BudgetExceededError, BusinessRuleError, OwnershipError
-from .formatting import currency_precision_message, has_currency_precision
+from .exchange import CurrencyConverter, get_converter
+from .formatting import (
+    currency_precision_message,
+    format_currency,
+    has_currency_precision,
+    to_money,
+)
 
 
 class TransactionService:
-    def __init__(self, user):
+    def __init__(self, user, *, converter: CurrencyConverter | None = None):
         self._user = user
+        self._converter = converter or get_converter()
         self._warnings: list[str] = []
 
     @property
@@ -37,6 +44,7 @@ class TransactionService:
         """Validate and save a new transaction, updating its account balance."""
         self._warnings = []
         txn.owner = self._user
+        self._apply_conversion(txn)
         self._validate(txn)
         self._check_budget(txn)
 
@@ -53,8 +61,11 @@ class TransactionService:
     def update(self, txn: Transaction, tags=None) -> Transaction:
         """Save changes to an existing transaction, correcting balances."""
         self._warnings = []
-        original = Transaction.objects.select_for_update().get(pk=txn.pk, owner=self._user)
+        original = Transaction.objects.select_for_update().select_related("account").get(
+            pk=txn.pk, owner=self._user
+        )
         txn.owner = self._user
+        self._apply_conversion(txn, original=original)
         self._validate(txn)
         self._check_budget(txn, original=original)
 
@@ -92,7 +103,50 @@ class TransactionService:
         account.save(update_fields=["balance", "updated_at"])
         txn.delete()
 
-    # -- Rule checks -----------------------------------------------------------
+    # -- Conversion & rule checks ---------------------------------------------
+    def _apply_conversion(self, txn: Transaction, original: Transaction | None = None) -> None:
+        account_currency = txn.account.currency
+        source_currency = (txn.original_currency or "").upper()
+        if not source_currency or source_currency == account_currency:
+            txn.original_currency = ""
+            txn.original_amount = None
+            txn.exchange_rate = None
+            return
+
+        source_amount = txn.original_amount if txn.original_amount is not None else txn.amount
+        if source_amount is None or source_amount <= 0:
+            raise BusinessRuleError("Amount must be greater than zero.", field="amount")
+        if not has_currency_precision(source_amount, source_currency):
+            raise BusinessRuleError(currency_precision_message(source_currency), field="amount")
+
+        source_amount = to_money(source_amount, source_currency)
+        preserve_existing = (
+            original is not None
+            and original.original_currency == source_currency
+            and original.original_amount == source_amount
+            and original.account.currency == account_currency
+            and original.exchange_rate is not None
+            and txn.amount is not None
+            and txn.exchange_rate is not None
+        )
+        if preserve_existing:
+            txn.original_currency = source_currency
+            txn.original_amount = source_amount
+            return
+
+        converted, rate = self._converter.convert_with_rate(
+            source_amount, source_currency, account_currency
+        )
+        if converted <= 0:
+            raise BusinessRuleError(
+                f"Converted amount in {account_currency} is too small "
+                f"(rounds to {format_currency(0, account_currency)}). Enter a larger amount.",
+                field="amount",
+            )
+        txn.original_currency = source_currency
+        txn.original_amount = source_amount
+        txn.amount = converted
+        txn.exchange_rate = rate
     def _validate(self, txn: Transaction) -> None:
         account = txn.account
         category = txn.category
