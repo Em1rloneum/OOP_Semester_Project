@@ -10,7 +10,14 @@
     <div><dt>Username</dt><dd>{{ user.username }}</dd></div>
     <div><dt>Email</dt><dd>{{ user.email|default:"Not provided" }}</dd></div>
     <div><dt>Role</dt><dd>{% if user.is_staff %}Administrator{% else %}Member{% endif %}</dd></div>
+    <div><dt>Standard currency</dt><dd>{{ base_currency }}</dd></div>
     <div><dt>Member since</dt><dd><time datetime="{{ user.date_joined|date:'Y-m-d' }}">{{ user.date_joined|date:"F j, Y" }}</time></dd></div>
   </dl>
+  <form class="profile-currency-form" method="post" action="{% url 'base-currency-update' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{% url 'profile' %}">
+    {% include "includes/field.html" with field=base_currency_form.base_currency %}
+    <button class="btn btn-primary btn-sm" type="submit">Save standard currency</button>
+  </form>
 </div>
 {% endblock %}

@@ -6,6 +6,9 @@ from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, TemplateView
 
+from tracker.forms import BaseCurrencyForm
+from tracker.models import get_user_base_currency
+
 from .forms import LoginForm, RegisterForm
 from .services import UserOnboarding
 
@@ -22,11 +25,12 @@ class RegisterView(CreateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        UserOnboarding(self.object).run()
+        base_currency = form.cleaned_data["base_currency"]
+        UserOnboarding(self.object, base_currency=base_currency).run()
         login(self.request, self.object)
         messages.success(
             self.request,
-            f"Welcome, {self.object.first_name}! We created a “Wallet” cash account to get you started.",
+            f"Welcome, {self.object.first_name}! We created a “Wallet” cash account in {base_currency} to get you started.",
         )
         return response
 
@@ -43,3 +47,10 @@ class SignInView(LoginView):
 
 class ProfileView(LoginRequiredMixin, TemplateView):
     template_name = "users/profile.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        base_currency = get_user_base_currency(self.request.user)
+        context["base_currency"] = base_currency
+        context["base_currency_form"] = BaseCurrencyForm(initial={"base_currency": base_currency})
+        return context
