@@ -5,6 +5,8 @@ from . import views
 urlpatterns = [
     path("", views.HomeView.as_view(), name="home"),
     path("dashboard/", views.DashboardView.as_view(), name="dashboard"),
+    path("settings/currency/", views.BaseCurrencyUpdateView.as_view(), name="base-currency-update"),
+    path("exchange-rate/", views.ExchangeRateView.as_view(), name="exchange-rate"),
     # Transactions
     path("transactions/", views.TransactionListView.as_view(), name="transaction-list"),
     path("transactions/new/", views.TransactionCreateView.as_view(), name="transaction-create"),

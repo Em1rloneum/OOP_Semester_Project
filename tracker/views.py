@@ -2,24 +2,44 @@
 business rules to the domain classes (TransactionService, MonthlySummary,
 TransactionFilter, exporters, SafeDeleteMixin)."""
 
+from decimal import Decimal, InvalidOperation
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db import transaction
 from django.db.models import Count, Q, Sum
-from django.http import Http404, HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, TemplateView, UpdateView
 
 from .domain.exceptions import BusinessRuleError
+from .domain.exchange import get_converter
 from .domain.exporters import EXPORTERS, exporter_for
+from .domain.formatting import format_currency, to_money
 from .domain.reports import MonthlySummary, shift_month
 from .domain.services import TransactionService
 from .filters import TransactionFilter
-from .forms import AccountForm, BudgetForm, CategoryForm, TransactionForm, parse_month
-from .models import Account, Budget, Category, Transaction
+from .forms import (
+    AccountForm,
+    BaseCurrencyForm,
+    BudgetForm,
+    CategoryForm,
+    TransactionForm,
+    parse_month,
+)
+from .models import (
+    Account,
+    Budget,
+    Category,
+    Transaction,
+    get_user_base_currency,
+    get_user_preference,
+    set_user_base_currency,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -88,12 +108,81 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         today = timezone.localdate()
         month = min(parse_month(self.request.GET.get("month"), today), today.replace(day=1))
         summary = MonthlySummary(self.request.user, month)
+        accounts = list(Account.objects.filter(owner=self.request.user))
+        base_currency = summary.display_currency
+        for account in accounts:
+            account.converted_balance = (
+                summary.converter.convert(account.balance, account.currency, base_currency)
+                if account.currency != base_currency
+                else None
+            )
+        preference = get_user_preference(self.request.user)
         context.update(
             summary=summary,
-            accounts=Account.objects.filter(owner=self.request.user),
-            has_accounts=Account.objects.filter(owner=self.request.user).exists(),
+            accounts=accounts,
+            has_accounts=bool(accounts),
+            base_currency=base_currency,
+            currency_confirmed=bool(preference and preference.currency_confirmed),
+            base_currency_form=BaseCurrencyForm(initial={"base_currency": base_currency}),
         )
         return context
+
+
+class BaseCurrencyUpdateView(LoginRequiredMixin, View):
+    """Persist the user's preferred standard dashboard currency."""
+
+    def post(self, request, *args, **kwargs):
+        form = BaseCurrencyForm(request.POST)
+        next_url = request.POST.get("next") or reverse("dashboard")
+        if not url_has_allowed_host_and_scheme(
+            next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        ):
+            next_url = reverse("dashboard")
+        if form.is_valid():
+            code = form.cleaned_data["base_currency"]
+            set_user_base_currency(request.user, code)
+            messages.success(request, f"Standard dashboard currency set to {code}.")
+        else:
+            messages.error(request, "Choose a valid currency from the list.")
+        return redirect(next_url)
+
+
+class ExchangeRateView(LoginRequiredMixin, View):
+    """Return live conversion details for the transaction form preview."""
+
+    def get(self, request, *args, **kwargs):
+        from_currency = (request.GET.get("from") or "").upper()
+        to_currency = (request.GET.get("to") or "").upper()
+        valid = set(Account.Currency.values)
+        if from_currency not in valid or to_currency not in valid:
+            return JsonResponse({"error": "Choose valid ISO currency codes."}, status=400)
+
+        amount_raw = request.GET.get("amount", "")
+        amount = None
+        if amount_raw != "":
+            try:
+                amount = Decimal(amount_raw)
+            except InvalidOperation:
+                return JsonResponse({"error": "Invalid amount."}, status=400)
+            if amount <= 0:
+                return JsonResponse({"error": "Amount must be positive."}, status=400)
+
+        converter = get_converter()
+        rate = converter.rate(from_currency, to_currency)
+        payload = {
+            "from": from_currency,
+            "to": to_currency,
+            "same_currency": from_currency == to_currency,
+            "rate": f"{rate:.6f}".rstrip("0").rstrip("."),
+        }
+        if amount is not None:
+            converted = converter.convert(amount, from_currency, to_currency)
+            payload.update(
+                converted=str(converted),
+                formatted_original=format_currency(amount, from_currency),
+                formatted_converted=format_currency(converted, to_currency),
+            )
+        return JsonResponse(payload)
 
 
 # ---------------------------------------------------------------------------
@@ -181,6 +270,13 @@ class TransactionCreateView(LoginRequiredMixin, TransactionFormMixin, CreateView
         return service.record(txn, tags=tags)
 
     def success_text(self):
+        if self.object.is_converted:
+            orig = format_currency(self.object.original_amount, self.object.original_currency)
+            return (
+                f"{self.object.get_kind_display()} of "
+                f"{self.object.account.format_money(self.object.amount)} "
+                f"(converted from {orig}) recorded."
+            )
         return (
             f"{self.object.get_kind_display()} of "
             f"{self.object.account.format_money(self.object.amount)} recorded."
@@ -241,15 +337,37 @@ class AccountListView(OwnerQuerysetMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        accounts = context["accounts"]
-        currency_totals = {}
+        accounts = list(context["accounts"])
+        base_currency = get_user_base_currency(self.request.user)
+        converter = get_converter()
+        exact_net_worth = Decimal("0")
+        exact_available = Decimal("0")
+        source_currencies: set[str] = set()
         for account in accounts:
-            totals = currency_totals.setdefault(
-                account.currency, {"currency": account.currency, "net_worth": 0, "total_available": 0}
+            source_currencies.add(account.currency)
+            exact_net_worth += converter.convert_exact(account.balance, account.currency, base_currency)
+            exact_available += converter.convert_exact(
+                account.available_funds, account.currency, base_currency
             )
-            totals["net_worth"] += account.balance
-            totals["total_available"] += account.available_funds
-        context["currency_totals"] = list(currency_totals.values())
+            account.converted_balance = (
+                converter.convert(account.balance, account.currency, base_currency)
+                if account.currency != base_currency
+                else None
+            )
+        context["accounts"] = accounts
+        context["base_currency"] = base_currency
+        context["currency_totals"] = (
+            [
+                {
+                    "currency": base_currency,
+                    "net_worth": to_money(exact_net_worth, base_currency),
+                    "total_available": to_money(exact_available, base_currency),
+                    "converted_from": sorted(c for c in source_currencies if c != base_currency),
+                }
+            ]
+            if accounts
+            else []
+        )
         return context
 
 
@@ -488,11 +606,10 @@ class BudgetCreateView(LoginRequiredMixin, BudgetFormViewMixin, CreateView):
 
     def get_initial(self):
         month = parse_month(self.request.GET.get("month"), timezone.localdate())
-        account = Account.objects.filter(owner=self.request.user).first()
         return {
             "month": month,
             "policy": Budget.Policy.WARNING,
-            "currency": account.currency if account else Account.Currency.USD,
+            "currency": get_user_base_currency(self.request.user),
         }
 
 
