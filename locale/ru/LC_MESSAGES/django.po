@@ -734,3 +734,96 @@ msgstr "Произошла непредвиденная ошибка. Попро
 
 msgid "Go to the dashboard"
 msgstr "Перейти к сводке"
+
+# --- Models: accounts, categories, transactions, budgets ---------------------
+msgid "The date cannot be in the future."
+msgstr "Дата не может быть в будущем."
+
+msgid "This record is still in use and cannot be deleted."
+msgstr "Эта запись ещё используется, её нельзя удалить."
+
+msgid "Cash"
+msgstr "Наличные"
+
+msgid "Bank account"
+msgstr "Банковский счёт"
+
+msgid "Credit card"
+msgstr "Кредитная карта"
+
+msgid "Bank"
+msgstr "Банк"
+
+msgid "Overdraft / credit limit"
+msgstr "Овердрафт / кредитный лимит"
+
+msgid "How far below zero this account may go. Cash accounts must use 0."
+msgstr "Насколько баланс этого счёта может уйти ниже нуля. Для наличных укажите 0."
+
+msgid "This account still has transactions. Delete or move them before deleting the account."
+msgstr "По этому счёту ещё есть операции. Удалите или перенесите их, прежде чем удалять счёт."
+
+msgid "No overdraft allowed"
+msgstr "Овердрафт не разрешён"
+
+msgid "Overdraft up to %(amount)s"
+msgstr "Овердрафт до %(amount)s"
+
+msgid "Credit limit %(amount)s"
+msgstr "Кредитный лимит %(amount)s"
+
+msgid "%(account)s only has %(available)s available, so %(amount)s cannot be taken from it."
+msgstr "На счёте «%(account)s» доступно только %(available)s, поэтому списать %(amount)s нельзя."
+
+msgid "Not enough cash in %(account)s: you have %(balance)s."
+msgstr "Недостаточно наличных в «%(account)s»: у вас %(balance)s."
+
+msgid "%(account)s would go past its overdraft: only %(available)s is available (balance plus overdraft)."
+msgstr "Счёт «%(account)s» выйдет за пределы овердрафта: доступно только %(available)s (баланс плюс овердрафт)."
+
+msgid "This would exceed the credit limit of %(account)s: only %(available)s of credit is left."
+msgstr "Это превысит кредитный лимит «%(account)s»: осталось только %(available)s кредита."
+
+msgid "Cash accounts cannot have an overdraft or credit limit."
+msgstr "У наличных не может быть овердрафта или кредитного лимита."
+
+msgid "The limit must cover the current balance of %(balance)s."
+msgstr "Лимит должен покрывать текущий баланс %(balance)s."
+
+msgctxt "transaction kind"
+msgid "Expense"
+msgstr "Расход"
+
+msgctxt "transaction kind"
+msgid "Income"
+msgstr "Доход"
+
+msgid "Leave empty for a default category shared by all users."
+msgstr "Оставьте пустым для стандартной категории, общей для всех."
+
+msgid "Choose an icon shown next to the category name."
+msgstr "Выберите значок, который показывается рядом с названием категории."
+
+msgid "Use a hex colour such as #6366F1."
+msgstr "Укажите цвет в формате HEX, например #6366F1."
+
+msgid "This category is used by existing transactions, so it cannot be deleted. Move those transactions to another category first."
+msgstr "Эта категория используется в операциях, поэтому её нельзя удалить. Сначала перенесите эти операции в другую категорию."
+
+msgid "categories"
+msgstr "категории"
+
+msgid "Pick an income category."
+msgstr "Выберите категорию доходов."
+
+msgid "Pick an expense category."
+msgstr "Выберите категорию расходов."
+
+msgid "Stored as the first day of the month."
+msgstr "Хранится как первое число месяца."
+
+msgid "Budgets can only be set for expense categories."
+msgstr "Бюджеты можно задавать только для категорий расходов."
+
+msgid "Dashboard totals and charts are combined and shown in this currency."
+msgstr "Итоги и графики на сводке суммируются и показываются в этой валюте."

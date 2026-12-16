@@ -3,11 +3,20 @@
 from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import translation
 
-from .helpers import TrackerTestMixin
+from .helpers import D, TrackerTestMixin
 
 
-class LanguageSwitchTests(TrackerTestMixin, TestCase):
+class ResetLanguageMixin:
+    """Requests activate their language for the whole thread; undo it after each test."""
+
+    def setUp(self):
+        super().setUp()
+        self.addCleanup(translation.activate, settings.LANGUAGE_CODE)
+
+
+class LanguageSwitchTests(ResetLanguageMixin, TrackerTestMixin, TestCase):
     def switch_to(self, code, next_url="/"):
         return self.client.post(reverse("set_language"), {"language": code, "next": next_url})
 
@@ -47,8 +56,9 @@ class LanguageSwitchTests(TrackerTestMixin, TestCase):
         self.assertContains(response, '<html lang="en">')
 
 
-class RussianPublicPageTests(TestCase):
+class RussianPublicPageTests(ResetLanguageMixin, TestCase):
     def setUp(self):
+        super().setUp()
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "ru"
 
     def test_landing_page(self):
@@ -64,7 +74,7 @@ class RussianPublicPageTests(TestCase):
         self.assertContains(register, "Подтверждение пароля")
 
 
-class RussianPageTests(TrackerTestMixin, TestCase):
+class RussianPageTests(ResetLanguageMixin, TrackerTestMixin, TestCase):
     """Pages render their text in Russian once Russian is chosen."""
 
     def setUp(self):
@@ -134,3 +144,13 @@ class RussianPageTests(TrackerTestMixin, TestCase):
         with self.settings(DEBUG=False):
             response = self.client.get("/no-such-page/")
         self.assertContains(response, "Страница не найдена", status_code=404)
+
+    def test_account_rules_speak_russian(self):
+        from tracker.domain.exceptions import InsufficientFundsError
+
+        with translation.override("ru"):
+            self.assertEqual(self.cash.type_label, "Наличные")
+            self.assertEqual(self.cash.limit_description(), "Овердрафт не разрешён")
+            with self.assertRaises(InsufficientFundsError) as ctx:
+                self.cash.withdraw(D("500.00"))
+        self.assertIn("Недостаточно наличных", ctx.exception.message)
