@@ -9,14 +9,23 @@
     <h1>{% blocktranslate with name=user.get_short_name|default:user.username %}Hi, {{ name }}{% endblocktranslate %}</h1>
     <p class="muted">{% blocktranslate with month=summary.month|date:"F Y" %}Here is how {{ month }} is going.{% endblocktranslate %}</p>
   </div>
-  <div class="month-switch" role="group" aria-label="{% translate "Choose month" %}">
-    <a class="icon-btn" href="?month={{ summary.previous_month|date:'Y-m' }}" data-magnetic="0.18" aria-label="{% translate "Previous month" %}">{% icon "chevron-left" %}</a>
-    <span class="month-label">{% icon "calendar" 16 %} {{ summary.month|date:"F Y" }}</span>
-    {% if summary.next_month %}
-      <a class="icon-btn" href="?month={{ summary.next_month|date:'Y-m' }}" data-magnetic="0.18" aria-label="{% translate "Next month" %}">{% icon "chevron-right" %}</a>
-    {% else %}
-      <span class="icon-btn disabled" aria-hidden="true">{% icon "chevron-right" %}</span>
-    {% endif %}
+  <div class="header-actions">
+    <form class="search-expand search-expand-compact" method="get" action="{% url 'transaction-list' %}" role="search" data-search-expand="compact">
+      <button class="search-expand-trigger" type="button" data-search-trigger aria-label="{% translate "Search transactions" %}" aria-expanded="false">
+        {% icon "search" 17 %}
+      </button>
+      <input class="search-expand-input" type="search" name="q" placeholder="{% translate "Search transactions..." %}" aria-label="{% translate "Search transactions" %}" autocomplete="off">
+      <button class="search-expand-clear" type="button" data-search-clear aria-label="{% translate "Clear search" %}" hidden>{% icon "x" 14 %}</button>
+    </form>
+    <div class="month-switch" role="group" aria-label="{% translate "Choose month" %}">
+      <a class="icon-btn" href="?month={{ summary.previous_month|date:'Y-m' }}" data-magnetic="0.18" aria-label="{% translate "Previous month" %}">{% icon "chevron-left" %}</a>
+      <span class="month-label">{% icon "calendar" 16 %} {{ summary.month|date:"F Y" }}</span>
+      {% if summary.next_month %}
+        <a class="icon-btn" href="?month={{ summary.next_month|date:'Y-m' }}" data-magnetic="0.18" aria-label="{% translate "Next month" %}">{% icon "chevron-right" %}</a>
+      {% else %}
+        <span class="icon-btn disabled" aria-hidden="true">{% icon "chevron-right" %}</span>
+      {% endif %}
+    </div>
   </div>
 </div>
 

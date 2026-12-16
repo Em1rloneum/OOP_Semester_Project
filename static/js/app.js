@@ -19,7 +19,8 @@
     confirmed: "Confirmed!",
     working: "Working...",
     exporting: "Exporting...",
-    exported: "Exported"
+    exported: "Exported",
+    clearSearch: "Clear search"
   };
   try {
     var stringsEl = document.getElementById("bw-strings");
@@ -712,6 +713,101 @@
       if (open) setMenuOrigin(panel, button);
       button.setAttribute("aria-expanded", open ? "true" : "false");
     });
+  });
+
+  // =========================================================================
+  // 8. SEARCH EXPAND (Dashboard compact pill & Transactions expanding bar)
+  // =========================================================================
+  var primarySearchExpand = null;
+
+  document.querySelectorAll("[data-search-expand]").forEach(function (box) {
+    var mode = box.getAttribute("data-search-expand");
+    var input = box.querySelector("input[type='search'], input[type='text']");
+    var trigger = box.querySelector("[data-search-trigger]");
+    var clearBtn = box.querySelector("[data-search-clear]");
+    if (!input) return;
+    if (!primarySearchExpand) primarySearchExpand = { box: box, input: input, mode: mode };
+
+    function syncClear() {
+      var hasVal = Boolean(input.value.trim());
+      box.classList.toggle("has-value", hasVal);
+      if (clearBtn) clearBtn.hidden = !hasVal;
+    }
+
+    function expand(focusInput) {
+      box.classList.add("is-expanded");
+      if (trigger) trigger.setAttribute("aria-expanded", "true");
+      if (focusInput) {
+        window.setTimeout(function () { input.focus(); }, mode === "compact" ? 60 : 0);
+      }
+    }
+
+    function collapseIfEmpty() {
+      if (input.value.trim()) return;
+      box.classList.remove("is-expanded");
+      if (trigger) trigger.setAttribute("aria-expanded", "false");
+    }
+
+    syncClear();
+    if (input.value.trim()) expand(false);
+
+    if (trigger) {
+      trigger.addEventListener("click", function () {
+        if (!box.classList.contains("is-expanded")) {
+          expand(true);
+        } else if (input.value.trim() && box.tagName === "FORM") {
+          box.submit();
+        } else {
+          collapseIfEmpty();
+        }
+      });
+    }
+
+    input.addEventListener("focus", function () { expand(false); });
+    input.addEventListener("input", syncClear);
+    input.addEventListener("blur", function () {
+      window.setTimeout(function () {
+        if (!box.contains(document.activeElement)) collapseIfEmpty();
+      }, 140);
+    });
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        if (input.value) {
+          input.value = "";
+          syncClear();
+        } else {
+          input.blur();
+          collapseIfEmpty();
+        }
+      }
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        input.value = "";
+        syncClear();
+        input.focus();
+      });
+    }
+
+    if (mode === "compact") {
+      document.addEventListener("click", function (event) {
+        if (!box.contains(event.target)) collapseIfEmpty();
+      });
+    }
+  });
+
+  // Global "/" shortcut smoothly expands and focuses the search bar
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+    var active = document.activeElement;
+    if (active && (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable)) return;
+    if (!primarySearchExpand) return;
+    event.preventDefault();
+    primarySearchExpand.box.classList.add("is-expanded");
+    var trig = primarySearchExpand.box.querySelector("[data-search-trigger]");
+    if (trig) trig.setAttribute("aria-expanded", "true");
+    primarySearchExpand.input.focus();
   });
 
   // =========================================================================

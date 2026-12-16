@@ -1417,6 +1417,142 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
   to   { opacity: 1; transform: scale(1, 1) translateY(0); }
 }
 
+/* --- 8. Search Expand (Dashboard compact pill & Transactions bar) --- */
+.search-expand-compact {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  width: 44px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition:
+    width .4s var(--spring),
+    border-color .2s ease,
+    box-shadow .22s ease,
+    background .2s ease;
+}
+.search-expand-compact:hover {
+  border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+}
+.search-expand-compact.is-expanded {
+  width: 248px;
+  border-color: var(--primary);
+  box-shadow: var(--ring);
+}
+.search-expand-trigger {
+  display: inline-grid; place-items: center;
+  width: 42px; height: 42px;
+  border: 0; border-radius: 999px;
+  background: transparent; color: var(--text-2);
+  cursor: pointer; flex-shrink: 0;
+  transition: color .2s ease, transform .26s var(--spring);
+}
+.search-expand-trigger .icon,
+.search-expand-clear .icon,
+.search-clear-btn .icon {
+  pointer-events: none;
+}
+.search-expand-compact.is-expanded .search-expand-trigger {
+  color: var(--primary);
+  transform: scale(1.06);
+}
+.search-expand-input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0 34px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: .88rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s ease;
+}
+.search-expand-input:focus { outline: none; }
+.search-expand-input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.search-expand-compact.is-expanded .search-expand-input {
+  opacity: 1;
+  pointer-events: auto;
+}
+.search-expand-clear,
+.search-clear-btn {
+  position: absolute;
+  right: 8px;
+  display: inline-grid; place-items: center;
+  width: 26px; height: 26px;
+  border: 0; border-radius: 999px;
+  background: var(--surface-2); color: var(--muted);
+  cursor: pointer;
+  transform: scale(.75);
+  opacity: 0;
+  transition: transform .24s var(--spring), opacity .18s ease, background .15s, color .15s;
+}
+.search-expand-clear:not([hidden]),
+.search-clear-btn:not([hidden]) {
+  transform: scale(1);
+  opacity: 1;
+}
+.search-expand-clear:hover,
+.search-clear-btn:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+/* Transactions page expandable search bar */
+.search-box[data-search-expand="bar"] {
+  flex: 0 1 380px;
+  margin-right: auto;
+  transition: flex-basis .42s var(--spring), flex-grow .42s var(--spring);
+}
+.search-box[data-search-expand="bar"].is-expanded {
+  flex: 1 1 560px;
+}
+.search-box[data-search-expand="bar"] .input {
+  padding-right: 40px;
+  transition: border-color .2s ease, box-shadow .24s ease, background .2s ease;
+}
+.search-box[data-search-expand="bar"] > .icon {
+  transition: color .2s ease, transform .3s var(--spring);
+}
+.search-box[data-search-expand="bar"].is-expanded > .icon {
+  color: var(--primary);
+  transform: scale(1.12);
+}
+.search-kbd {
+  position: absolute;
+  right: 11px;
+  display: inline-grid; place-items: center;
+  min-width: 22px; height: 22px; padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: .72rem;
+  font-weight: 600;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .22s var(--spring);
+}
+.search-box[data-search-expand="bar"].is-expanded .search-kbd,
+.search-box[data-search-expand="bar"].has-value .search-kbd {
+  opacity: 0;
+  transform: scale(.8);
+}
+@media (max-width: 760px) {
+  .search-box[data-search-expand="bar"],
+  .search-box[data-search-expand="bar"].is-expanded {
+    flex: 1 1 100%;
+    margin-right: 0;
+  }
+  .search-kbd { display: none; }
+  .search-expand-compact.is-expanded { width: min(240px, calc(100vw - 48px)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   [data-magnetic] { transform: none !important; }

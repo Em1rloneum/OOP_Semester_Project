@@ -24,9 +24,11 @@
 
 <form class="card filter-card" method="get" novalidate>
   <div class="search-row">
-    <div class="search-box">
+    <div class="search-box" data-search-expand="bar">
       {% icon "search" 18 %}
       {{ form.q }}
+      <kbd class="search-kbd" aria-hidden="true">/</kbd>
+      <button class="search-clear-btn" type="button" data-search-clear aria-label="{% translate "Clear search" %}" hidden>{% icon "x" 14 %}</button>
     </div>
     <button class="btn btn-ghost filter-toggle" type="button" data-collapse-toggle="filters" data-toggle-squash aria-expanded="{% if filter.is_active %}true{% else %}false{% endif %}">
       {% icon "filter" 16 %} {% translate "Filters" %}

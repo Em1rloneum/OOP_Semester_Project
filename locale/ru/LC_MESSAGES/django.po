@@ -1353,6 +1353,15 @@ msgstr "Экспорт..."
 msgid "Exported"
 msgstr "Экспортировано"
 
+msgid "Clear search"
+msgstr "Очистить поиск"
+
+msgid "Search transactions"
+msgstr "Поиск операций"
+
+msgid "Search transactions..."
+msgstr "Поиск операций..."
+
 # --- Date formats (Django date filter syntax) --------------------------------
 msgid "M j"
 msgstr "j b"

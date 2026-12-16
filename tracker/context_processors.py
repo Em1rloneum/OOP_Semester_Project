@@ -33,6 +33,7 @@ def js_strings() -> dict[str, str]:
         "working": gettext("Working..."),
         "exporting": gettext("Exporting..."),
         "exported": gettext("Exported"),
+        "clearSearch": gettext("Clear search"),
     }
 
 
