@@ -20,7 +20,9 @@
     working: "Working...",
     exporting: "Exporting...",
     exported: "Exported",
-    clearSearch: "Clear search"
+    clearSearch: "Clear search",
+    favoriteAdd: "Add to favorites",
+    favoriteRemove: "Remove from favorites"
   };
   try {
     var stringsEl = document.getElementById("bw-strings");
@@ -902,6 +904,58 @@
       });
     });
   }
+
+  // =========================================================================
+  // 10. LIQUID HEART (Animated wave-fill favorite toggle with persistence)
+  // =========================================================================
+  var favStorageKey = "bw-favorites-v1:" + (document.body.getAttribute("data-user") || "anon");
+  var favorites = {};
+  try {
+    var rawFav = localStorage.getItem(favStorageKey);
+    if (rawFav) favorites = JSON.parse(rawFav) || {};
+  } catch (e) { favorites = {}; }
+
+  function saveFavorites() {
+    try { localStorage.setItem(favStorageKey, JSON.stringify(favorites)); } catch (e) { /* ignore */ }
+  }
+
+  function applyHeartState(btn, liked, animate) {
+    btn.classList.toggle("is-liked", liked);
+    btn.setAttribute("aria-pressed", liked ? "true" : "false");
+    var label = liked ? t("favoriteRemove") : t("favoriteAdd");
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("title", label);
+    if (animate && liked && !prefersReducedMotion()) {
+      btn.classList.remove("is-animating");
+      void btn.offsetWidth;
+      btn.classList.add("is-animating");
+      window.clearTimeout(btn._heartTimer);
+      btn._heartTimer = window.setTimeout(function () {
+        btn.classList.remove("is-animating");
+      }, 900);
+    } else if (!liked) {
+      btn.classList.remove("is-animating");
+    }
+  }
+
+  document.querySelectorAll("[data-liquid-heart]").forEach(function (btn) {
+    var key = btn.getAttribute("data-heart-key");
+    if (!key) return;
+    applyHeartState(btn, Boolean(favorites[key]), false);
+
+    btn.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      var next = !favorites[key];
+      if (next) favorites[key] = 1;
+      else delete favorites[key];
+      saveFavorites();
+
+      document.querySelectorAll('[data-liquid-heart][data-heart-key="' + key + '"]').forEach(function (peer) {
+        applyHeartState(peer, next, true);
+      });
+    });
+  });
 
   // =========================================================================
   // Existing progressive enhancements

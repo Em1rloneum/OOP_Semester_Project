@@ -100,7 +100,10 @@
               {% if t.is_converted %}<small class="txn-orig muted">{{ t.signed_original_amount|signed_money_in:t.original_currency }}</small>{% endif %}
             </td>
             <td class="actions-col hide-sm">
-              <a class="icon-btn icon-btn-sm" href="{% url 'transaction-update' t.pk %}" aria-label="{% blocktranslate with name=t.description %}Edit {{ name }}{% endblocktranslate %}">{% icon "edit" 16 %}</a>
+              <span class="row-actions">
+                {% with tkey=t.pk|stringformat:"s" %}{% include "includes/liquid_heart.html" with heart_key="txn-"|add:tkey extra_class="liquid-heart-sm" %}{% endwith %}
+                <a class="icon-btn icon-btn-sm" href="{% url 'transaction-update' t.pk %}" aria-label="{% blocktranslate with name=t.description %}Edit {{ name }}{% endblocktranslate %}">{% icon "edit" 16 %}</a>
+              </span>
             </td>
           </tr>
         {% endfor %}

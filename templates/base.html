@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
-<body class="{% if user.is_authenticated %}is-app{% else %}is-public{% endif %}">
+<body class="{% if user.is_authenticated %}is-app{% else %}is-public{% endif %}" data-user="{{ user.username|default:'anon' }}">
 <a class="skip-link" href="#content">{% translate "Skip to content" %}</a>
 {% if user.is_authenticated %}
   <div class="shell">

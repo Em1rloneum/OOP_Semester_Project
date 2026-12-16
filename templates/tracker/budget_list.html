@@ -57,6 +57,7 @@
           {% endif %}
           {% if b.carried_over > 0 %}<span class="muted" title="{% translate "Unspent money carried over from last month" %}">{% blocktranslate with amount=b.carried_over|money_in:b.currency %}+{{ amount }} rolled over{% endblocktranslate %}</span>{% endif %}
           <span class="row-actions">
+            {% with bkey=b.pk|stringformat:"s" %}{% include "includes/liquid_heart.html" with heart_key="budget-"|add:bkey extra_class="liquid-heart-sm" %}{% endwith %}
             <a class="icon-btn icon-btn-sm" href="{% url 'transaction-list' %}?category={{ b.category.pk }}&kind=expense&date_from={{ b.month|date:'Y-m-d' }}" aria-label="{% translate "See transactions" %}">{% icon "list" 16 %}</a>
             <a class="icon-btn icon-btn-sm" href="{% url 'budget-update' b.pk %}" aria-label="{% translate "Edit budget" %}">{% icon "edit" 16 %}</a>
             <a class="icon-btn icon-btn-sm danger" href="{% url 'budget-delete' b.pk %}" aria-label="{% translate "Delete budget" %}">{% icon "trash" 16 %}</a>

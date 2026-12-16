@@ -18,6 +18,7 @@
     <div class="detail-actions">
       <a class="btn btn-primary" href="{% url 'transaction-update' object.pk %}" data-magnetic>{% icon "edit" 16 %} {% translate "Edit" %}</a>
       <a class="btn btn-danger-ghost" href="{% url 'transaction-delete' object.pk %}">{% icon "trash" 16 %} {% translate "Delete" %}</a>
+      {% with tkey=object.pk|stringformat:"s" %}{% include "includes/liquid_heart.html" with heart_key="txn-"|add:tkey extra_class="liquid-heart-framed" %}{% endwith %}
     </div>
   </div>
 

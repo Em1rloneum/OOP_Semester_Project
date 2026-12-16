@@ -34,6 +34,8 @@ def js_strings() -> dict[str, str]:
         "exporting": gettext("Exporting..."),
         "exported": gettext("Exported"),
         "clearSearch": gettext("Clear search"),
+        "favoriteAdd": gettext("Add to favorites"),
+        "favoriteRemove": gettext("Remove from favorites"),
     }
 
 

@@ -1362,6 +1362,12 @@ msgstr "Поиск операций"
 msgid "Search transactions..."
 msgstr "Поиск операций..."
 
+msgid "Add to favorites"
+msgstr "Добавить в избранное"
+
+msgid "Remove from favorites"
+msgstr "Убрать из избранного"
+
 # --- Date formats (Django date filter syntax) --------------------------------
 msgid "M j"
 msgstr "j b"

@@ -45,6 +45,8 @@
   --spring: cubic-bezier(0.22, 1.32, 0.36, 1);
   --spring-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --heart: #c84448;
+  --heart-soft: color-mix(in srgb, #c84448 13%, transparent);
   --skeleton-base: #eae8de;
   --skeleton-shine: #f9f8f3;
   color-scheme: light;
@@ -79,6 +81,8 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 8px 24px -10px rgba(0, 0, 0, .5);
   --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, .7);
   --ring: 0 0 0 4px rgba(166, 212, 180, .28);
+  --heart: #f27c7c;
+  --heart-soft: color-mix(in srgb, #f27c7c 18%, transparent);
   --skeleton-base: #2a322c;
   --skeleton-shine: #37433b;
   color-scheme: dark;
@@ -646,7 +650,7 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
 .table tbody tr:hover { background: var(--surface-2); }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }
-.actions-col { width: 52px; text-align: right; }
+.actions-col { width: 88px; text-align: right; }
 .row-link { display: flex; align-items: center; gap: 10px; }
 .row-link:hover strong { color: var(--primary); }
 .show-sm, .show-sm-block { display: none; }
@@ -1591,6 +1595,144 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
 }
 .account-card[data-velocity-tilt]:hover {
   transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(var(--tilt-lift)) scale(var(--tilt-scale));
+}
+
+/* --- 10. Liquid Heart (SVG liquid wave fill + splash sparks) --- */
+.txn-item-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.txn-item-row .txn {
+  flex: 1;
+  min-width: 0;
+}
+.budget-row-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.liquid-heart-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 36px; height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background .18s ease, color .18s ease, transform .18s var(--spring);
+}
+.liquid-heart-btn:hover {
+  background: var(--heart-soft);
+  color: var(--heart);
+}
+.liquid-heart-btn:active {
+  transform: scale(.88);
+}
+.liquid-heart-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+.liquid-heart-xs { width: 28px; height: 28px; }
+.liquid-heart-xs .liquid-heart-svg { width: 16px; height: 16px; }
+.liquid-heart-sm { width: 32px; height: 32px; }
+.liquid-heart-sm .liquid-heart-svg { width: 18px; height: 18px; }
+.liquid-heart-framed {
+  width: 44px; height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.liquid-heart-framed.is-liked {
+  border-color: color-mix(in srgb, var(--heart) 42%, var(--border));
+  background: var(--heart-soft);
+}
+.liquid-heart-svg {
+  overflow: visible;
+  display: block;
+  pointer-events: none;
+}
+.liquid-heart-outline {
+  transition: stroke .24s ease;
+}
+.liquid-heart-wave-wrap {
+  transform: translateY(25px);
+  transition: transform .64s cubic-bezier(.22, 1.15, .36, 1);
+}
+.liquid-heart-wave {
+  fill: var(--heart);
+}
+.liquid-heart-wave-back {
+  fill: color-mix(in srgb, var(--heart) 58%, #ffaaa5);
+  opacity: .72;
+}
+.liquid-heart-btn.is-liked {
+  color: var(--heart);
+}
+.liquid-heart-btn.is-liked .liquid-heart-outline {
+  stroke: var(--heart);
+}
+.liquid-heart-btn.is-liked .liquid-heart-wave-wrap {
+  transform: translateY(-2px);
+}
+.liquid-heart-btn.is-animating .liquid-heart-svg {
+  animation: liquid-heart-pop .56s var(--spring);
+}
+.liquid-heart-btn.is-animating .liquid-heart-wave {
+  animation: liquid-slosh-fwd .85s ease-out;
+}
+.liquid-heart-btn.is-animating .liquid-heart-wave-back {
+  animation: liquid-slosh-rev .85s ease-out;
+}
+.liquid-heart-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.liquid-heart-sparks i {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 4px; height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--heart);
+  opacity: 0;
+  transform: rotate(var(--a, 0deg)) translateY(0) scale(0);
+}
+.liquid-heart-sparks i:nth-child(1) { --a: 0deg; }
+.liquid-heart-sparks i:nth-child(2) { --a: 60deg; background: var(--accent); }
+.liquid-heart-sparks i:nth-child(3) { --a: 120deg; }
+.liquid-heart-sparks i:nth-child(4) { --a: 180deg; background: var(--accent); }
+.liquid-heart-sparks i:nth-child(5) { --a: 240deg; }
+.liquid-heart-sparks i:nth-child(6) { --a: 300deg; background: var(--accent); }
+.liquid-heart-btn.is-animating .liquid-heart-sparks i {
+  animation: liquid-spark-burst .56s var(--ease-out-expo) forwards;
+}
+@keyframes liquid-heart-pop {
+  0%   { transform: scale(1); }
+  22%  { transform: scale(.74); }
+  55%  { transform: scale(1.28); }
+  78%  { transform: scale(.93); }
+  100% { transform: scale(1); }
+}
+@keyframes liquid-slosh-fwd {
+  0%   { transform: translateX(0); }
+  50%  { transform: translateX(-18px); }
+  100% { transform: translateX(-28px); }
+}
+@keyframes liquid-slosh-rev {
+  0%   { transform: translateX(-24px); }
+  50%  { transform: translateX(-8px); }
+  100% { transform: translateX(0); }
+}
+@keyframes liquid-spark-burst {
+  0%   { opacity: 0; transform: rotate(var(--a)) translateY(-6px) scale(0); }
+  25%  { opacity: 1; transform: rotate(var(--a)) translateY(-14px) scale(1.15); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-22px) scale(.2); }
 }
 
 @media (prefers-reduced-motion: reduce) {
