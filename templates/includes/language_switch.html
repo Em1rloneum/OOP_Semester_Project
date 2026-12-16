@@ -1,7 +1,7 @@
-{% load i18n %}{% get_current_language as current_language %}{% get_available_languages as available_languages %}<form class="lang-switch" method="post" action="{% url 'set_language' %}" role="group" aria-label="{% translate "Language" %}">
+{% load i18n %}{% get_current_language as current_language %}{% get_available_languages as available_languages %}{% get_language_info_list for available_languages as languages %}<form class="lang-switch" method="post" action="{% url 'set_language' %}" role="group" aria-label="{% translate "Language" %}">
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
-  {% for code, name in available_languages %}
-    <button class="lang-option{% if code == current_language %} active{% endif %}" type="submit" name="language" value="{{ code }}" lang="{{ code }}" title="{{ name }}" aria-pressed="{% if code == current_language %}true{% else %}false{% endif %}">{{ code|upper }}</button>
+  {% for language in languages %}
+    <button class="lang-option{% if language.code == current_language %} active{% endif %}" type="submit" name="language" value="{{ language.code }}" lang="{{ language.code }}" title="{{ language.name_local }}" aria-pressed="{% if language.code == current_language %}true{% else %}false{% endif %}">{{ language.code|upper }}</button>
   {% endfor %}
 </form>

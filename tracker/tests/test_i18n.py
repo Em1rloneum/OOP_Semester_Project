@@ -35,6 +35,12 @@ class LanguageSwitchTests(TrackerTestMixin, TestCase):
         self.assertContains(response, 'class="sidebar-lang"')
         self.assertContains(response, reverse("set_language"))
 
+    def test_languages_are_named_in_their_own_language(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "ru"
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, 'title="English"')
+        self.assertContains(response, 'title="Русский"')
+
     def test_unknown_language_is_ignored(self):
         self.switch_to("xx")
         response = self.client.get(reverse("home"))
