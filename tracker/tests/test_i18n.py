@@ -54,3 +54,25 @@ class RussianPageTests(TrackerTestMixin, TestCase):
         for text in ("Новая операция", "Операции", "Бюджеты", "Счета", "Категории", "Выйти"):
             self.assertContains(response, text)
         self.assertNotContains(response, "Log out")
+
+    def test_profile_page(self):
+        response = self.client.get(reverse("profile"))
+        for text in ("Мой профиль", "Основная валюта", "Сохранить основную валюту"):
+            self.assertContains(response, text)
+
+
+class RussianPublicPageTests(TestCase):
+    def setUp(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "ru"
+
+    def test_landing_page(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "Ваша книга<br>расходов за месяц", html=False)
+        self.assertContains(response, "Месячные бюджеты")
+
+    def test_login_and_register_pages(self):
+        self.assertContains(self.client.get(reverse("login")), "С возвращением")
+        register = self.client.get(reverse("register"))
+        self.assertContains(register, "Создайте аккаунт")
+        # Django's own form labels come with Django's Russian translation.
+        self.assertContains(register, "Подтверждение пароля")

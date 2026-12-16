@@ -1,50 +1,50 @@
 {% extends "base.html" %}
-{% load tracker_extras %}
-{% block title %}Personal spending ledger{% endblock %}
+{% load i18n tracker_extras %}
+{% block title %}{% translate "Personal spending ledger" %}{% endblock %}
 
 {% block public_content %}
 <section class="hero">
   <div class="hero-copy">
-    <h1>Your monthly<br>spending ledger<span class="ink-stop">.</span></h1>
-    <p class="lead">Record what comes in, what goes out, and how much you have left in each budget.</p>
+    <h1>{% blocktranslate %}Your monthly<br>spending ledger{% endblocktranslate %}<span class="ink-stop">.</span></h1>
+    <p class="lead">{% translate "Record what comes in, what goes out, and how much you have left in each budget." %}</p>
     <div class="hero-actions">
-      <a class="btn btn-primary btn-lg" href="{% url 'register' %}">Create an account {% icon "chevron-right" 16 %}</a>
-      <a class="text-action" href="{% url 'login' %}">Log in</a>
+      <a class="btn btn-primary btn-lg" href="{% url 'register' %}">{% translate "Create an account" %} {% icon "chevron-right" 16 %}</a>
+      <a class="text-action" href="{% url 'login' %}">{% translate "Log in" %}</a>
     </div>
   </div>
 
   <section class="ledger-sample" aria-labelledby="sample-title">
     <header class="ledger-cover">
-      <div class="ledger-caption"><span>Example budget</span><span>USD</span></div>
-      <h2 id="sample-title">November ledger</h2>
+      <div class="ledger-caption"><span>{% translate "Example budget" %}</span><span>USD</span></div>
+      <h2 id="sample-title">{% translate "November ledger" %}</h2>
     </header>
     <div class="ledger-sheet">
       <table class="ledger-table">
-        <thead><tr><th scope="col">Category</th><th scope="col">Budget</th><th scope="col">Spent</th></tr></thead>
+        <thead><tr><th scope="col">{% translate "Category" %}</th><th scope="col">{% translate "Budget" %}</th><th scope="col">{% translate "Spent" %}</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Groceries</th><td>250.00</td><td>186.40</td></tr>
-          <tr><th scope="row">Eating out</th><td>80.00</td><td class="ledger-over">92.50</td></tr>
-          <tr><th scope="row">Transit</th><td>60.00</td><td>48.00</td></tr>
+          <tr><th scope="row">{% translate "Groceries" %}</th><td>250.00</td><td>186.40</td></tr>
+          <tr><th scope="row">{% translate "Eating out" %}</th><td>80.00</td><td class="ledger-over">92.50</td></tr>
+          <tr><th scope="row">{% translate "Transit" %}</th><td>60.00</td><td>48.00</td></tr>
         </tbody>
       </table>
-      <div class="ledger-balance"><span>Budget remaining</span><strong>$63.10</strong></div>
-      <p class="ledger-note">Eating out is $12.50 over budget.</p>
+      <div class="ledger-balance"><span>{% translate "Budget remaining" %}</span><strong>$63.10</strong></div>
+      <p class="ledger-note">{% translate "Eating out is $12.50 over budget." %}</p>
     </div>
   </section>
 </section>
 
-<section class="features" aria-label="What you can track">
+<section class="features" aria-label="{% translate "What you can track" %}">
   <div class="feature">
-    <h2>Account balances</h2>
-    <p>Keep cash, bank accounts, and credit cards in their own currencies.</p>
+    <h2>{% translate "Account balances" %}</h2>
+    <p>{% translate "Keep cash, bank accounts, and credit cards in their own currencies." %}</p>
   </div>
   <div class="feature">
-    <h2>Monthly budgets</h2>
-    <p>Choose a spending limit for each category and record why you went over.</p>
+    <h2>{% translate "Monthly budgets" %}</h2>
+    <p>{% translate "Choose a spending limit for each category and record why you went over." %}</p>
   </div>
   <div class="feature">
-    <h2>Transaction history</h2>
-    <p>Find a purchase by category, tag, or date and export the matching entries.</p>
+    <h2>{% translate "Transaction history" %}</h2>
+    <p>{% translate "Find a purchase by category, tag, or date and export the matching entries." %}</p>
   </div>
 </section>
 {% endblock %}

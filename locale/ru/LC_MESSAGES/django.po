@@ -96,3 +96,113 @@ msgstr "Выберите значок категории"
 
 msgid "Please fix the highlighted fields below."
 msgstr "Исправьте отмеченные поля ниже."
+
+# --- Landing page ------------------------------------------------------------
+msgid "Personal spending ledger"
+msgstr "Личная книга расходов"
+
+msgid "Your monthly<br>spending ledger"
+msgstr "Ваша книга<br>расходов за месяц"
+
+msgid "Record what comes in, what goes out, and how much you have left in each budget."
+msgstr "Записывайте доходы и расходы и следите, сколько осталось в каждом бюджете."
+
+msgid "Create an account"
+msgstr "Создать аккаунт"
+
+msgid "Example budget"
+msgstr "Пример бюджета"
+
+msgid "November ledger"
+msgstr "Книга за ноябрь"
+
+msgid "Category"
+msgstr "Категория"
+
+msgid "Budget"
+msgstr "Бюджет"
+
+msgid "Spent"
+msgstr "Потрачено"
+
+msgid "Groceries"
+msgstr "Продукты"
+
+msgid "Eating out"
+msgstr "Кафе и рестораны"
+
+msgid "Transit"
+msgstr "Транспорт"
+
+msgid "Budget remaining"
+msgstr "Остаток бюджета"
+
+msgid "Eating out is $12.50 over budget."
+msgstr "Кафе и рестораны: перерасход $12.50."
+
+msgid "What you can track"
+msgstr "Что можно учитывать"
+
+msgid "Account balances"
+msgstr "Остатки на счетах"
+
+msgid "Keep cash, bank accounts, and credit cards in their own currencies."
+msgstr "Наличные, банковские счета и кредитные карты — каждый в своей валюте."
+
+msgid "Monthly budgets"
+msgstr "Месячные бюджеты"
+
+msgid "Choose a spending limit for each category and record why you went over."
+msgstr "Задайте лимит расходов для каждой категории и записывайте причину перерасхода."
+
+msgid "Transaction history"
+msgstr "История операций"
+
+msgid "Find a purchase by category, tag, or date and export the matching entries."
+msgstr "Находите покупки по категории, тегу или дате и выгружайте найденные записи."
+
+# --- Log in, registration and profile ----------------------------------------
+msgid "Welcome back"
+msgstr "С возвращением"
+
+msgid "Log in to see your dashboard."
+msgstr "Войдите, чтобы открыть сводку."
+
+msgid "New here?"
+msgstr "Впервые здесь?"
+
+msgid "Create your account"
+msgstr "Создайте аккаунт"
+
+msgid "It takes less than a minute."
+msgstr "Это займёт меньше минуты."
+
+msgid "Already registered?"
+msgstr "Уже зарегистрированы?"
+
+msgid "My profile"
+msgstr "Мой профиль"
+
+msgid "Name"
+msgstr "Имя"
+
+msgid "Not provided"
+msgstr "Не указано"
+
+msgid "Username"
+msgstr "Имя пользователя"
+
+msgid "Email"
+msgstr "Эл. почта"
+
+msgid "Role"
+msgstr "Роль"
+
+msgid "Standard currency"
+msgstr "Основная валюта"
+
+msgid "Member since"
+msgstr "Участник с"
+
+msgid "Save standard currency"
+msgstr "Сохранить основную валюту"

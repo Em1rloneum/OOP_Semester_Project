@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% load tracker_extras %}
-{% block title %}Create account{% endblock %}
+{% load i18n tracker_extras %}
+{% block title %}{% translate "Create account" %}{% endblock %}
 
 {% block public_content %}
 <section class="auth">
   <div class="card auth-card">
     <div class="auth-head">
       {% include "includes/brand_mark.html" with large=True only %}
-      <h1>Create your account</h1>
-      <p class="muted">It takes less than a minute.</p>
+      <h1>{% translate "Create your account" %}</h1>
+      <p class="muted">{% translate "It takes less than a minute." %}</p>
     </div>
     <form method="post" novalidate>
       {% csrf_token %}
@@ -21,9 +21,9 @@
       {% include "includes/field.html" with field=form.base_currency %}
       {% include "includes/field.html" with field=form.password1 %}
       {% include "includes/field.html" with field=form.password2 %}
-      <button class="btn btn-primary btn-block btn-lg" type="submit">Create account</button>
+      <button class="btn btn-primary btn-block btn-lg" type="submit">{% translate "Create account" %}</button>
     </form>
-    <p class="auth-switch">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+    <p class="auth-switch">{% translate "Already registered?" %} <a href="{% url 'login' %}">{% translate "Log in" %}</a></p>
   </div>
 </section>
 {% endblock %}
