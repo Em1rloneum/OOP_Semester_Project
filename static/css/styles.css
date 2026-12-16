@@ -49,6 +49,21 @@
   --heart-soft: color-mix(in srgb, #c84448 13%, transparent);
   --skeleton-base: #eae8de;
   --skeleton-shine: #f9f8f3;
+  --liquid-green-top: rgba(52, 211, 153, .92);
+  --liquid-green-mid: rgba(16, 185, 129, .95);
+  --liquid-green-bot: rgba(5, 150, 105, .98);
+  --liquid-green-rail-top: rgba(16, 185, 129, .05);
+  --liquid-green-rail-bot: rgba(16, 185, 129, .14);
+  --liquid-green-glow: rgba(16, 185, 129, .38);
+  --liquid-red-top: rgba(251, 113, 133, .92);
+  --liquid-red-mid: rgba(244, 63, 94, .95);
+  --liquid-red-bot: rgba(225, 29, 72, .98);
+  --liquid-red-rail-top: rgba(244, 63, 94, .05);
+  --liquid-red-rail-bot: rgba(244, 63, 94, .14);
+  --liquid-red-glow: rgba(244, 63, 94, .36);
+  --liquid-amber-top: rgba(251, 191, 36, .92);
+  --liquid-amber-bot: rgba(234, 88, 12, .96);
+  --liquid-amber-glow: rgba(245, 158, 11, .34);
   color-scheme: light;
 }
 
@@ -85,6 +100,21 @@
   --heart-soft: color-mix(in srgb, #f27c7c 18%, transparent);
   --skeleton-base: #2a322c;
   --skeleton-shine: #37433b;
+  --liquid-green-top: rgba(74, 222, 128, .90);
+  --liquid-green-mid: rgba(34, 197, 94, .92);
+  --liquid-green-bot: rgba(16, 185, 129, .96);
+  --liquid-green-rail-top: rgba(52, 211, 153, .06);
+  --liquid-green-rail-bot: rgba(52, 211, 153, .16);
+  --liquid-green-glow: rgba(34, 197, 94, .34);
+  --liquid-red-top: rgba(253, 164, 175, .90);
+  --liquid-red-mid: rgba(251, 113, 133, .92);
+  --liquid-red-bot: rgba(244, 63, 94, .96);
+  --liquid-red-rail-top: rgba(251, 113, 133, .06);
+  --liquid-red-rail-bot: rgba(251, 113, 133, .16);
+  --liquid-red-glow: rgba(244, 63, 94, .34);
+  --liquid-amber-top: rgba(253, 224, 71, .88);
+  --liquid-amber-bot: rgba(245, 158, 11, .95);
+  --liquid-amber-glow: rgba(245, 158, 11, .32);
   color-scheme: dark;
 }
 
@@ -1717,6 +1747,200 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
   0%   { opacity: 0; transform: rotate(var(--a)) translateY(-6px) scale(0); }
   25%  { opacity: 1; transform: rotate(var(--a)) translateY(-14px) scale(1.15); }
   100% { opacity: 0; transform: rotate(var(--a)) translateY(-22px) scale(.2); }
+}
+
+/* ==========================================================================
+   Liquid Translucent Charts, Bars & Smooth Scroll-Triggered Fill Animations
+   ========================================================================== */
+@property --donut-fill {
+  syntax: "<angle>";
+  initial-value: 360deg;
+  inherits: false;
+}
+
+/* --- Liquid translucent pie / donut chart --- */
+.donut {
+  position: relative;
+  opacity: .86;
+  filter: saturate(1.14);
+  --donut-fill: 360deg;
+  -webkit-mask-image: conic-gradient(#000 0deg var(--donut-fill), transparent var(--donut-fill) 360deg);
+  mask-image: conic-gradient(#000 0deg var(--donut-fill), transparent var(--donut-fill) 360deg);
+  box-shadow:
+    inset 0 2px 8px rgba(255, 255, 255, .58),
+    inset 0 -3px 10px rgba(20, 34, 26, .16),
+    0 12px 28px -12px rgba(27, 80, 63, .26);
+  transition:
+    --donut-fill 1.15s cubic-bezier(.22, 1, .36, 1),
+    transform .95s cubic-bezier(.22, 1, .36, 1),
+    opacity .6s ease;
+}
+[data-theme="dark"] .donut {
+  opacity: .88;
+  filter: saturate(1.16);
+  box-shadow:
+    inset 0 2px 8px rgba(255, 255, 255, .24),
+    inset 0 -3px 12px rgba(0, 0, 0, .48),
+    0 12px 28px -10px rgba(0, 0, 0, .58);
+}
+.donut::before {
+  position: relative;
+  z-index: 2;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    0 2px 12px rgba(29, 42, 32, .08),
+    inset 0 1px 0 rgba(255, 255, 255, .72);
+}
+[data-theme="dark"] .donut::before {
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  box-shadow:
+    0 2px 14px rgba(0, 0, 0, .45),
+    inset 0 1px 0 rgba(255, 255, 255, .09);
+}
+.donut::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, .42) 44deg,
+    rgba(255, 255, 255, 0) 104deg,
+    rgba(255, 255, 255, .18) 216deg,
+    rgba(255, 255, 255, 0) 295deg
+  );
+  -webkit-mask-image: radial-gradient(farthest-side, transparent 74%, #000 75%);
+  mask-image: radial-gradient(farthest-side, transparent 74%, #000 75%);
+  animation: liquid-donut-orbit 11s linear infinite;
+}
+[data-theme="dark"] .donut::after {
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, .24) 44deg,
+    rgba(255, 255, 255, 0) 104deg,
+    rgba(255, 255, 255, .10) 216deg,
+    rgba(255, 255, 255, 0) 295deg
+  );
+}
+@keyframes liquid-donut-orbit {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.donut-total {
+  transition: opacity .65s ease .22s, transform .65s cubic-bezier(.22, 1, .36, 1) .22s;
+}
+.dot {
+  background: color-mix(in srgb, var(--c) 86%, transparent);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, .55),
+    0 0 0 1px color-mix(in srgb, var(--c) 38%, transparent);
+}
+.chart-legend .dot:first-of-type {
+  background: linear-gradient(180deg, var(--liquid-green-top), var(--liquid-green-bot));
+  box-shadow: 0 2px 6px -1px var(--liquid-green-glow);
+}
+.chart-legend .dot:nth-of-type(2) {
+  background: linear-gradient(180deg, var(--liquid-red-top), var(--liquid-red-bot));
+  box-shadow: 0 2px 6px -1px var(--liquid-red-glow);
+}
+.legend li {
+  padding: 2px 6px;
+  margin: 0 -6px;
+  border-radius: 8px;
+  transition:
+    opacity .48s ease,
+    transform .52s cubic-bezier(.22, 1, .36, 1),
+    background .16s ease;
+}
+.legend li:hover {
+  background: var(--surface-2);
+}
+
+/* --- Gradient pill-rail progress bars (Budgets & Credit cards) --- */
+.progress {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--liquid-green-rail-top) 0%, var(--liquid-green-rail-bot) 100%);
+  border: 0;
+  overflow: hidden;
+}
+.progress.progress-warning {
+  background: linear-gradient(90deg, rgba(245, 158, 11, .06) 0%, rgba(245, 158, 11, .16) 100%);
+}
+.progress.progress-over {
+  background: linear-gradient(90deg, var(--liquid-red-rail-top) 0%, var(--liquid-red-rail-bot) 100%);
+}
+.progress-lg {
+  height: 13px;
+}
+.progress > span {
+  --bar-start: var(--liquid-green-top);
+  --bar-end: var(--liquid-green-bot);
+  --bar-glow: var(--liquid-green-glow);
+  position: relative;
+  overflow: hidden;
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--bar-start) 0%, var(--bar-end) 100%);
+  box-shadow: 0 2px 10px -2px var(--bar-glow);
+  transition:
+    transform .92s cubic-bezier(.22, 1, .36, 1),
+    width .6s cubic-bezier(.22, 1, .36, 1),
+    opacity .4s ease;
+}
+.progress-warning > span {
+  --bar-start: var(--liquid-amber-top);
+  --bar-end: var(--liquid-amber-bot);
+  --bar-glow: var(--liquid-amber-glow);
+}
+.progress-over > span {
+  --bar-start: var(--liquid-red-top);
+  --bar-end: var(--liquid-red-bot);
+  --bar-glow: var(--liquid-red-glow);
+}
+[data-theme="dark"] .progress > span {
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .24),
+    0 0 14px -3px var(--bar-glow);
+}
+.progress > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, .38) 48%,
+    transparent 100%
+  );
+  background-size: 220% 100%;
+  animation: liquid-progress-flow 4.2s ease-in-out infinite;
+  animation-delay: calc(var(--row-i, 0) * -0.5s);
+}
+[data-theme="dark"] .progress > span::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, .20) 48%,
+    transparent 100%
+  );
+  background-size: 220% 100%;
+}
+@keyframes liquid-progress-flow {
+  0%   { background-position: 140% 0; opacity: .35; }
+  50%  { background-position: 50% 0; opacity: .9; }
+  100% { background-position: -40% 0; opacity: .35; }
 }
 
 /* --- Smooth scroll-triggered reveal states (IntersectionObserver) --- */
