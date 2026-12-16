@@ -15,6 +15,9 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from decimal import Decimal
 
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
+
 from .formatting import format_currency, to_money
 
 WARNING_RATIO = Decimal("0.80")
@@ -75,10 +78,10 @@ class BudgetPolicy(ABC):
             return PolicyDecision(
                 allowed=True,
                 level="warning",
-                message=(
-                    f"Heads up: you have now used {percent}% of your "
-                    f"{self.category_name} budget for this month."
-                ),
+                message=gettext(
+                    "Heads up: you have now used %(percent)s%% of your %(category)s budget for this month."
+                )
+                % {"percent": percent, "category": self.category_name},
             )
         return PolicyDecision(allowed=True, level="ok")
 
@@ -88,13 +91,13 @@ class BudgetPolicy(ABC):
 
     @property
     def category_name(self) -> str:
-        return self._budget.category.name
+        return self._budget.category.display_name
 
 
 class StrictPolicy(BudgetPolicy):
     code = "strict"
-    label = "Strict"
-    description = "A reason is required for expenses above the limit."
+    label = _("Strict")
+    description = _("A reason is required for expenses above the limit.")
 
     def on_over_limit(self, new_total, allowance, reason):
         excess = format_currency(new_total - allowance, self.budget.currency)
@@ -102,36 +105,40 @@ class StrictPolicy(BudgetPolicy):
             return PolicyDecision(
                 allowed=False,
                 level="blocked",
-                message=f"This expense puts {self.category_name} {excess} over budget. "
-                        "Add a reason to save it.",
+                message=gettext(
+                    "This expense puts %(category)s %(excess)s over budget. Add a reason to save it."
+                )
+                % {"category": self.category_name, "excess": excess},
             )
         return PolicyDecision(
             allowed=True,
             level="warning",
-            message=f"{self.category_name} is {excess} over budget. Your reason was saved.",
+            message=gettext("%(category)s is %(excess)s over budget. Your reason was saved.")
+            % {"category": self.category_name, "excess": excess},
         )
 
 
 class WarningPolicy(BudgetPolicy):
     code = "warning"
-    label = "Flexible"
-    description = "Allows going over the limit, but warns you."
+    label = _("Flexible")
+    description = _("Allows going over the limit, but warns you.")
 
     def on_over_limit(self, new_total, allowance, reason):
         return PolicyDecision(
             allowed=True,
             level="warning",
-            message=(
-                f"You are now {format_currency(new_total - allowance, self.budget.currency)} over your "
-                f"{self.category_name} budget for this month."
-            ),
+            message=gettext("You are now %(excess)s over your %(category)s budget for this month.")
+            % {
+                "excess": format_currency(new_total - allowance, self.budget.currency),
+                "category": self.category_name,
+            },
         )
 
 
 class RolloverPolicy(WarningPolicy):
     code = "rollover"
-    label = "Rollover"
-    description = "Unspent money from last month is added to this month's limit."
+    label = _("Rollover")
+    description = _("Unspent money from last month is added to this month's limit.")
 
     def allowance(self) -> Decimal:
         base = super().allowance()

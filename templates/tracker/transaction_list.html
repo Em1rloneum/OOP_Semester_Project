@@ -1,24 +1,24 @@
 {% extends "base.html" %}
-{% load tracker_extras %}
-{% block title %}Transactions{% endblock %}
+{% load i18n tracker_extras %}
+{% block title %}{% translate "Transactions" %}{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <div>
-    <span class="eyebrow">History</span>
-    <h1>Transactions</h1>
-    <p class="muted">Search, filter and sort everything you have recorded.</p>
+    <span class="eyebrow">{% translate "History" %}</span>
+    <h1>{% translate "Transactions" %}</h1>
+    <p class="muted">{% translate "Search, filter and sort everything you have recorded." %}</p>
   </div>
   <div class="header-actions">
     <div class="dropdown" data-dropdown>
-      <button class="btn btn-ghost" type="button" data-dropdown-toggle aria-haspopup="true" aria-expanded="false">{% icon "download" 16 %} Export</button>
+      <button class="btn btn-ghost" type="button" data-dropdown-toggle aria-haspopup="true" aria-expanded="false">{% icon "download" 16 %} {% translate "Export" %}</button>
       <div class="dropdown-menu" role="menu">
         {% for fmt in export_formats %}
-          <a role="menuitem" href="{% url 'transaction-export' fmt %}?{{ request.GET.urlencode }}">Download {{ fmt|upper }}</a>
+          <a role="menuitem" href="{% url 'transaction-export' fmt %}?{{ request.GET.urlencode }}">{% blocktranslate with format=fmt|upper %}Download {{ format }}{% endblocktranslate %}</a>
         {% endfor %}
       </div>
     </div>
-    <a class="btn btn-primary" href="{% url 'transaction-create' %}">{% icon "plus" 16 %} Add</a>
+    <a class="btn btn-primary" href="{% url 'transaction-create' %}">{% icon "plus" 16 %} {% translate "Add" %}</a>
   </div>
 </div>
 
@@ -29,9 +29,9 @@
       {{ form.q }}
     </div>
     <button class="btn btn-ghost filter-toggle" type="button" data-collapse-toggle="filters" aria-expanded="{% if filter.is_active %}true{% else %}false{% endif %}">
-      {% icon "filter" 16 %} Filters
+      {% icon "filter" 16 %} {% translate "Filters" %}
     </button>
-    <button class="btn btn-primary" type="submit">Search</button>
+    <button class="btn btn-primary" type="submit">{% translate "Search" context "button" %}</button>
   </div>
   <div class="filters {% if filter.is_active or form.errors %}is-open{% endif %}" id="filters">
     {% include "includes/field.html" with field=form.kind %}
@@ -44,20 +44,20 @@
     {% include "includes/field.html" with field=form.min_amount %}
     {% include "includes/field.html" with field=form.max_amount %}
     <div class="filters-actions">
-      <a class="btn btn-ghost" href="{% url 'transaction-list' %}">Clear all</a>
-      <button class="btn btn-primary" type="submit">Apply filters</button>
+      <a class="btn btn-ghost" href="{% url 'transaction-list' %}">{% translate "Clear all" %}</a>
+      <button class="btn btn-primary" type="submit">{% translate "Apply filters" %}</button>
     </div>
   </div>
 </form>
 
 {% if has_any %}
 <div class="summary-strip">
-  <span><small>Showing</small><strong>{{ paginator.count }} transaction{{ paginator.count|pluralize }}</strong></span>
+  <span><small>{% translate "Showing" %}</small><strong>{% blocktranslate count counter=paginator.count %}{{ counter }} transaction{% plural %}{{ counter }} transactions{% endblocktranslate %}</strong></span>
   {% for total in totals %}
-    <span><small>Income · {{ total.currency }}</small><strong class="amount-income">{{ total.income|money_in:total.currency }}</strong></span>
-    <span><small>Expenses · {{ total.currency }}</small><strong class="amount-expense">{{ total.expense|money_in:total.currency }}</strong></span>
+    <span><small>{% blocktranslate with code=total.currency %}Income · {{ code }}{% endblocktranslate %}</small><strong class="amount-income">{{ total.income|money_in:total.currency }}</strong></span>
+    <span><small>{% blocktranslate with code=total.currency %}Expenses · {{ code }}{% endblocktranslate %}</small><strong class="amount-expense">{{ total.expense|money_in:total.currency }}</strong></span>
     <span>
-      <small>Net · {{ total.currency }}{% if total.converted_from %} · incl. {{ total.converted_from|join:", " }}{% endif %}</small>
+      <small>{% blocktranslate with code=total.currency %}Net · {{ code }}{% endblocktranslate %}{% if total.converted_from %} · {% blocktranslate with sources=total.converted_from|join:", " %}incl. {{ sources }}{% endblocktranslate %}{% endif %}</small>
       <strong>{{ total.net|signed_money_in:total.currency }}</strong>
     </span>
   {% endfor %}
@@ -69,36 +69,36 @@
     <table class="table">
       <thead>
         <tr>
-          <th class="hide-sm">Date</th>
-          <th>Description</th>
-          <th class="hide-sm">Category</th>
-          <th class="hide-md">Account</th>
-          <th class="num">Amount</th>
-          <th class="actions-col hide-sm"><span class="sr-only">Actions</span></th>
+          <th class="hide-sm">{% translate "Date" %}</th>
+          <th>{% translate "Description" %}</th>
+          <th class="hide-sm">{% translate "Category" %}</th>
+          <th class="hide-md">{% translate "Account" %}</th>
+          <th class="num">{% translate "Amount" %}</th>
+          <th class="actions-col hide-sm"><span class="sr-only">{% translate "Actions" %}</span></th>
         </tr>
       </thead>
       <tbody>
         {% for t in transactions %}
           <tr>
-            <td class="nowrap muted hide-sm">{{ t.date|date:"M j, Y" }}</td>
+            <td class="nowrap muted hide-sm">{{ t.date|date:_("M j, Y") }}</td>
             <td>
               <a class="row-link" href="{{ t.get_absolute_url }}">
                 <span class="cat-icon cat-icon-sm show-sm" style="--c: {{ t.category.color }}">{% category_icon t.category.icon 15 %}</span>
                 <span>
                   <strong>{{ t.description }}</strong>
                   {% if t.tags.all %}<span class="tags">{% for tag in t.tags.all %}<span class="tag">#{{ tag.name }}</span>{% endfor %}</span>{% endif %}
-                  <small class="muted show-sm-block">{{ t.date|date:"M j, Y" }} · {{ t.category.name }}</small>
+                  <small class="muted show-sm-block">{{ t.date|date:_("M j, Y") }} · {{ t.category.display_name }}</small>
                 </span>
               </a>
             </td>
-            <td class="hide-sm"><span class="badge" style="--c: {{ t.category.color }}">{% category_icon t.category.icon 14 %} {{ t.category.name }}</span></td>
+            <td class="hide-sm"><span class="badge" style="--c: {{ t.category.color }}">{% category_icon t.category.icon 14 %} {{ t.category.display_name }}</span></td>
             <td class="hide-md muted">{{ t.account.name }}</td>
             <td class="num amount amount-{{ t.kind }}">
               <span>{{ t.signed_amount|signed_money_in:t.account.currency }}</span>
               {% if t.is_converted %}<small class="txn-orig muted">{{ t.signed_original_amount|signed_money_in:t.original_currency }}</small>{% endif %}
             </td>
             <td class="actions-col hide-sm">
-              <a class="icon-btn icon-btn-sm" href="{% url 'transaction-update' t.pk %}" aria-label="Edit {{ t.description }}">{% icon "edit" 16 %}</a>
+              <a class="icon-btn icon-btn-sm" href="{% url 'transaction-update' t.pk %}" aria-label="{% blocktranslate with name=t.description %}Edit {{ name }}{% endblocktranslate %}">{% icon "edit" 16 %}</a>
             </td>
           </tr>
         {% endfor %}
@@ -107,13 +107,13 @@
   </div>
 
   {% if is_paginated %}
-    <nav class="pagination" aria-label="Pages">
+    <nav class="pagination" aria-label="{% translate "Pages" %}">
       {% if page_obj.has_previous %}
-        <a class="btn btn-ghost btn-sm" href="{% querystring page=page_obj.previous_page_number %}">{% icon "chevron-left" 16 %} Previous</a>
+        <a class="btn btn-ghost btn-sm" href="{% querystring page=page_obj.previous_page_number %}">{% icon "chevron-left" 16 %} {% translate "Previous" %}</a>
       {% else %}<span></span>{% endif %}
-      <span class="muted">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+      <span class="muted">{% blocktranslate with number=page_obj.number total=paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span>
       {% if page_obj.has_next %}
-        <a class="btn btn-ghost btn-sm" href="{% querystring page=page_obj.next_page_number %}">Next {% icon "chevron-right" 16 %}</a>
+        <a class="btn btn-ghost btn-sm" href="{% querystring page=page_obj.next_page_number %}">{% translate "Next" %} {% icon "chevron-right" 16 %}</a>
       {% else %}<span></span>{% endif %}
     </nav>
   {% endif %}
@@ -122,12 +122,12 @@
   {% url 'transaction-list' as clear_url %}
   <div class="empty">
     <div class="empty-icon">{% icon "search" 28 %}</div>
-    <h3>No transactions match your search</h3>
-    <p>Try a different word, widen the date range or remove some filters.</p>
-    <a class="btn btn-ghost" href="{{ clear_url }}">Clear search and filters</a>
+    <h3>{% translate "No transactions match your search" %}</h3>
+    <p>{% translate "Try a different word, widen the date range or remove some filters." %}</p>
+    <a class="btn btn-ghost" href="{{ clear_url }}">{% translate "Clear search and filters" %}</a>
   </div>
 {% else %}
   {% url 'transaction-create' as create_url %}
-  {% include "includes/empty_state.html" with icon_name="list" title="No transactions yet" text="Record your first income or expense to start seeing insights." action_url=create_url action_label="Add a transaction" %}
+  {% include "includes/empty_state.html" with icon_name="list" title=_("No transactions yet") text=_("Record your first income or expense to start seeing insights.") action_url=create_url action_label=_("Add a transaction") %}
 {% endif %}
 {% endblock %}

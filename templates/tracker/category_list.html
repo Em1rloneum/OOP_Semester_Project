@@ -1,20 +1,20 @@
 {% extends "base.html" %}
-{% load tracker_extras %}
-{% block title %}Categories{% endblock %}
+{% load i18n tracker_extras %}
+{% block title %}{% translate "Categories" %}{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <div>
-    <span class="eyebrow">Setup</span>
-    <h1>Categories</h1>
-    <p class="muted">Default categories are shared by everyone. Add your own for anything else.</p>
+    <span class="eyebrow">{% translate "Setup" %}</span>
+    <h1>{% translate "Categories" %}</h1>
+    <p class="muted">{% translate "Default categories are shared by everyone. Add your own for anything else." %}</p>
   </div>
-  <a class="btn btn-primary" href="{% url 'category-create' %}">{% icon "plus" 16 %} New category</a>
+  <a class="btn btn-primary" href="{% url 'category-create' %}">{% icon "plus" 16 %} {% translate "New category" %}</a>
 </div>
 
 <div class="grid-2 grid-gap-lg">
   <section class="card">
-    <div class="card-head"><h2>{% icon "arrow-up" 18 %} Expense categories</h2><span class="badge">{{ expense_categories|length }}</span></div>
+    <div class="card-head"><h2>{% icon "arrow-up" 18 %} {% translate "Expense categories" %}</h2><span class="badge">{{ expense_categories|length }}</span></div>
     <ul class="cat-list">
       {% for c in expense_categories %}
         {% include "tracker/_category_row.html" %}
@@ -22,7 +22,7 @@
     </ul>
   </section>
   <section class="card">
-    <div class="card-head"><h2>{% icon "arrow-down" 18 %} Income categories</h2><span class="badge">{{ income_categories|length }}</span></div>
+    <div class="card-head"><h2>{% icon "arrow-down" 18 %} {% translate "Income categories" %}</h2><span class="badge">{{ income_categories|length }}</span></div>
     <ul class="cat-list">
       {% for c in income_categories %}
         {% include "tracker/_category_row.html" %}

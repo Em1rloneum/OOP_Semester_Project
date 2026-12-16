@@ -23,6 +23,9 @@ from django.db.models import ProtectedError, Q, Sum
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.functional import cached_property
+from django.utils.translation import gettext, gettext_noop
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from .domain.exceptions import InsufficientFundsError, RecordInUseError
 from .domain.formatting import (
@@ -41,7 +44,7 @@ MONEY = {"max_digits": 14, "decimal_places": 4}
 def validate_not_in_future(value: date) -> None:
     """Field validator: transactions cannot be dated in the future."""
     if value and value > timezone.localdate():
-        raise ValidationError("The date cannot be in the future.")
+        raise ValidationError(_("The date cannot be in the future."))
 
 
 def first_of_month(value: date) -> date:
@@ -87,7 +90,7 @@ class OwnedModel(TimeStampedModel):
 class SafeDeleteMixin:
     """Turns Django's ``ProtectedError`` into a friendly business-rule error."""
 
-    protected_message = "This record is still in use and cannot be deleted."
+    protected_message = _("This record is still in use and cannot be deleted.")
 
     def delete_safely(self) -> None:
         try:
@@ -103,9 +106,9 @@ class Account(SafeDeleteMixin, OwnedModel):
     """A place money is kept: a wallet, a bank account or a credit card."""
 
     class Kind(models.TextChoices):
-        CASH = "cash", "Cash"
-        BANK = "bank", "Bank account"
-        CREDIT = "credit", "Credit card"
+        CASH = "cash", _("Cash")
+        BANK = "bank", _("Bank account")
+        CREDIT = "credit", _("Credit card")
 
     Currency = models.TextChoices(
         "Currency",
@@ -124,17 +127,17 @@ class Account(SafeDeleteMixin, OwnedModel):
         **MONEY,
         default=ZERO,
         validators=[MinValueValidator(ZERO)],
-        verbose_name="Overdraft / credit limit",
-        help_text="How far below zero this account may go. Cash accounts must use 0.",
+        verbose_name=_("Overdraft / credit limit"),
+        help_text=_("How far below zero this account may go. Cash accounts must use 0."),
     )
 
-    protected_message = (
+    protected_message = _(
         "This account still has transactions. Delete or move them before deleting the account."
     )
 
     # Polymorphic class attributes, overridden by the subclasses below.
     icon = "wallet"
-    type_label = "Account"
+    type_label = _("Account")
 
     class Meta:
         ordering = ["name"]
@@ -177,13 +180,16 @@ class Account(SafeDeleteMixin, OwnedModel):
         return self.balance + self.credit_limit
 
     def limit_description(self) -> str:
-        return "No overdraft allowed"
+        return gettext("No overdraft allowed")
 
     def insufficient_funds_message(self, amount: Decimal) -> str:
-        return (
-            f"{self.name} only has {self.format_money(self.available_funds)} available, "
-            f"so {self.format_money(amount)} cannot be taken from it."
-        )
+        return gettext(
+            "%(account)s only has %(available)s available, so %(amount)s cannot be taken from it."
+        ) % {
+            "account": self.name,
+            "available": self.format_money(self.available_funds),
+            "amount": self.format_money(amount),
+        }
 
     # -- Encapsulated balance operations ------------------------------------
     def can_withdraw(self, amount: Decimal) -> bool:
@@ -231,10 +237,13 @@ class Account(SafeDeleteMixin, OwnedModel):
             if not has_currency_precision(self.credit_limit or ZERO, self.currency):
                 raise ValidationError({"credit_limit": currency_precision_message(self.currency)})
         if self.kind == self.Kind.CASH and self.credit_limit and self.credit_limit > 0:
-            raise ValidationError({"credit_limit": "Cash accounts cannot have an overdraft or credit limit."})
+            raise ValidationError({"credit_limit": gettext("Cash accounts cannot have an overdraft or credit limit.")})
         if self.pk and self.balance + (self.credit_limit or ZERO) < 0:
             raise ValidationError(
-                {"credit_limit": f"The limit must cover the current balance of {self.format_money(self.balance)}."}
+                {
+                    "credit_limit": gettext("The limit must cover the current balance of %(balance)s.")
+                    % {"balance": self.format_money(self.balance)}
+                }
             )
 
     def get_absolute_url(self) -> str:
@@ -257,7 +266,7 @@ class CashAccount(Account):
 
     KIND = Account.Kind.CASH
     icon = "cash"
-    type_label = "Cash"
+    type_label = _("Cash")
     objects = AccountKindManager(KIND)
 
     class Meta:
@@ -268,7 +277,10 @@ class CashAccount(Account):
         return self.balance  # cash has no limit at all
 
     def insufficient_funds_message(self, amount: Decimal) -> str:
-        return f"Not enough cash in {self.name}: you have {self.format_money(self.balance)}."
+        return gettext("Not enough cash in %(account)s: you have %(balance)s.") % {
+            "account": self.name,
+            "balance": self.format_money(self.balance),
+        }
 
     def save(self, *args, **kwargs):
         self.kind = self.KIND
@@ -281,7 +293,7 @@ class BankAccount(Account):
 
     KIND = Account.Kind.BANK
     icon = "bank"
-    type_label = "Bank"
+    type_label = _("Bank")
     objects = AccountKindManager(KIND)
 
     class Meta:
@@ -289,14 +301,14 @@ class BankAccount(Account):
 
     def limit_description(self) -> str:
         if self.credit_limit > 0:
-            return f"Overdraft up to {self.format_money(self.credit_limit)}"
-        return "No overdraft allowed"
+            return gettext("Overdraft up to %(amount)s") % {"amount": self.format_money(self.credit_limit)}
+        return gettext("No overdraft allowed")
 
     def insufficient_funds_message(self, amount: Decimal) -> str:
-        return (
-            f"{self.name} would go past its overdraft: only {self.format_money(self.available_funds)} "
-            f"is available (balance plus overdraft)."
-        )
+        return gettext(
+            "%(account)s would go past its overdraft: only %(available)s is available "
+            "(balance plus overdraft)."
+        ) % {"account": self.name, "available": self.format_money(self.available_funds)}
 
     def save(self, *args, **kwargs):
         self.kind = self.KIND
@@ -308,14 +320,14 @@ class CreditCardAccount(Account):
 
     KIND = Account.Kind.CREDIT
     icon = "card"
-    type_label = "Credit card"
+    type_label = _("Credit card")
     objects = AccountKindManager(KIND)
 
     class Meta:
         proxy = True
 
     def limit_description(self) -> str:
-        return f"Credit limit {self.format_money(self.credit_limit)}"
+        return gettext("Credit limit %(amount)s") % {"amount": self.format_money(self.credit_limit)}
 
     @property
     def amount_owed(self) -> Decimal:
@@ -329,10 +341,9 @@ class CreditCardAccount(Account):
         return min(100, int(self.amount_owed / self.credit_limit * 100))
 
     def insufficient_funds_message(self, amount: Decimal) -> str:
-        return (
-            f"This would exceed the credit limit of {self.name}: "
-            f"only {self.format_money(self.available_funds)} of credit is left."
-        )
+        return gettext(
+            "This would exceed the credit limit of %(account)s: only %(available)s of credit is left."
+        ) % {"account": self.name, "available": self.format_money(self.available_funds)}
 
     def save(self, *args, **kwargs):
         self.kind = self.KIND
@@ -361,6 +372,26 @@ class CategoryQuerySet(models.QuerySet):
         return self.filter(kind=Category.Kind.INCOME)
 
 
+# The default categories created by migration 0002. They are stored in English
+# and listed here only so their names are picked up for translation.
+DEFAULT_CATEGORY_NAMES = (
+    gettext_noop("Groceries"),
+    gettext_noop("Rent & Housing"),
+    gettext_noop("Transport"),
+    gettext_noop("Eating Out"),
+    gettext_noop("Utilities"),
+    gettext_noop("Health"),
+    gettext_noop("Entertainment"),
+    gettext_noop("Shopping"),
+    gettext_noop("Education"),
+    gettext_noop("Other"),
+    gettext_noop("Salary"),
+    gettext_noop("Freelance"),
+    gettext_noop("Gifts"),
+    gettext_noop("Other Income"),
+)
+
+
 class Category(SafeDeleteMixin, TimeStampedModel):
     """Groups transactions, e.g. "Groceries" or "Salary".
 
@@ -369,8 +400,8 @@ class Category(SafeDeleteMixin, TimeStampedModel):
     """
 
     class Kind(models.TextChoices):
-        EXPENSE = "expense", "Expense"
-        INCOME = "income", "Income"
+        EXPENSE = "expense", pgettext_lazy("transaction kind", "Expense")
+        INCOME = "income", pgettext_lazy("transaction kind", "Income")
 
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -378,7 +409,7 @@ class Category(SafeDeleteMixin, TimeStampedModel):
         null=True,
         blank=True,
         related_name="categories",
-        help_text="Leave empty for a default category shared by all users.",
+        help_text=_("Leave empty for a default category shared by all users."),
     )
     name = models.CharField(max_length=40)
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.EXPENSE)
@@ -386,24 +417,24 @@ class Category(SafeDeleteMixin, TimeStampedModel):
         max_length=32,
         choices=CATEGORY_ICON_CHOICES,
         default=DEFAULT_CATEGORY_ICON,
-        help_text="Choose an icon shown next to the category name.",
+        help_text=_("Choose an icon shown next to the category name."),
     )
     color = models.CharField(
         max_length=7,
         default="#6366F1",
-        validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$", "Use a hex colour such as #6366F1.")],
+        validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$", _("Use a hex colour such as #6366F1."))],
     )
 
     objects = CategoryQuerySet.as_manager()
 
-    protected_message = (
+    protected_message = _(
         "This category is used by existing transactions, so it cannot be deleted. "
         "Move those transactions to another category first."
     )
 
     class Meta:
         ordering = ["kind", "name"]
-        verbose_name_plural = "categories"
+        verbose_name_plural = _("categories")
         constraints = [
             models.UniqueConstraint(
                 fields=["owner", "name", "kind"], name="unique_category_per_owner"
@@ -416,11 +447,20 @@ class Category(SafeDeleteMixin, TimeStampedModel):
         ]
 
     def __str__(self) -> str:
-        return self.name
+        return self.display_name
 
     @property
     def is_default(self) -> bool:
         return self.owner_id is None
+
+    @staticmethod
+    def translate_name(name: str, is_default: bool) -> str:
+        """Shared default categories are shown in the user's language; own ones as typed."""
+        return gettext(name) if is_default and name else name
+
+    @property
+    def display_name(self) -> str:
+        return self.translate_name(self.name, self.is_default)
 
     def can_be_managed_by(self, user) -> bool:
         if self.is_default:
@@ -470,7 +510,7 @@ class Transaction(OwnedModel):
     date = models.DateField(default=timezone.localdate, validators=[validate_not_in_future])
     description = models.CharField(max_length=120)
     note = models.TextField(blank=True)
-    budget_reason = models.TextField("Reason for going over budget", blank=True)
+    budget_reason = models.TextField(_("Reason for going over budget"), blank=True)
     tags = models.ManyToManyField(Tag, blank=True, related_name="transactions")
 
     class Meta:
@@ -535,9 +575,13 @@ class Transaction(OwnedModel):
                 {"original_amount": currency_precision_message(self.original_currency)}
             )
         if self.category_id and self.category.kind != self.kind:
-            raise ValidationError(
-                {"category": f"Pick an {self.get_kind_display().lower()} category."}
-            )
+            raise ValidationError({"category": self.wrong_category_message(self.kind)})
+
+    @classmethod
+    def wrong_category_message(cls, kind: str) -> str:
+        if kind == cls.Kind.INCOME:
+            return gettext("Pick an income category.")
+        return gettext("Pick an expense category.")
 
     def get_absolute_url(self) -> str:
         return reverse("transaction-detail", args=[self.pk])
@@ -550,9 +594,9 @@ class Budget(OwnedModel):
     """A monthly spending limit for one expense category."""
 
     class Policy(models.TextChoices):
-        STRICT = "strict", "Strict"
-        WARNING = "warning", "Flexible"
-        ROLLOVER = "rollover", "Rollover"
+        STRICT = "strict", _("Strict")
+        WARNING = "warning", _("Flexible")
+        ROLLOVER = "rollover", _("Rollover")
 
     WARNING_PERCENT = 80
 
@@ -560,7 +604,7 @@ class Budget(OwnedModel):
     currency = models.CharField(
         max_length=3, choices=Account.Currency.choices, default=Account.Currency.USD
     )
-    month = models.DateField(help_text="Stored as the first day of the month.")
+    month = models.DateField(help_text=_("Stored as the first day of the month."))
     limit = models.DecimalField(**MONEY, validators=[MinValueValidator(Decimal("0.0001"))])
     policy = models.CharField(max_length=10, choices=Policy.choices, default=Policy.WARNING)
 
@@ -589,7 +633,7 @@ class Budget(OwnedModel):
         if self.currency and self.limit and not has_currency_precision(self.limit, self.currency):
             raise ValidationError({"limit": currency_precision_message(self.currency)})
         if self.category_id and self.category.kind != Category.Kind.EXPENSE:
-            raise ValidationError({"category": "Budgets can only be set for expense categories."})
+            raise ValidationError({"category": gettext("Budgets can only be set for expense categories.")})
 
     # -- Encapsulated, read-only calculations --------------------------------
     @cached_property
@@ -667,8 +711,8 @@ class UserPreference(TimeStampedModel):
         max_length=3,
         choices=Account.Currency.choices,
         default=Account.Currency.USD,
-        verbose_name="Standard currency",
-        help_text="Dashboard totals and charts are combined and shown in this currency.",
+        verbose_name=_("Standard currency"),
+        help_text=_("Dashboard totals and charts are combined and shown in this currency."),
     )
     currency_confirmed = models.BooleanField(default=False)
 

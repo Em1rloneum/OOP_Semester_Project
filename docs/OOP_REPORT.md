@@ -28,6 +28,7 @@ the exporters and the reports.
 | `BusinessRuleError` → `InsufficientFundsError`, `BudgetExceededError`, `RecordInUseError`, `OwnershipError` | `tracker/domain/exceptions.py` | Rule violations as exceptions |
 | `UserOnboarding` | `users/services.py` | Sets up a new user (starter wallet) |
 | `StyledFormMixin`, `UserFormMixin` | `tracker/forms.py` | Reusable form behaviour |
+| `PoCatalog`, `PoEntry`, `MoWriter`, `MessageExtractor` | `tracker/translations.py` | Read, check and compile the Russian translation without GNU gettext |
 
 That is well over the required minimum of 4 meaningful classes. Each has one
 clear responsibility, so no single class does everything.
@@ -285,7 +286,7 @@ Example: a user saves a new $45 expense.
 
 ## 9. Testing the OOP behaviour
 
-The `tracker/tests/` and `users/tests/` folders contain 97 tests. The ones
+The `tracker/tests/` and `users/tests/` folders contain 149 tests. The ones
 that target OOP directly:
 
 - `test_loading_base_account_returns_specialised_subclass` – inheritance and the automatic subclass conversion
@@ -294,3 +295,24 @@ that target OOP directly:
 - `test_budget_policy_is_abstract`, `test_exporter_is_abstract` – abstraction
 - `test_same_call_behaves_differently_per_policy` – polymorphism
 - `test_rollover_adds_unspent_money_from_last_month` – inheritance with `super()`
+- `test_russian_plural_forms`, `test_singular_and_context_messages` – `MoWriter` output read back by Python's `gettext`
+
+---
+
+## 10. Translation (English and Russian)
+
+The interface is translated with Django's standard tools: `{% translate %}` and
+`{% blocktranslate %}` in templates, `gettext` / `gettext_lazy` in Python, and
+`LocaleMiddleware` to pick the language. Two design points are worth noting:
+
+- **Our own catalogue classes.** `PoCatalog` parses `django.po` into `PoEntry`
+  objects, `MoWriter` writes the binary `.mo` file, and `MessageExtractor`
+  finds every marked string in the templates and Python code. Each class has
+  one job; the `compile_translations` command combines them. A test uses them
+  to fail the build when a string has no Russian translation.
+- **Translation stays in the right layer.** Business rules still raise
+  `BusinessRuleError` with a message, but the message is built with `gettext`
+  and named placeholders (`%(account)s`), so the same rule speaks the user's
+  language. Shared default categories are stored in English and shown through
+  `Category.display_name`, while a user's own category names are never changed.
+

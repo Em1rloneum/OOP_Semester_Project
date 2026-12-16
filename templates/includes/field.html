@@ -1,14 +1,14 @@
-{% load tracker_extras %}{% if field.name == "icon" %}<fieldset class="field{% if field.errors %} has-error{% endif %}{% if class %} {{ class }}{% endif %}" id="{{ field.auto_id }}" tabindex="-1"{% if field.errors %} aria-describedby="{{ field.auto_id }}_error"{% endif %}>
+{% load i18n tracker_extras %}{% if field.name == "icon" %}<fieldset class="field{% if field.errors %} has-error{% endif %}{% if class %} {{ class }}{% endif %}" id="{{ field.auto_id }}" tabindex="-1"{% if field.errors %} aria-describedby="{{ field.auto_id }}_error"{% endif %}>
   <legend>{{ field.label }}{% if field.field.required %}<span class="req" aria-hidden="true">*</span>{% endif %}</legend>
   <div class="icon-picker" data-icon-picker>
     <div class="icon-picker-preview">
       <span class="cat-icon" data-icon-preview>{% category_icon field.value 20 %}</span>
       <span class="icon-picker-meta">
         <strong data-icon-preview-label>{{ field.value|icon_label }}</strong>
-        <small class="muted">Selected icon</small>
+        <small class="muted">{% translate "Selected icon" %}</small>
       </span>
     </div>
-    <div class="icon-picker-grid" role="radiogroup" aria-label="Choose a category icon">
+    <div class="icon-picker-grid" role="radiogroup" aria-label="{% translate "Choose a category icon" %}">
       {% for radio in field %}
         <label class="icon-picker-option" title="{{ radio.choice_label }}">
           {{ radio.tag }}

@@ -1,11 +1,11 @@
 # Test Results
 
 Command: `python manage.py test`  
-Date: 2026-12-05
+Date: 2026-12-16
 
-Environment: Python 3.12.14, Django 5.2.20, SQLite
+Environment: Python 3.13.0, Django 5.2.19, SQLite
 
-**Result: Ran 97 tests in 0.470s – OK**
+**Result: Ran 149 tests in 12.5s – OK**
 
 ## Requirement coverage (section 7 of the brief)
 
@@ -23,13 +23,14 @@ Environment: Python 3.12.14, Django 5.2.20, SQLite
 | Currency-specific decimal precision is validated and preserved | `test_currency_minor_units_are_enforced_and_preserved`, `test_account_form_rejects_fractional_amount_for_zero_decimal_currency`, `test_export_formats_currency_minor_units` |
 | Category emoji picker and custom icon input are available | `test_category_icon_form_offers_picker_and_custom_entry`, `test_category_crud` |
 | Search or filtering returns the expected results | `test_search_by_description`, `test_filter_by_kind_and_amount`, `test_sort_by_amount`, `test_no_results_message`, `test_search_results_only_include_own_records`, `test_csv_export_respects_filters` |
+| The interface can be switched to Russian and every marked string is translated | `test_switching_to_russian_is_remembered`, `test_browser_language_is_used_when_nothing_was_chosen`, `test_russian_catalogue_is_complete`, `test_compiled_file_is_up_to_date`, `test_transaction_pages`, `test_form_labels_and_errors`, `test_budget_policy_messages_speak_russian`, `test_dates_use_russian_formats` |
 | The core OOP methods produce the expected behavior | `test_loading_base_account_returns_specialised_subclass`, `test_available_funds_differs_per_account_type`, `test_same_call_behaves_differently_per_policy`, `test_budget_policy_is_abstract`, `test_exporter_is_abstract`, `test_rollover_adds_unspent_money_from_last_month` |
 
 ## Run summary
 
 ```text
-Found 97 test(s).
-Ran 97 tests in 0.470s
+Found 149 test(s).
+Ran 149 tests in 12.536s
 OK
 System check identified no issues (0 silenced).
 ```

@@ -13,6 +13,9 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, TemplateView, UpdateView
 
@@ -72,7 +75,7 @@ class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
 class SafeDeleteViewMixin:
     """DeleteView that shows a message instead of crashing when a record is in use."""
 
-    success_message = "Deleted."
+    success_message = _("Deleted.")
 
     def form_valid(self, form):
         obj = self.get_object()
@@ -141,9 +144,9 @@ class BaseCurrencyUpdateView(LoginRequiredMixin, View):
         if form.is_valid():
             code = form.cleaned_data["base_currency"]
             set_user_base_currency(request.user, code)
-            messages.success(request, f"Standard dashboard currency set to {code}.")
+            messages.success(request, gettext("Standard dashboard currency set to %(code)s.") % {"code": code})
         else:
-            messages.error(request, "Choose a valid currency from the list.")
+            messages.error(request, gettext("Choose a valid currency from the list."))
         return redirect(next_url)
 
 
@@ -155,7 +158,7 @@ class ExchangeRateView(LoginRequiredMixin, View):
         to_currency = (request.GET.get("to") or "").upper()
         valid = set(Account.Currency.values)
         if from_currency not in valid or to_currency not in valid:
-            return JsonResponse({"error": "Choose valid ISO currency codes."}, status=400)
+            return JsonResponse({"error": gettext("Choose valid ISO currency codes.")}, status=400)
 
         amount_raw = request.GET.get("amount", "")
         amount = None
@@ -163,9 +166,9 @@ class ExchangeRateView(LoginRequiredMixin, View):
             try:
                 amount = Decimal(amount_raw)
             except InvalidOperation:
-                return JsonResponse({"error": "Invalid amount."}, status=400)
+                return JsonResponse({"error": gettext("Invalid amount.")}, status=400)
             if amount <= 0:
-                return JsonResponse({"error": "Amount must be positive."}, status=400)
+                return JsonResponse({"error": gettext("Amount must be positive.")}, status=400)
 
         converter = get_converter()
         rate = converter.rate(from_currency, to_currency)
@@ -262,7 +265,7 @@ class TransactionCreateView(LoginRequiredMixin, TransactionFormMixin, CreateView
 
     def get(self, request, *args, **kwargs):
         if not Account.objects.filter(owner=request.user).exists():
-            messages.info(request, "Add an account first – transactions need an account to come from.")
+            messages.info(request, gettext("Add an account first – transactions need an account to come from."))
             return redirect("account-create")
         return super().get(request, *args, **kwargs)
 
@@ -272,15 +275,15 @@ class TransactionCreateView(LoginRequiredMixin, TransactionFormMixin, CreateView
     def success_text(self):
         if self.object.is_converted:
             orig = format_currency(self.object.original_amount, self.object.original_currency)
-            return (
-                f"{self.object.get_kind_display()} of "
-                f"{self.object.account.format_money(self.object.amount)} "
-                f"(converted from {orig}) recorded."
-            )
-        return (
-            f"{self.object.get_kind_display()} of "
-            f"{self.object.account.format_money(self.object.amount)} recorded."
-        )
+            return gettext("%(kind)s of %(amount)s (converted from %(original)s) recorded.") % {
+                "kind": self.object.get_kind_display(),
+                "amount": self.object.account.format_money(self.object.amount),
+                "original": orig,
+            }
+        return gettext("%(kind)s of %(amount)s recorded.") % {
+            "kind": self.object.get_kind_display(),
+            "amount": self.object.account.format_money(self.object.amount),
+        }
 
 
 class TransactionUpdateView(OwnerQuerysetMixin, TransactionFormMixin, UpdateView):
@@ -288,7 +291,7 @@ class TransactionUpdateView(OwnerQuerysetMixin, TransactionFormMixin, UpdateView
         return service.update(txn, tags=tags)
 
     def success_text(self):
-        return "Transaction updated."
+        return gettext("Transaction updated.")
 
 
 class TransactionDeleteView(OwnerQuerysetMixin, DeleteView):
@@ -303,14 +306,14 @@ class TransactionDeleteView(OwnerQuerysetMixin, DeleteView):
         except BusinessRuleError as exc:
             messages.error(self.request, exc.message)
             return redirect(txn.get_absolute_url())
-        messages.success(self.request, "Transaction deleted and the account balance was corrected.")
+        messages.success(self.request, gettext("Transaction deleted and the account balance was corrected."))
         return HttpResponseRedirect(self.success_url)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(
-            kind_label="transaction",
-            consequence="The account balance will be corrected automatically.",
+            kind_label=pgettext_lazy("object to delete", "transaction"),
+            consequence=_("The account balance will be corrected automatically."),
             cancel_url=self.object.get_absolute_url(),
         )
         return context
@@ -390,14 +393,14 @@ class AccountCreateView(LoginRequiredMixin, UserFormKwargsMixin, CreateView):
     form_class = AccountForm
     template_name = "tracker/simple_form.html"
     extra_context = {
-        "title": "New account",
-        "subtitle": "Wallets, bank accounts and credit cards.",
+        "title": _("New account"),
+        "subtitle": _("Wallets, bank accounts and credit cards."),
         "back_url": reverse_lazy("account-list"),
     }
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        messages.success(self.request, f"Account “{self.object.name}” created.")
+        messages.success(self.request, gettext("Account “%(name)s” created.") % {"name": self.object.name})
         return response
 
 
@@ -406,14 +409,14 @@ class AccountUpdateView(OwnerQuerysetMixin, UserFormKwargsMixin, UpdateView):
     form_class = AccountForm
     template_name = "tracker/simple_form.html"
     extra_context = {
-        "title": "Edit account",
-        "subtitle": "The balance itself changes only through transactions.",
+        "title": _("Edit account"),
+        "subtitle": _("The balance itself changes only through transactions."),
         "back_url": reverse_lazy("account-list"),
     }
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        messages.success(self.request, "Account updated.")
+        messages.success(self.request, gettext("Account updated."))
         return response
 
 
@@ -421,7 +424,7 @@ class AccountDeleteView(OwnerQuerysetMixin, SafeDeleteViewMixin, DeleteView):
     model = Account
     template_name = "tracker/confirm_delete.html"
     success_url = reverse_lazy("account-list")
-    success_message = "Account deleted."
+    success_message = _("Account deleted.")
 
     def get_error_url(self, obj):
         return obj.get_absolute_url()
@@ -429,8 +432,8 @@ class AccountDeleteView(OwnerQuerysetMixin, SafeDeleteViewMixin, DeleteView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(
-            kind_label="account",
-            consequence="Accounts that still have transactions cannot be deleted.",
+            kind_label=pgettext_lazy("object to delete", "account"),
+            consequence=_("Accounts that still have transactions cannot be deleted."),
             cancel_url=self.object.get_absolute_url(),
         )
         return context
@@ -471,14 +474,14 @@ class CategoryFormViewMixin(UserFormKwargsMixin):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        messages.success(self.request, f"Category “{self.object.name}” saved.")
+        messages.success(self.request, gettext("Category “%(name)s” saved.") % {"name": self.object.name})
         return response
 
 
 class CategoryCreateView(LoginRequiredMixin, CategoryFormViewMixin, CreateView):
     extra_context = {
-        "title": "New category",
-        "subtitle": "Your own category, visible only to you.",
+        "title": _("New category"),
+        "subtitle": _("Your own category, visible only to you."),
         "back_url": reverse_lazy("category-list"),
     }
 
@@ -488,20 +491,20 @@ class CategoryCreateView(LoginRequiredMixin, CategoryFormViewMixin, CreateView):
 
 
 class CategoryUpdateView(OwnerQuerysetMixin, CategoryFormViewMixin, UpdateView):
-    extra_context = {"title": "Edit category", "back_url": reverse_lazy("category-list")}
+    extra_context = {"title": _("Edit category"), "back_url": reverse_lazy("category-list")}
 
 
 class CategoryDeleteView(OwnerQuerysetMixin, SafeDeleteViewMixin, DeleteView):
     model = Category
     template_name = "tracker/confirm_delete.html"
     success_url = reverse_lazy("category-list")
-    success_message = "Category deleted."
+    success_message = _("Category deleted.")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(
-            kind_label="category",
-            consequence="Categories used by transactions cannot be deleted. Budgets for it are removed.",
+            kind_label=pgettext_lazy("object to delete", "category"),
+            consequence=_("Categories used by transactions cannot be deleted. Budgets for it are removed."),
             cancel_url=reverse("category-list"),
         )
         return context
@@ -516,8 +519,8 @@ class DefaultCategoryCreateView(StaffRequiredMixin, CategoryFormViewMixin, Creat
     default = True
     success_url = reverse_lazy("manage-dashboard")
     extra_context = {
-        "title": "New default category",
-        "subtitle": "Shared with every user.",
+        "title": _("New default category"),
+        "subtitle": _("Shared with every user."),
         "back_url": reverse_lazy("manage-dashboard"),
     }
 
@@ -526,8 +529,8 @@ class DefaultCategoryUpdateView(DefaultCategoryQuerysetMixin, CategoryFormViewMi
     default = True
     success_url = reverse_lazy("manage-dashboard")
     extra_context = {
-        "title": "Edit default category",
-        "subtitle": "Changes apply to every user.",
+        "title": _("Edit default category"),
+        "subtitle": _("Changes apply to every user."),
         "back_url": reverse_lazy("manage-dashboard"),
     }
 
@@ -536,13 +539,13 @@ class DefaultCategoryDeleteView(DefaultCategoryQuerysetMixin, SafeDeleteViewMixi
     model = Category
     template_name = "tracker/confirm_delete.html"
     success_url = reverse_lazy("manage-dashboard")
-    success_message = "Default category deleted."
+    success_message = _("Default category deleted.")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(
-            kind_label="default category",
-            consequence="It disappears for every user. Categories in use cannot be deleted.",
+            kind_label=pgettext_lazy("object to delete", "default category"),
+            consequence=_("It disappears for every user. Categories in use cannot be deleted."),
             cancel_url=reverse("manage-dashboard"),
         )
         return context
@@ -597,12 +600,12 @@ class BudgetFormViewMixin(UserFormKwargsMixin):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        messages.success(self.request, f"Budget for {self.object.category.name} saved.")
+        messages.success(self.request, gettext("Budget for %(category)s saved.") % {"category": self.object.category.display_name})
         return response
 
 
 class BudgetCreateView(LoginRequiredMixin, BudgetFormViewMixin, CreateView):
-    extra_context = {"title": "New budget"}
+    extra_context = {"title": _("New budget")}
 
     def get_initial(self):
         month = parse_month(self.request.GET.get("month"), timezone.localdate())
@@ -614,7 +617,7 @@ class BudgetCreateView(LoginRequiredMixin, BudgetFormViewMixin, CreateView):
 
 
 class BudgetUpdateView(OwnerQuerysetMixin, BudgetFormViewMixin, UpdateView):
-    extra_context = {"title": "Edit budget"}
+    extra_context = {"title": _("Edit budget")}
 
 
 class BudgetDeleteView(OwnerQuerysetMixin, DeleteView):
@@ -625,14 +628,14 @@ class BudgetDeleteView(OwnerQuerysetMixin, DeleteView):
         return self.object.get_absolute_url()
 
     def form_valid(self, form):
-        messages.success(self.request, "Budget deleted. Your transactions were not changed.")
+        messages.success(self.request, gettext("Budget deleted. Your transactions were not changed."))
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(
-            kind_label="budget",
-            consequence="Only the spending limit is removed; transactions stay.",
+            kind_label=pgettext_lazy("object to delete", "budget"),
+            consequence=_("Only the spending limit is removed; transactions stay."),
             cancel_url=self.object.get_absolute_url(),
         )
         return context

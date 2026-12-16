@@ -1,9 +1,9 @@
-{% load tracker_extras %}{% if form.errors %}
+{% load i18n tracker_extras %}{% if form.errors %}
   <div class="alert alert-error error-summary" tabindex="-1" role="alert" data-error-summary>
     {% icon "alert" 20 %}
     <div>
       {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
-      {% if form.errors|length > 1 or not form.non_field_errors %}<p>Please fix the highlighted fields below.</p>{% endif %}
+      {% if form.errors|length > 1 or not form.non_field_errors %}<p>{% translate "Please fix the highlighted fields below." %}</p>{% endif %}
       <ul>
         {% for field in form.visible_fields %}
           {% for error in field.errors %}

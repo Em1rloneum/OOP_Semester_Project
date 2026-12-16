@@ -1,21 +1,21 @@
 {% extends "base.html" %}
-{% load tracker_extras %}
-{% block title %}Budgets{% endblock %}
+{% load i18n tracker_extras %}
+{% block title %}{% translate "Budgets" %}{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <div>
-    <span class="eyebrow">Planning</span>
-    <h1>Budgets</h1>
-    <p class="muted">Monthly spending limits per category.</p>
+    <span class="eyebrow">{% translate "Planning" %}</span>
+    <h1>{% translate "Budgets" %}</h1>
+    <p class="muted">{% translate "Monthly spending limits per category." %}</p>
   </div>
   <div class="header-actions">
-    <div class="month-switch" role="group" aria-label="Choose month">
-      <a class="icon-btn" href="?month={{ previous_month|date:'Y-m' }}" aria-label="Previous month">{% icon "chevron-left" %}</a>
+    <div class="month-switch" role="group" aria-label="{% translate "Choose month" %}">
+      <a class="icon-btn" href="?month={{ previous_month|date:'Y-m' }}" aria-label="{% translate "Previous month" %}">{% icon "chevron-left" %}</a>
       <span class="month-label">{% icon "calendar" 16 %} {{ month|date:"F Y" }}</span>
-      <a class="icon-btn" href="?month={{ next_month|date:'Y-m' }}" aria-label="Next month">{% icon "chevron-right" %}</a>
+      <a class="icon-btn" href="?month={{ next_month|date:'Y-m' }}" aria-label="{% translate "Next month" %}">{% icon "chevron-right" %}</a>
     </div>
-    <a class="btn btn-primary" href="{% url 'budget-create' %}?month={{ month|date:'Y-m' }}">{% icon "plus" 16 %} New budget</a>
+    <a class="btn btn-primary" href="{% url 'budget-create' %}?month={{ month|date:'Y-m' }}">{% icon "plus" 16 %} {% translate "New budget" %}</a>
   </div>
 </div>
 
@@ -23,11 +23,11 @@
   {% for group in currency_groups %}
     <div class="card budget-total">
       <div class="budget-total-text">
-        <small>Total for {{ month|date:"F" }} · {{ group.currency }}</small>
-        <strong>{{ group.total_spent|money_in:group.currency }} <span class="muted">of {{ group.total_limit|money_in:group.currency }}</span></strong>
+        <small>{% blocktranslate with month=month|date:"F" code=group.currency %}Total for {{ month }} · {{ code }}{% endblocktranslate %}</small>
+        <strong>{{ group.total_spent|money_in:group.currency }} <span class="muted">{% blocktranslate with amount=group.total_limit|money_in:group.currency %}of {{ amount }}{% endblocktranslate %}</span></strong>
       </div>
       <div class="progress progress-lg progress-{% if group.total_spent > group.total_limit %}over{% elif group.total_percent >= 80 %}warning{% else %}ok{% endif %}"><span style="width: {{ group.total_percent|clamp_percent }}%"></span></div>
-      <small class="muted">{{ group.total_percent }}% used</small>
+      <small class="muted">{% blocktranslate with percent=group.total_percent %}{{ percent }}% used{% endblocktranslate %}</small>
     </div>
   {% endfor %}
 
@@ -37,29 +37,29 @@
         <div class="budget-card-head">
           <span class="cat-icon" style="--c: {{ b.category.color }}">{% category_icon b.category.icon 19 %}</span>
           <div>
-            <h3>{{ b.category.name }}</h3>
+            <h3>{{ b.category.display_name }}</h3>
             <span class="badge badge-policy-{{ b.policy }}">{{ b.get_policy_display }}</span>
           </div>
           <span class="status-pill status-pill-{{ b.status }}">
-            {% if b.status == "over" %}Over budget{% elif b.status == "warning" %}Almost there{% else %}On track{% endif %}
+            {% if b.status == "over" %}{% translate "Over budget" %}{% elif b.status == "warning" %}{% translate "Almost there" %}{% else %}{% translate "On track" %}{% endif %}
           </span>
         </div>
         <div class="budget-numbers">
           <strong>{{ b.spent|money_in:b.currency }}</strong>
-          <span class="muted">of {{ b.allowance|money_in:b.currency }}</span>
+          <span class="muted">{% blocktranslate with amount=b.allowance|money_in:b.currency %}of {{ amount }}{% endblocktranslate %}</span>
         </div>
         <div class="progress progress-{{ b.status }}"><span style="width: {{ b.percent_used|clamp_percent }}%"></span></div>
         <div class="budget-card-foot">
           {% if b.remaining >= 0 %}
-            <span>{{ b.remaining|money_in:b.currency }} left</span>
+            <span>{% blocktranslate with amount=b.remaining|money_in:b.currency %}{{ amount }} left{% endblocktranslate %}</span>
           {% else %}
-            <span class="text-expense">{{ b.remaining.copy_abs|money_in:b.currency }} over</span>
+            <span class="text-expense">{% blocktranslate with amount=b.remaining.copy_abs|money_in:b.currency %}{{ amount }} over{% endblocktranslate %}</span>
           {% endif %}
-          {% if b.carried_over > 0 %}<span class="muted" title="Unspent money carried over from last month">+{{ b.carried_over|money_in:b.currency }} rolled over</span>{% endif %}
+          {% if b.carried_over > 0 %}<span class="muted" title="{% translate "Unspent money carried over from last month" %}">{% blocktranslate with amount=b.carried_over|money_in:b.currency %}+{{ amount }} rolled over{% endblocktranslate %}</span>{% endif %}
           <span class="row-actions">
-            <a class="icon-btn icon-btn-sm" href="{% url 'transaction-list' %}?category={{ b.category.pk }}&kind=expense&date_from={{ b.month|date:'Y-m-d' }}" aria-label="See transactions">{% icon "list" 16 %}</a>
-            <a class="icon-btn icon-btn-sm" href="{% url 'budget-update' b.pk %}" aria-label="Edit budget">{% icon "edit" 16 %}</a>
-            <a class="icon-btn icon-btn-sm danger" href="{% url 'budget-delete' b.pk %}" aria-label="Delete budget">{% icon "trash" 16 %}</a>
+            <a class="icon-btn icon-btn-sm" href="{% url 'transaction-list' %}?category={{ b.category.pk }}&kind=expense&date_from={{ b.month|date:'Y-m-d' }}" aria-label="{% translate "See transactions" %}">{% icon "list" 16 %}</a>
+            <a class="icon-btn icon-btn-sm" href="{% url 'budget-update' b.pk %}" aria-label="{% translate "Edit budget" %}">{% icon "edit" 16 %}</a>
+            <a class="icon-btn icon-btn-sm danger" href="{% url 'budget-delete' b.pk %}" aria-label="{% translate "Delete budget" %}">{% icon "trash" 16 %}</a>
           </span>
         </div>
       </div>
@@ -67,15 +67,15 @@
   </div>
 {% else %}
   {% url 'budget-create' as create_url %}
-  {% include "includes/empty_state.html" with icon_name="target" title="No budgets for this month" text="Set a spending limit for a category and choose how strict it should be." action_url=create_url action_label="Create a budget" %}
+  {% include "includes/empty_state.html" with icon_name="target" title=_("No budgets for this month") text=_("Set a spending limit for a category and choose how strict it should be.") action_url=create_url action_label=_("Create a budget") %}
 {% endif %}
 
 <section class="policy-explainer">
-  <h2>Budget types</h2>
+  <h2>{% translate "Budget types" %}</h2>
   <div class="policy-cards">
-    <div class="card policy-card"><span class="badge badge-policy-strict">Strict</span><p>Add a reason when you record an expense above the monthly limit.</p></div>
-    <div class="card policy-card"><span class="badge badge-policy-warning">Flexible</span><p>Lets you go over the limit, but warns you when you do.</p></div>
-    <div class="card policy-card"><span class="badge badge-policy-rollover">Rollover</span><p>Flexible, plus last month's unspent money is added to this month.</p></div>
+    <div class="card policy-card"><span class="badge badge-policy-strict">{% translate "Strict" %}</span><p>{% translate "Add a reason when you record an expense above the monthly limit." %}</p></div>
+    <div class="card policy-card"><span class="badge badge-policy-warning">{% translate "Flexible" %}</span><p>{% translate "Lets you go over the limit, but warns you when you do." %}</p></div>
+    <div class="card policy-card"><span class="badge badge-policy-rollover">{% translate "Rollover" %}</span><p>{% translate "Flexible, plus last month's unspent money is added to this month." %}</p></div>
   </div>
 </section>
 {% endblock %}

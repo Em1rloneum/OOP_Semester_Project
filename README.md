@@ -23,6 +23,7 @@ Programming with Python**.
 - **Categories** – Shared default categories (managed by administrators) plus each user's own. Choose a vector icon and colour for each category.
 - **Users and roles** – Register, log in and log out. Regular users only ever see their own data. Administrators get an **Admin panel** (default categories, usage overview) and the Django admin.
 - **UI** – Responsive layout (phone to desktop), light and dark mode, toast messages, confirmation pages before deleting, and clear validation errors.
+- **Languages** – The whole interface is available in **English and Russian**. Switch with the **EN / RU** buttons in the sidebar or the public header; the choice is remembered, and without one the browser's preferred language is used. Dates, plural forms ("1 операция", "5 операций") and error messages follow the chosen language.
 
 ## Tech stack
 
@@ -82,8 +83,24 @@ administrator, run `python manage.py createsuperuser`.
 python manage.py test
 ```
 
-There are 97 tests covering models, business rules, OOP behaviour, views,
-access control, search and export. See [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md).
+There are 149 tests covering models, business rules, OOP behaviour, views,
+access control, search, export and the Russian translation. See
+[`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md).
+
+## Translations
+
+The Russian text lives in `locale/ru/LC_MESSAGES/django.po`. Django's usual
+`makemessages` / `compilemessages` need GNU gettext, which Windows does not
+have, so the project includes its own pure-Python compiler:
+
+```bash
+# After editing django.po: rebuild django.mo and check that every
+# string marked for translation has a Russian translation.
+python manage.py compile_translations --check
+```
+
+The test suite fails if a marked string has no translation or if
+`django.mo` is out of date.
 
 ## Configuration
 
@@ -112,14 +129,16 @@ tracker/                Main app
     exporters.py        TransactionExporter (abstract) + CSV / JSON
     exceptions.py       BusinessRuleError hierarchy
   filters.py            TransactionFilter – search, filter, sort
+  translations.py       PoCatalog, MoWriter, MessageExtractor (.po → .mo)
   forms.py              ModelForms with validation
   views.py              Thin class-based views
   migrations/           Schema + default categories data migration
-  management/commands/  seed_demo
-  tests/                Model, policy, service, view and exporter tests
+  management/commands/  seed_demo, compile_translations
+  tests/                Model, policy, service, view, exporter and i18n tests
 users/                  Registration, login/logout, onboarding
 templates/              Django templates (base layout, pages, partials)
 static/                 CSS and JavaScript
+locale/ru/LC_MESSAGES/  Russian translation (django.po and compiled django.mo)
 docs/                   OOP report and test results
 ```
 

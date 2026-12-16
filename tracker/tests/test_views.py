@@ -61,6 +61,10 @@ class TransactionCrudTests(TrackerTestMixin, TestCase):
         data.update(overrides)
         return data
 
+    def test_account_select_is_styled_like_the_other_fields(self):
+        response = self.client.get(reverse("transaction-create"))
+        self.assertContains(response, '<select name="account" class="input select"', html=False)
+
     def test_create_and_retrieve_transaction(self):
         response = self.client.post(reverse("transaction-create"), self.form_data(), follow=True)
         txn = Transaction.objects.get()

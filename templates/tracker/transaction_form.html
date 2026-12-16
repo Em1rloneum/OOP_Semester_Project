@@ -1,22 +1,22 @@
 {% extends "base.html" %}
-{% load tracker_extras %}
-{% block title %}{% if object %}Edit transaction{% else %}New transaction{% endif %}{% endblock %}
+{% load i18n tracker_extras %}
+{% block title %}{% if object %}{% translate "Edit transaction" %}{% else %}{% translate "New transaction" %}{% endif %}{% endblock %}
 
 {% block content %}
-<a class="back-link" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'transaction-list' %}{% endif %}">{% icon "chevron-left" 16 %} Back</a>
+<a class="back-link" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'transaction-list' %}{% endif %}">{% icon "chevron-left" 16 %} {% translate "Back" %}</a>
 
 <div class="form-layout">
   <div class="card form-card">
     <div class="form-card-head">
-      <h1>{% if object %}Edit transaction{% else %}New transaction{% endif %}</h1>
-      <p class="muted">Balances and budgets update automatically when you save.</p>
+      <h1>{% if object %}{% translate "Edit transaction" %}{% else %}{% translate "New transaction" %}{% endif %}</h1>
+      <p class="muted">{% translate "Balances and budgets update automatically when you save." %}</p>
     </div>
 
     <form method="post" novalidate data-transaction-form data-exchange-rate-url="{% url 'exchange-rate' %}">
       {% csrf_token %}
       {% include "includes/form_errors.html" %}
 
-      <div class="segmented" role="radiogroup" id="{{ form.kind.auto_id }}" tabindex="-1" aria-label="Transaction type"{% if form.kind.errors %} aria-describedby="{{ form.kind.auto_id }}_error"{% endif %}>
+      <div class="segmented" role="radiogroup" id="{{ form.kind.auto_id }}" tabindex="-1" aria-label="{% translate "Transaction type" %}"{% if form.kind.errors %} aria-describedby="{{ form.kind.auto_id }}_error"{% endif %}>
         {% for radio in form.kind %}
           <label class="segment segment-{{ radio.data.value }}">
             {{ radio.tag }}
@@ -29,7 +29,7 @@
         <div id="{{ form.kind.auto_id }}_error">{% for error in form.kind.errors %}<small class="error-text">{{ error }}</small>{% endfor %}</div>
       {% endif %}
       <div class="amount-field {% if form.amount.errors %}has-error{% endif %}">
-        <label for="{{ form.amount.id_for_label }}">Amount<span class="req">*</span></label>
+        <label for="{{ form.amount.id_for_label }}">{% translate "Amount" %}<span class="req">*</span></label>
         <div class="amount-input">{{ form.amount }}</div>
         <small class="help" id="{{ form.amount.auto_id }}_helptext">{{ form.amount.help_text }}</small>
         <p class="conversion-preview" data-conversion-preview aria-live="polite" hidden></p>
@@ -50,31 +50,31 @@
       </div>
       {% include "includes/field.html" with field=form.note %}
       <details class="budget-reason"{% if form.budget_reason.errors or form.budget_reason.value %} open{% endif %}>
-        <summary>Budget exception</summary>
+        <summary>{% translate "Budget exception" %}</summary>
         {% include "includes/field.html" with field=form.budget_reason %}
       </details>
 
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">{% if object %}Save changes{% else %}Save transaction{% endif %}</button>
+        <button class="btn btn-primary" type="submit">{% if object %}{% translate "Save changes" %}{% else %}{% translate "Save transaction" %}{% endif %}</button>
         {% if not object %}
-          <button class="btn btn-ghost" type="submit" name="next" value="list">Save and view list</button>
+          <button class="btn btn-ghost" type="submit" name="next" value="list">{% translate "Save and view list" %}</button>
         {% endif %}
-        <a class="btn btn-ghost" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'transaction-list' %}{% endif %}">Cancel</a>
+        <a class="btn btn-ghost" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'transaction-list' %}{% endif %}">{% translate "Cancel" %}</a>
       </div>
     </form>
   </div>
 
   <aside class="form-aside">
     <div class="card tip-card">
-      <h3>{% icon "info" 18 %} How the rules work</h3>
+      <h3>{% icon "info" 18 %} {% translate "How the rules work" %}</h3>
       <ul>
-        <li><strong>Any currency</strong> can be entered and converts automatically into the selected account's currency.</li>
-        <li><strong>Cash</strong> can't go below zero.</li>
-        <li><strong>Bank accounts</strong> may use their overdraft.</li>
-        <li><strong>Credit cards</strong> can spend up to their credit limit.</li>
-        <li><strong>Strict budgets</strong> need a reason above the monthly limit. Enter it under Budget exception.</li>
+        <li>{% blocktranslate %}<strong>Any currency</strong> can be entered and converts automatically into the selected account's currency.{% endblocktranslate %}</li>
+        <li>{% blocktranslate %}<strong>Cash</strong> can't go below zero.{% endblocktranslate %}</li>
+        <li>{% blocktranslate %}<strong>Bank accounts</strong> may use their overdraft.{% endblocktranslate %}</li>
+        <li>{% blocktranslate %}<strong>Credit cards</strong> can spend up to their credit limit.{% endblocktranslate %}</li>
+        <li>{% blocktranslate %}<strong>Strict budgets</strong> need a reason above the monthly limit. Enter it under Budget exception.{% endblocktranslate %}</li>
       </ul>
-      <a class="link" href="{% url 'category-create' %}">Need a new category?</a>
+      <a class="link" href="{% url 'category-create' %}">{% translate "Need a new category?" %}</a>
     </div>
   </aside>
 </div>

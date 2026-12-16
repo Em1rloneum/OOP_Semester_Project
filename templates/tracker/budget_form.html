@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% load tracker_extras %}
+{% load i18n tracker_extras %}
 {% block title %}{{ title }}{% endblock %}
 
 {% block content %}
-<a class="back-link" href="{% url 'budget-list' %}">{% icon "chevron-left" 16 %} Budgets</a>
+<a class="back-link" href="{% url 'budget-list' %}">{% icon "chevron-left" 16 %} {% translate "Budgets" %}</a>
 
 <div class="card form-card form-card-narrow">
   <div class="form-card-head">
     <h1>{{ title }}</h1>
-    <p class="muted">Set a monthly limit for one expense category.</p>
+    <p class="muted">{% translate "Set a monthly limit for one expense category." %}</p>
   </div>
   <form method="post" novalidate>
     {% csrf_token %}
@@ -23,7 +23,7 @@
     </div>
 
     <fieldset class="field" id="{{ form.policy.auto_id }}" tabindex="-1"{% if form.policy.errors %} aria-describedby="{{ form.policy.auto_id }}_error"{% endif %}>
-      <legend>Budget policy<span class="req">*</span></legend>
+      <legend>{% translate "Budget policy" %}<span class="req">*</span></legend>
       <div class="choice-cards">
         {% for radio in form.policy %}
           <label class="choice-card">
@@ -31,9 +31,9 @@
             <span class="choice-body">
               <strong>{{ radio.choice_label }}</strong>
               <small>
-                {% if radio.data.value == "strict" %}Save an over-limit expense with a written reason.
-                {% elif radio.data.value == "warning" %}Show a warning when spending exceeds the limit.
-                {% else %}Adds last month's unspent money to this month.{% endif %}
+                {% if radio.data.value == "strict" %}{% translate "Save an over-limit expense with a written reason." %}
+                {% elif radio.data.value == "warning" %}{% translate "Show a warning when spending exceeds the limit." %}
+                {% else %}{% translate "Adds last month's unspent money to this month." %}{% endif %}
               </small>
             </span>
           </label>
@@ -43,8 +43,8 @@
     </fieldset>
 
     <div class="form-actions">
-      <a class="btn btn-ghost" href="{% url 'budget-list' %}">Cancel</a>
-      <button class="btn btn-primary" type="submit">{% icon "check" 16 %} Save budget</button>
+      <a class="btn btn-ghost" href="{% url 'budget-list' %}">{% translate "Cancel" %}</a>
+      <button class="btn btn-primary" type="submit">{% icon "check" 16 %} {% translate "Save budget" %}</button>
     </div>
   </form>
 </div>

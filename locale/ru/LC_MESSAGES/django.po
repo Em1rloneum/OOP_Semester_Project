@@ -1,0 +1,1346 @@
+# Russian translation of the BudgetWise interface.
+#
+# Edit this file, then run:  python manage.py compile_translations
+msgid ""
+msgstr ""
+"Project-Id-Version: BudgetWise\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+# --- Language switch -------------------------------------------------------
+msgid "Language"
+msgstr "Язык"
+
+# --- Base layout and shared pieces -------------------------------------------
+msgid "%(APP_NAME)s – a personal expense and budget tracker."
+msgstr "%(APP_NAME)s — учёт личных расходов и бюджета."
+
+msgid "Skip to content"
+msgstr "Перейти к содержимому"
+
+msgid "Main navigation"
+msgstr "Основная навигация"
+
+msgid "Close menu"
+msgstr "Закрыть меню"
+
+msgid "Open menu"
+msgstr "Открыть меню"
+
+msgid "New transaction"
+msgstr "Новая операция"
+
+msgid "Overview"
+msgstr "Обзор"
+
+msgid "Dashboard"
+msgstr "Сводка"
+
+msgid "Transactions"
+msgstr "Операции"
+
+msgid "Budgets"
+msgstr "Бюджеты"
+
+msgid "Setup"
+msgstr "Настройка"
+
+msgid "Accounts"
+msgstr "Счета"
+
+msgid "Categories"
+msgstr "Категории"
+
+msgid "Administration"
+msgstr "Администрирование"
+
+msgid "Admin panel"
+msgstr "Панель администратора"
+
+msgid "Django admin"
+msgstr "Админка Django"
+
+msgid "View profile for %(name)s"
+msgstr "Открыть профиль: %(name)s"
+
+msgid "Administrator"
+msgstr "Администратор"
+
+msgid "Member"
+msgstr "Участник"
+
+msgid "Toggle dark mode"
+msgstr "Переключить тёмную тему"
+
+msgid "Log out"
+msgstr "Выйти"
+
+msgid "Create account"
+msgstr "Создать аккаунт"
+
+msgid "Log in"
+msgstr "Войти"
+
+msgid "Dismiss"
+msgstr "Закрыть"
+
+msgid "Selected icon"
+msgstr "Выбранный значок"
+
+msgid "Choose a category icon"
+msgstr "Выберите значок категории"
+
+msgid "Please fix the highlighted fields below."
+msgstr "Исправьте отмеченные поля ниже."
+
+# --- Landing page ------------------------------------------------------------
+msgid "Personal spending ledger"
+msgstr "Личная книга расходов"
+
+msgid "Your monthly<br>spending ledger"
+msgstr "Ваша книга<br>расходов за месяц"
+
+msgid "Record what comes in, what goes out, and how much you have left in each budget."
+msgstr "Записывайте доходы и расходы и следите, сколько осталось в каждом бюджете."
+
+msgid "Create an account"
+msgstr "Создать аккаунт"
+
+msgid "Example budget"
+msgstr "Пример бюджета"
+
+msgid "November ledger"
+msgstr "Книга за ноябрь"
+
+msgid "Category"
+msgstr "Категория"
+
+msgid "Budget"
+msgstr "Бюджет"
+
+msgid "Spent"
+msgstr "Потрачено"
+
+msgid "Groceries"
+msgstr "Продукты"
+
+msgid "Eating out"
+msgstr "Кафе и рестораны"
+
+msgid "Transit"
+msgstr "Транспорт"
+
+msgid "Budget remaining"
+msgstr "Остаток бюджета"
+
+msgid "Eating out is $12.50 over budget."
+msgstr "Кафе и рестораны: перерасход $12.50."
+
+msgid "What you can track"
+msgstr "Что можно учитывать"
+
+msgid "Account balances"
+msgstr "Остатки на счетах"
+
+msgid "Keep cash, bank accounts, and credit cards in their own currencies."
+msgstr "Наличные, банковские счета и кредитные карты — каждый в своей валюте."
+
+msgid "Monthly budgets"
+msgstr "Месячные бюджеты"
+
+msgid "Choose a spending limit for each category and record why you went over."
+msgstr "Задайте лимит расходов для каждой категории и записывайте причину перерасхода."
+
+msgid "Transaction history"
+msgstr "История операций"
+
+msgid "Find a purchase by category, tag, or date and export the matching entries."
+msgstr "Находите покупки по категории, тегу или дате и выгружайте найденные записи."
+
+# --- Log in, registration and profile ----------------------------------------
+msgid "Welcome back"
+msgstr "С возвращением"
+
+msgid "Log in to see your dashboard."
+msgstr "Войдите, чтобы открыть сводку."
+
+msgid "New here?"
+msgstr "Впервые здесь?"
+
+msgid "Create your account"
+msgstr "Создайте аккаунт"
+
+msgid "It takes less than a minute."
+msgstr "Это займёт меньше минуты."
+
+msgid "Already registered?"
+msgstr "Уже зарегистрированы?"
+
+msgid "My profile"
+msgstr "Мой профиль"
+
+msgid "Name"
+msgstr "Имя"
+
+msgid "Not provided"
+msgstr "Не указано"
+
+msgid "Username"
+msgstr "Имя пользователя"
+
+msgid "Email"
+msgstr "Эл. почта"
+
+msgid "Role"
+msgstr "Роль"
+
+msgid "Standard currency"
+msgstr "Основная валюта"
+
+msgid "Member since"
+msgstr "Участник с"
+
+msgid "Save standard currency"
+msgstr "Сохранить основную валюту"
+
+# --- Dashboard ---------------------------------------------------------------
+msgid "Hi, %(name)s"
+msgstr "Привет, %(name)s"
+
+msgid "Here is how %(month)s is going."
+msgstr "Ваши итоги: %(month)s."
+
+msgid "Choose month"
+msgstr "Выбор месяца"
+
+msgid "Previous month"
+msgstr "Предыдущий месяц"
+
+msgid "Next month"
+msgstr "Следующий месяц"
+
+msgid "Add your first account"
+msgstr "Добавьте первый счёт"
+
+msgid "Accounts are where your money lives – a wallet, a bank account or a credit card."
+msgstr "Счёт — это место, где хранятся деньги: кошелёк, банковский счёт или кредитная карта."
+
+msgid "Add account"
+msgstr "Добавить счёт"
+
+msgid "Choose your standard currency"
+msgstr "Выберите основную валюту"
+
+msgid "Dashboard totals and charts automatically convert spending from any currency (such as KGS, PKR, INR, or EUR) into one combined total."
+msgstr "Итоги и графики на сводке автоматически пересчитывают расходы в любой валюте (например, KGS, PKR, INR или EUR) в одну общую сумму."
+
+msgid "Set standard currency"
+msgstr "Выбрать основную валюту"
+
+msgid "%(code)s overview"
+msgstr "Обзор в %(code)s"
+
+msgid "Combined total in %(code)s (auto-converted from %(sources)s)"
+msgstr "Общая сумма в %(code)s (автоматически пересчитано из %(sources)s)"
+
+msgid "Change currency"
+msgstr "Сменить валюту"
+
+msgid "Update"
+msgstr "Обновить"
+
+msgid "Income"
+msgstr "Доходы"
+
+msgid "Expenses"
+msgstr "Расходы"
+
+msgid "Net savings"
+msgstr "Чистые сбережения"
+
+msgid "%(rate)s%% of income saved"
+msgstr "Сохранено %(rate)s%% дохода"
+
+msgid "Spending by category · %(code)s"
+msgstr "Расходы по категориям · %(code)s"
+
+msgid "See all"
+msgstr "Показать все"
+
+msgid "Spent · %(code)s"
+msgstr "Потрачено · %(code)s"
+
+msgid "No expenses recorded for %(month)s yet."
+msgstr "В этом месяце расходов пока нет."
+
+msgid "Last 6 months · %(code)s"
+msgstr "Последние 6 месяцев · %(code)s"
+
+msgid "Income %(amount)s"
+msgstr "Доходы %(amount)s"
+
+msgid "Expenses %(amount)s"
+msgstr "Расходы %(amount)s"
+
+msgid "%(count)s set"
+msgstr "Задано: %(count)s"
+
+msgid "%(count)s over limit"
+msgstr "Сверх лимита: %(count)s"
+
+msgid "All on track"
+msgstr "Всё в норме"
+
+msgid "Manage"
+msgstr "Управление"
+
+msgid "No budgets for this month."
+msgstr "На этот месяц бюджетов нет."
+
+msgid "Set a budget"
+msgstr "Задать бюджет"
+
+msgid "Recent activity"
+msgstr "Последние операции"
+
+msgid "View all"
+msgstr "Показать все"
+
+msgid "Nothing recorded in %(month)s."
+msgstr "В этом месяце ничего не записано."
+
+msgid "Add transaction"
+msgstr "Добавить операцию"
+
+# --- Transactions ------------------------------------------------------------
+msgid "History"
+msgstr "История"
+
+msgid "Search, filter and sort everything you have recorded."
+msgstr "Ищите, фильтруйте и сортируйте все записанные операции."
+
+msgid "Export"
+msgstr "Экспорт"
+
+msgid "Download %(format)s"
+msgstr "Скачать %(format)s"
+
+msgid "Add"
+msgstr "Добавить"
+
+msgid "Filters"
+msgstr "Фильтры"
+
+msgctxt "button"
+msgid "Search"
+msgstr "Найти"
+
+msgid "Clear all"
+msgstr "Сбросить всё"
+
+msgid "Apply filters"
+msgstr "Применить фильтры"
+
+msgid "Showing"
+msgstr "Показано"
+
+msgid "%(counter)s transaction"
+msgid_plural "%(counter)s transactions"
+msgstr[0] "%(counter)s операция"
+msgstr[1] "%(counter)s операции"
+msgstr[2] "%(counter)s операций"
+
+msgid "Income · %(code)s"
+msgstr "Доходы · %(code)s"
+
+msgid "Expenses · %(code)s"
+msgstr "Расходы · %(code)s"
+
+msgid "Net · %(code)s"
+msgstr "Итого · %(code)s"
+
+msgid "incl. %(sources)s"
+msgstr "вкл. %(sources)s"
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "Account"
+msgstr "Счёт"
+
+msgid "Amount"
+msgstr "Сумма"
+
+msgid "Actions"
+msgstr "Действия"
+
+msgid "Edit %(name)s"
+msgstr "Изменить: %(name)s"
+
+msgid "Pages"
+msgstr "Страницы"
+
+msgid "Previous"
+msgstr "Назад"
+
+msgid "Page %(number)s of %(total)s"
+msgstr "Страница %(number)s из %(total)s"
+
+msgid "Next"
+msgstr "Далее"
+
+msgid "No transactions match your search"
+msgstr "Нет операций, подходящих под поиск"
+
+msgid "Try a different word, widen the date range or remove some filters."
+msgstr "Попробуйте другое слово, расширьте диапазон дат или уберите часть фильтров."
+
+msgid "Clear search and filters"
+msgstr "Сбросить поиск и фильтры"
+
+msgid "No transactions yet"
+msgstr "Операций пока нет"
+
+msgid "Record your first income or expense to start seeing insights."
+msgstr "Запишите первый доход или расход, чтобы увидеть аналитику."
+
+msgid "Add a transaction"
+msgstr "Добавить операцию"
+
+msgid "Edit transaction"
+msgstr "Изменить операцию"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Balances and budgets update automatically when you save."
+msgstr "Остатки и бюджеты обновятся автоматически после сохранения."
+
+msgid "Transaction type"
+msgstr "Тип операции"
+
+msgid "Budget exception"
+msgstr "Превышение бюджета"
+
+msgid "Save changes"
+msgstr "Сохранить изменения"
+
+msgid "Save transaction"
+msgstr "Сохранить операцию"
+
+msgid "Save and view list"
+msgstr "Сохранить и открыть список"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "How the rules work"
+msgstr "Как работают правила"
+
+msgid "<strong>Any currency</strong> can be entered and converts automatically into the selected account's currency."
+msgstr "<strong>Любую валюту</strong> можно ввести — сумма автоматически пересчитается в валюту выбранного счёта."
+
+msgid "<strong>Cash</strong> can't go below zero."
+msgstr "<strong>Наличные</strong> не могут уйти в минус."
+
+msgid "<strong>Bank accounts</strong> may use their overdraft."
+msgstr "<strong>Банковские счета</strong> могут использовать овердрафт."
+
+msgid "<strong>Credit cards</strong> can spend up to their credit limit."
+msgstr "<strong>Кредитные карты</strong> тратят в пределах кредитного лимита."
+
+msgid "<strong>Strict budgets</strong> need a reason above the monthly limit. Enter it under Budget exception."
+msgstr "<strong>Строгим бюджетам</strong> нужна причина для расходов сверх месячного лимита. Укажите её в разделе «Превышение бюджета»."
+
+msgid "Need a new category?"
+msgstr "Нужна новая категория?"
+
+msgid "All transactions"
+msgstr "Все операции"
+
+msgid "Originally %(amount)s"
+msgstr "Изначально %(amount)s"
+
+msgid "Edit"
+msgstr "Изменить"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Details"
+msgstr "Подробности"
+
+msgid "Conversion"
+msgstr "Пересчёт"
+
+msgid "Tags"
+msgstr "Теги"
+
+msgid "None"
+msgstr "Нет"
+
+msgid "Note"
+msgstr "Заметка"
+
+msgid "Reason for going over budget"
+msgstr "Причина превышения бюджета"
+
+msgid "Recorded"
+msgstr "Записано"
+
+msgid "edited %(ago)s ago"
+msgstr "изменено %(ago)s назад"
+
+# --- Accounts ----------------------------------------------------------------
+msgid "Each account type follows its own spending rule."
+msgstr "Для каждого типа счёта действует своё правило расходов."
+
+msgid "New account"
+msgstr "Новый счёт"
+
+msgid "Net worth · %(code)s"
+msgstr "Капитал · %(code)s"
+
+msgid "Available · %(code)s"
+msgstr "Доступно · %(code)s"
+
+msgid "%(percent)s%% of the credit limit used"
+msgstr "Использовано %(percent)s%% кредитного лимита"
+
+msgid "No accounts yet"
+msgstr "Счетов пока нет"
+
+msgid "Add a wallet, bank account or credit card."
+msgstr "Добавьте кошелёк, банковский счёт или кредитную карту."
+
+msgid "All accounts"
+msgstr "Все счета"
+
+msgid "Balance · %(code)s"
+msgstr "Баланс · %(code)s"
+
+msgid "Available to spend"
+msgstr "Доступно для трат"
+
+msgid "%(percent)s%% of limit used"
+msgstr "Использовано %(percent)s%% лимита"
+
+msgid "Latest transactions"
+msgstr "Последние операции"
+
+msgid "See all %(count)s"
+msgstr "Показать все (%(count)s)"
+
+msgid "No transactions in this account yet."
+msgstr "По этому счёту операций пока нет."
+
+# --- Budgets -----------------------------------------------------------------
+msgid "Planning"
+msgstr "Планирование"
+
+msgid "Monthly spending limits per category."
+msgstr "Месячные лимиты расходов по категориям."
+
+msgid "New budget"
+msgstr "Новый бюджет"
+
+msgid "Total for %(month)s · %(code)s"
+msgstr "Итого: %(month)s · %(code)s"
+
+msgid "of %(amount)s"
+msgstr "из %(amount)s"
+
+msgid "%(percent)s%% used"
+msgstr "Использовано %(percent)s%%"
+
+msgid "Over budget"
+msgstr "Сверх бюджета"
+
+msgid "Almost there"
+msgstr "Почти исчерпан"
+
+msgid "On track"
+msgstr "В норме"
+
+msgid "%(amount)s left"
+msgstr "Осталось %(amount)s"
+
+msgid "%(amount)s over"
+msgstr "Перерасход %(amount)s"
+
+msgid "Unspent money carried over from last month"
+msgstr "Неизрасходованные деньги, перенесённые с прошлого месяца"
+
+msgid "+%(amount)s rolled over"
+msgstr "+%(amount)s перенесено"
+
+msgid "See transactions"
+msgstr "Показать операции"
+
+msgid "Edit budget"
+msgstr "Изменить бюджет"
+
+msgid "Delete budget"
+msgstr "Удалить бюджет"
+
+msgid "No budgets for this month"
+msgstr "На этот месяц бюджетов нет"
+
+msgid "Set a spending limit for a category and choose how strict it should be."
+msgstr "Задайте лимит расходов для категории и выберите, насколько он строгий."
+
+msgid "Create a budget"
+msgstr "Создать бюджет"
+
+msgid "Budget types"
+msgstr "Типы бюджетов"
+
+msgid "Strict"
+msgstr "Строгий"
+
+msgid "Flexible"
+msgstr "Гибкий"
+
+msgid "Rollover"
+msgstr "С переносом"
+
+msgid "Add a reason when you record an expense above the monthly limit."
+msgstr "Укажите причину, если записываете расход сверх месячного лимита."
+
+msgid "Lets you go over the limit, but warns you when you do."
+msgstr "Позволяет превысить лимит, но предупреждает об этом."
+
+msgid "Flexible, plus last month's unspent money is added to this month."
+msgstr "Как гибкий, плюс неизрасходованный остаток прошлого месяца добавляется к текущему."
+
+msgid "Set a monthly limit for one expense category."
+msgstr "Задайте месячный лимит для одной категории расходов."
+
+msgid "Budget policy"
+msgstr "Тип бюджета"
+
+msgid "Save an over-limit expense with a written reason."
+msgstr "Расход сверх лимита сохраняется только с письменной причиной."
+
+msgid "Show a warning when spending exceeds the limit."
+msgstr "Показывает предупреждение, когда расходы превышают лимит."
+
+msgid "Adds last month's unspent money to this month."
+msgstr "Добавляет неизрасходованный остаток прошлого месяца к текущему."
+
+msgid "Save budget"
+msgstr "Сохранить бюджет"
+
+# --- Categories --------------------------------------------------------------
+msgid "Default categories are shared by everyone. Add your own for anything else."
+msgstr "Стандартные категории общие для всех. Для остального добавьте свои."
+
+msgid "New category"
+msgstr "Новая категория"
+
+msgid "Expense categories"
+msgstr "Категории расходов"
+
+msgid "Income categories"
+msgstr "Категории доходов"
+
+msgid "Default"
+msgstr "Стандартная"
+
+msgid "Yours"
+msgstr "Ваша"
+
+msgid "Managed by administrators"
+msgstr "Управляется администраторами"
+
+msgid "Shared"
+msgstr "Общая"
+
+msgid "Delete %(name)s"
+msgstr "Удалить: %(name)s"
+
+# --- Admin panel -------------------------------------------------------------
+msgid "Administrators only"
+msgstr "Только для администраторов"
+
+msgid "Manage the shared default categories and see how the app is used."
+msgstr "Управляйте общими стандартными категориями и следите за использованием приложения."
+
+msgid "Open Django admin"
+msgstr "Открыть админку Django"
+
+msgid "Users"
+msgstr "Пользователи"
+
+msgid "Default categories"
+msgstr "Стандартные категории"
+
+msgid "used %(counter)s time"
+msgid_plural "used %(counter)s times"
+msgstr[0] "использована %(counter)s раз"
+msgstr[1] "использована %(counter)s раза"
+msgstr[2] "использована %(counter)s раз"
+
+msgid "User"
+msgstr "Пользователь"
+
+msgid "Joined"
+msgstr "Регистрация"
+
+msgid "Admin"
+msgstr "Админ"
+
+msgid "no email"
+msgstr "нет почты"
+
+# --- Shared form and delete pages --------------------------------------------
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Delete %(kind)s"
+msgstr "Удалить %(kind)s"
+
+msgid "Delete this %(kind)s?"
+msgstr "Удалить %(kind)s?"
+
+msgid "This cannot be undone."
+msgstr "Это действие нельзя отменить."
+
+# --- Error pages -------------------------------------------------------------
+msgid "You don't have access to this page"
+msgstr "У вас нет доступа к этой странице"
+
+msgid "This area is for administrators only, or the record belongs to someone else."
+msgstr "Этот раздел только для администраторов, или запись принадлежит другому пользователю."
+
+msgid "Page not found"
+msgstr "Страница не найдена"
+
+msgid "The page or record you are looking for doesn't exist, or it belongs to another user."
+msgstr "Страница или запись, которую вы ищете, не существует или принадлежит другому пользователю."
+
+msgid "Something went wrong"
+msgstr "Что-то пошло не так"
+
+msgid "An unexpected error happened. Please try again in a moment."
+msgstr "Произошла непредвиденная ошибка. Попробуйте ещё раз чуть позже."
+
+msgid "Go to the dashboard"
+msgstr "Перейти к сводке"
+
+# --- Models: accounts, categories, transactions, budgets ---------------------
+msgid "The date cannot be in the future."
+msgstr "Дата не может быть в будущем."
+
+msgid "This record is still in use and cannot be deleted."
+msgstr "Эта запись ещё используется, её нельзя удалить."
+
+msgid "Cash"
+msgstr "Наличные"
+
+msgid "Bank account"
+msgstr "Банковский счёт"
+
+msgid "Credit card"
+msgstr "Кредитная карта"
+
+msgid "Bank"
+msgstr "Банк"
+
+msgid "Overdraft / credit limit"
+msgstr "Овердрафт / кредитный лимит"
+
+msgid "How far below zero this account may go. Cash accounts must use 0."
+msgstr "Насколько баланс этого счёта может уйти ниже нуля. Для наличных укажите 0."
+
+msgid "This account still has transactions. Delete or move them before deleting the account."
+msgstr "По этому счёту ещё есть операции. Удалите или перенесите их, прежде чем удалять счёт."
+
+msgid "No overdraft allowed"
+msgstr "Овердрафт не разрешён"
+
+msgid "Overdraft up to %(amount)s"
+msgstr "Овердрафт до %(amount)s"
+
+msgid "Credit limit %(amount)s"
+msgstr "Кредитный лимит %(amount)s"
+
+msgid "%(account)s only has %(available)s available, so %(amount)s cannot be taken from it."
+msgstr "На счёте «%(account)s» доступно только %(available)s, поэтому списать %(amount)s нельзя."
+
+msgid "Not enough cash in %(account)s: you have %(balance)s."
+msgstr "Недостаточно наличных в «%(account)s»: у вас %(balance)s."
+
+msgid "%(account)s would go past its overdraft: only %(available)s is available (balance plus overdraft)."
+msgstr "Счёт «%(account)s» выйдет за пределы овердрафта: доступно только %(available)s (баланс плюс овердрафт)."
+
+msgid "This would exceed the credit limit of %(account)s: only %(available)s of credit is left."
+msgstr "Это превысит кредитный лимит «%(account)s»: осталось только %(available)s кредита."
+
+msgid "Cash accounts cannot have an overdraft or credit limit."
+msgstr "У наличных не может быть овердрафта или кредитного лимита."
+
+msgid "The limit must cover the current balance of %(balance)s."
+msgstr "Лимит должен покрывать текущий баланс %(balance)s."
+
+msgctxt "transaction kind"
+msgid "Expense"
+msgstr "Расход"
+
+msgctxt "transaction kind"
+msgid "Income"
+msgstr "Доход"
+
+msgid "Leave empty for a default category shared by all users."
+msgstr "Оставьте пустым для стандартной категории, общей для всех."
+
+msgid "Choose an icon shown next to the category name."
+msgstr "Выберите значок, который показывается рядом с названием категории."
+
+msgid "Use a hex colour such as #6366F1."
+msgstr "Укажите цвет в формате HEX, например #6366F1."
+
+msgid "This category is used by existing transactions, so it cannot be deleted. Move those transactions to another category first."
+msgstr "Эта категория используется в операциях, поэтому её нельзя удалить. Сначала перенесите эти операции в другую категорию."
+
+msgid "categories"
+msgstr "категории"
+
+msgid "Pick an income category."
+msgstr "Выберите категорию доходов."
+
+msgid "Pick an expense category."
+msgstr "Выберите категорию расходов."
+
+msgid "Stored as the first day of the month."
+msgstr "Хранится как первое число месяца."
+
+msgid "Budgets can only be set for expense categories."
+msgstr "Бюджеты можно задавать только для категорий расходов."
+
+msgid "Dashboard totals and charts are combined and shown in this currency."
+msgstr "Итоги и графики на сводке суммируются и показываются в этой валюте."
+
+# --- Forms -------------------------------------------------------------------
+msgid "Opening balance"
+msgstr "Начальный баланс"
+
+msgid "In the selected currency. Use a negative number for credit card debt."
+msgstr "В выбранной валюте. Для долга по кредитной карте укажите отрицательное число."
+
+msgid "e.g. Main bank account"
+msgstr "например, Основной банковский счёт"
+
+msgctxt "object name"
+msgid "Name"
+msgstr "Название"
+
+msgid "Kind"
+msgstr "Тип"
+
+msgid "Currency"
+msgstr "Валюта"
+
+msgid "In the selected currency. Cash accounts must use 0."
+msgstr "В выбранной валюте. Для наличных укажите 0."
+
+msgid "You already have an account with this name."
+msgstr "У вас уже есть счёт с таким названием."
+
+msgid "The balance cannot be lower than the overdraft / credit limit allows."
+msgstr "Баланс не может быть ниже, чем позволяет овердрафт / кредитный лимит."
+
+msgid "The currency cannot change after transactions have been recorded."
+msgstr "Валюту нельзя изменить после того, как записаны операции."
+
+msgid "Icon"
+msgstr "Значок"
+
+msgid "Color"
+msgstr "Цвет"
+
+msgid "A category with this name and type already exists."
+msgstr "Категория с таким названием и типом уже существует."
+
+msgid "The type cannot change while transactions use this category."
+msgstr "Тип нельзя изменить, пока категория используется в операциях."
+
+msgid "Pick any currency. If it differs from the account currency, it converts automatically."
+msgstr "Выберите любую валюту. Если она отличается от валюты счёта, сумма пересчитается автоматически."
+
+msgid "Optional, separated by commas – e.g. travel, work"
+msgstr "Необязательно, через запятую — например: поездка, работа"
+
+msgid "travel, work"
+msgstr "поездка, работа"
+
+msgid "e.g. Weekly groceries"
+msgstr "например, Продукты на неделю"
+
+msgid "Anything worth remembering…"
+msgstr "Всё, что стоит запомнить…"
+
+msgid "Converted automatically when the transaction currency differs from the account."
+msgstr "Пересчитывается автоматически, если валюта операции отличается от валюты счёта."
+
+msgid "Choose an account"
+msgstr "Выберите счёт"
+
+msgid "Choose a category"
+msgstr "Выберите категорию"
+
+msgid "Each tag can be at most 30 characters long."
+msgstr "Каждый тег — не длиннее 30 символов."
+
+msgid "Use at most 8 tags."
+msgstr "Не больше 8 тегов."
+
+msgid "Pick an income category for this transaction."
+msgstr "Для этой операции выберите категорию доходов."
+
+msgid "Pick an expense category for this transaction."
+msgstr "Для этой операции выберите категорию расходов."
+
+msgid "Converted amount in %(currency)s is too small (rounds to %(zero)s). Enter a larger amount."
+msgstr "Сумма в %(currency)s после пересчёта слишком мала (округляется до %(zero)s). Введите сумму побольше."
+
+msgid "Month"
+msgstr "Месяц"
+
+msgid "Monthly limit"
+msgstr "Месячный лимит"
+
+msgid "Choose an expense category"
+msgstr "Выберите категорию расходов"
+
+msgid "Only expenses in this currency count toward the limit."
+msgstr "В лимит засчитываются только расходы в этой валюте."
+
+msgid "You already have a %(category)s budget in %(currency)s for %(month)s."
+msgstr "У вас уже есть бюджет «%(category)s» в %(currency)s на %(month)s."
+
+msgid "Newest first"
+msgstr "Сначала новые"
+
+msgid "Oldest first"
+msgstr "Сначала старые"
+
+msgid "Largest amount"
+msgstr "Сначала крупные"
+
+msgid "Smallest amount"
+msgstr "Сначала мелкие"
+
+msgid "Description A–Z"
+msgstr "Описание А–Я"
+
+msgid "Search description, note or tag…"
+msgstr "Поиск по описанию, заметке или тегу…"
+
+msgid "All types"
+msgstr "Все типы"
+
+msgid "All currencies"
+msgstr "Все валюты"
+
+msgid "All categories"
+msgstr "Все категории"
+
+msgid "From"
+msgstr "С"
+
+msgid "To"
+msgstr "По"
+
+msgid "Min amount"
+msgstr "Мин. сумма"
+
+msgid "Max amount"
+msgstr "Макс. сумма"
+
+msgid "Sort"
+msgstr "Сортировка"
+
+msgid "Compared in each transaction's account currency; filter by currency for a single unit."
+msgstr "Сравнивается в валюте счёта каждой операции; для одной валюты используйте фильтр по валюте."
+
+msgid "The end date must be after the start date."
+msgstr "Дата окончания должна быть позже даты начала."
+
+msgid "The maximum must be larger than the minimum."
+msgstr "Максимум должен быть больше минимума."
+
+msgid "Your name"
+msgstr "Ваше имя"
+
+msgid "Used only to identify your account."
+msgstr "Нужна только для идентификации аккаунта."
+
+msgid "Your dashboard totals and starter wallet will use this currency. You can change it later."
+msgstr "В этой валюте будут итоги на сводке и стартовый кошелёк. Её можно сменить позже."
+
+msgid "An account with this email already exists."
+msgstr "Аккаунт с такой почтой уже существует."
+
+msgid "Search"
+msgstr "Поиск"
+
+# --- Business rules (domain layer) -------------------------------------------
+msgid "%(currency)s amounts must be whole units."
+msgstr "Суммы в %(currency)s должны быть целыми."
+
+msgid "%(currency)s amounts can have at most %(places)s decimal place."
+msgid_plural "%(currency)s amounts can have at most %(places)s decimal places."
+msgstr[0] "Суммы в %(currency)s могут иметь не более %(places)s знака после запятой."
+msgstr[1] "Суммы в %(currency)s могут иметь не более %(places)s знаков после запятой."
+msgstr[2] "Суммы в %(currency)s могут иметь не более %(places)s знаков после запятой."
+
+msgid "Automatic conversion is not available for currency %(code)s."
+msgstr "Автоматический пересчёт недоступен для валюты %(code)s."
+
+msgid "Automatic conversion is not available for this currency."
+msgstr "Автоматический пересчёт недоступен для этой валюты."
+
+msgid "You can only delete your own transactions."
+msgstr "Удалять можно только свои операции."
+
+msgid "Deleting this income would leave %(account)s without enough money for the expenses already paid from it. (%(reason)s)"
+msgstr "Если удалить этот доход, на счёте «%(account)s» не хватит денег на уже оплаченные с него расходы. (%(reason)s)"
+
+msgid "Amount must be greater than zero."
+msgstr "Сумма должна быть больше нуля."
+
+msgid "You can only use your own accounts."
+msgstr "Можно использовать только свои счета."
+
+msgid "You can only use your own or default categories."
+msgstr "Можно использовать только свои или стандартные категории."
+
+msgid "“%(category)s” is an income category; pick an expense category instead."
+msgstr "«%(category)s» — категория доходов; выберите категорию расходов."
+
+msgid "“%(category)s” is an expense category; pick an income category instead."
+msgstr "«%(category)s» — категория расходов; выберите категорию доходов."
+
+msgid "Heads up: you have now used %(percent)s%% of your %(category)s budget for this month."
+msgstr "Внимание: вы уже израсходовали %(percent)s%% бюджета «%(category)s» на этот месяц."
+
+msgid "A reason is required for expenses above the limit."
+msgstr "Для расходов сверх лимита нужна причина."
+
+msgid "This expense puts %(category)s %(excess)s over budget. Add a reason to save it."
+msgstr "Этот расход превышает бюджет «%(category)s» на %(excess)s. Чтобы сохранить его, укажите причину."
+
+msgid "%(category)s is %(excess)s over budget. Your reason was saved."
+msgstr "Бюджет «%(category)s» превышен на %(excess)s. Ваша причина сохранена."
+
+msgid "Allows going over the limit, but warns you."
+msgstr "Разрешает превышение лимита, но предупреждает."
+
+msgid "You are now %(excess)s over your %(category)s budget for this month."
+msgstr "Вы превысили бюджет «%(category)s» на этот месяц на %(excess)s."
+
+msgid "Unspent money from last month is added to this month's limit."
+msgstr "Неизрасходованные деньги прошлого месяца добавляются к лимиту этого месяца."
+
+# --- View messages -----------------------------------------------------------
+msgid "Deleted."
+msgstr "Удалено."
+
+msgid "Standard dashboard currency set to %(code)s."
+msgstr "Основная валюта сводки: %(code)s."
+
+msgid "Choose a valid currency from the list."
+msgstr "Выберите валюту из списка."
+
+msgid "Choose valid ISO currency codes."
+msgstr "Укажите правильные коды валют ISO."
+
+msgid "Invalid amount."
+msgstr "Неверная сумма."
+
+msgid "Amount must be positive."
+msgstr "Сумма должна быть положительной."
+
+msgid "Add an account first – transactions need an account to come from."
+msgstr "Сначала добавьте счёт — каждая операция привязана к счёту."
+
+msgid "%(kind)s of %(amount)s (converted from %(original)s) recorded."
+msgstr "Записано: %(kind)s на %(amount)s (пересчитано из %(original)s)."
+
+msgid "%(kind)s of %(amount)s recorded."
+msgstr "Записано: %(kind)s на %(amount)s."
+
+msgid "Transaction updated."
+msgstr "Операция обновлена."
+
+msgid "Transaction deleted and the account balance was corrected."
+msgstr "Операция удалена, баланс счёта исправлен."
+
+msgctxt "object to delete"
+msgid "transaction"
+msgstr "операцию"
+
+msgctxt "object to delete"
+msgid "account"
+msgstr "счёт"
+
+msgctxt "object to delete"
+msgid "category"
+msgstr "категорию"
+
+msgctxt "object to delete"
+msgid "default category"
+msgstr "стандартную категорию"
+
+msgctxt "object to delete"
+msgid "budget"
+msgstr "бюджет"
+
+msgid "The account balance will be corrected automatically."
+msgstr "Баланс счёта будет исправлен автоматически."
+
+msgid "Wallets, bank accounts and credit cards."
+msgstr "Кошельки, банковские счета и кредитные карты."
+
+msgid "Account “%(name)s” created."
+msgstr "Счёт «%(name)s» создан."
+
+msgid "Edit account"
+msgstr "Изменить счёт"
+
+msgid "The balance itself changes only through transactions."
+msgstr "Сам баланс меняется только через операции."
+
+msgid "Account updated."
+msgstr "Счёт обновлён."
+
+msgid "Account deleted."
+msgstr "Счёт удалён."
+
+msgid "Accounts that still have transactions cannot be deleted."
+msgstr "Счета, по которым есть операции, удалить нельзя."
+
+msgid "Category “%(name)s” saved."
+msgstr "Категория «%(name)s» сохранена."
+
+msgid "Your own category, visible only to you."
+msgstr "Ваша собственная категория, видна только вам."
+
+msgid "Edit category"
+msgstr "Изменить категорию"
+
+msgid "Category deleted."
+msgstr "Категория удалена."
+
+msgid "Categories used by transactions cannot be deleted. Budgets for it are removed."
+msgstr "Категории, используемые в операциях, удалить нельзя. Бюджеты по категории удаляются."
+
+msgid "New default category"
+msgstr "Новая стандартная категория"
+
+msgid "Shared with every user."
+msgstr "Общая для всех пользователей."
+
+msgid "Edit default category"
+msgstr "Изменить стандартную категорию"
+
+msgid "Changes apply to every user."
+msgstr "Изменения затронут всех пользователей."
+
+msgid "Default category deleted."
+msgstr "Стандартная категория удалена."
+
+msgid "It disappears for every user. Categories in use cannot be deleted."
+msgstr "Она исчезнет у всех пользователей. Используемые категории удалить нельзя."
+
+msgid "Budget for %(category)s saved."
+msgstr "Бюджет «%(category)s» сохранён."
+
+msgid "Budget deleted. Your transactions were not changed."
+msgstr "Бюджет удалён. Ваши операции не изменились."
+
+msgid "Only the spending limit is removed; transactions stay."
+msgstr "Удаляется только лимит расходов; операции остаются."
+
+msgid "Welcome, %(name)s! We created a “Wallet” cash account in %(currency)s to get you started."
+msgstr "Добро пожаловать, %(name)s! Для начала мы создали счёт наличных «Wallet» в %(currency)s."
+
+msgid "Welcome back, %(name)s!"
+msgstr "С возвращением, %(name)s!"
+
+# --- Default category names --------------------------------------------------
+msgid "Rent & Housing"
+msgstr "Аренда и жильё"
+
+msgid "Transport"
+msgstr "Транспорт"
+
+msgid "Eating Out"
+msgstr "Кафе и рестораны"
+
+msgid "Utilities"
+msgstr "Коммунальные услуги"
+
+msgid "Health"
+msgstr "Здоровье"
+
+msgid "Entertainment"
+msgstr "Развлечения"
+
+msgid "Shopping"
+msgstr "Покупки"
+
+msgid "Education"
+msgstr "Образование"
+
+msgid "Other"
+msgstr "Прочее"
+
+msgid "Salary"
+msgstr "Зарплата"
+
+msgid "Freelance"
+msgstr "Фриланс"
+
+msgid "Gifts"
+msgstr "Подарки"
+
+msgid "Other Income"
+msgstr "Прочие доходы"
+
+# --- Category icon names -----------------------------------------------------
+msgid "Dining"
+msgstr "Еда вне дома"
+
+msgid "Coffee"
+msgstr "Кофе"
+
+msgid "Housing"
+msgstr "Жильё"
+
+msgid "Car"
+msgstr "Автомобиль"
+
+msgid "Train"
+msgstr "Поезд"
+
+msgid "Travel"
+msgstr "Путешествия"
+
+msgid "Vacation"
+msgstr "Отпуск"
+
+msgid "Clothing"
+msgstr "Одежда"
+
+msgid "Pharmacy"
+msgstr "Аптека"
+
+msgid "Fitness"
+msgstr "Фитнес"
+
+msgid "Sports"
+msgstr "Спорт"
+
+msgid "Pets"
+msgstr "Питомцы"
+
+msgid "Tuition"
+msgstr "Оплата обучения"
+
+msgid "Audio & Music"
+msgstr "Аудио и музыка"
+
+msgid "Games"
+msgstr "Игры"
+
+msgid "Phone"
+msgstr "Телефон"
+
+msgid "Freelance & Tech"
+msgstr "Фриланс и техника"
+
+msgid "Salary & Work"
+msgstr "Зарплата и работа"
+
+msgid "Income & Savings"
+msgstr "Доходы и сбережения"
+
+msgid "Cards"
+msgstr "Карты"
+
+msgid "Banking"
+msgstr "Банковские услуги"
+
+msgid "Investments"
+msgstr "Инвестиции"
+
+msgid "Bills"
+msgstr "Счета к оплате"
+
+msgid "Garden & Eco"
+msgstr "Сад и экология"
+
+msgid "Global"
+msgstr "Мир"
+
+msgid "Luxury"
+msgstr "Роскошь"
+
+msgid "Repairs"
+msgstr "Ремонт"
+
+msgid "Insurance"
+msgstr "Страхование"
+
+msgid "Celebration"
+msgstr "Праздник"
+
+msgid "General"
+msgstr "Общее"
+
+# --- Text used by app.js -----------------------------------------------------
+msgid "Type a currency code or name"
+msgstr "Введите код или название валюты"
+
+msgid "No matching currencies"
+msgstr "Подходящих валют нет"
+
+msgid "Choose a currency from the matching options."
+msgstr "Выберите валюту из подходящих вариантов."
+
+msgid "Auto-converts to %(amount)s (1 %(from)s = %(rate)s %(to)s)"
+msgstr "Пересчёт: %(amount)s (1 %(from)s = %(rate)s %(to)s)"
+
+msgid "Auto-converts to %(amount)s on %(account)s (1 %(from)s = %(rate)s %(to)s)"
+msgstr "Пересчёт: %(amount)s на счёт «%(account)s» (1 %(from)s = %(rate)s %(to)s)"
+
+msgid "Will auto-convert from %(from)s to %(to)s (1 %(from)s = %(rate)s %(to)s)"
+msgstr "Сумма будет пересчитана из %(from)s в %(to)s (1 %(from)s = %(rate)s %(to)s)"
+
+msgid "Will auto-convert from %(from)s to %(to)s on %(account)s (1 %(from)s = %(rate)s %(to)s)"
+msgstr "Сумма будет пересчитана из %(from)s в %(to)s на счёт «%(account)s» (1 %(from)s = %(rate)s %(to)s)"
+
+# --- Date formats (Django date filter syntax) --------------------------------
+msgid "M j"
+msgstr "j b"
+
+msgid "M j, Y"
+msgstr "j b Y"
+
+msgid "M j, Y H:i"
+msgstr "j b Y, H:i"
+
+msgid "l, F j, Y"
+msgstr "l, j E Y"
+
+msgid "F j, Y"
+msgstr "j E Y"

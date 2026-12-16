@@ -167,6 +167,19 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .avatar-sm { width: 30px; height: 30px; font-size: .8rem; }
 
+/* EN / RU language switch */
+.sidebar-lang { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 8px; }
+.sidebar-lang-label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: .875rem; }
+.lang-switch { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.lang-option {
+  min-width: 38px; min-height: 32px; padding: 4px 8px; border: 0; border-radius: 4px;
+  background: transparent; color: var(--muted); font: inherit; font-size: .78rem; font-weight: 700; letter-spacing: .04em;
+  cursor: pointer; transition: background .15s, color .15s;
+}
+.lang-option:hover { background: var(--surface-2); color: var(--text); }
+.lang-option.active { background: var(--primary-soft); color: var(--primary); }
+.lang-option:focus-visible { outline: none; box-shadow: var(--ring); }
+
 .topbar { display: none; }
 .backdrop { display: none; }
 

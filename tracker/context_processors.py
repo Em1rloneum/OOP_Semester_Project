@@ -1,11 +1,32 @@
 from django.conf import settings
 from django.utils import timezone
+from django.utils.translation import gettext
 
 # Maps the first part of a URL name (e.g. "transaction" in "transaction-list")
 # to the sidebar section that should be highlighted.
 NAV_SECTIONS = {
     "default": "manage",
 }
+
+
+def js_strings() -> dict[str, str]:
+    """Text that static/js/app.js puts on the page, in the active language.
+
+    Placeholders use the same ``%(name)s`` style as the Python messages.
+    """
+    return {
+        "currencyPlaceholder": gettext("Type a currency code or name"),
+        "noCurrencies": gettext("No matching currencies"),
+        "chooseCurrency": gettext("Choose a currency from the matching options."),
+        "convertsTo": gettext("Auto-converts to %(amount)s (1 %(from)s = %(rate)s %(to)s)"),
+        "convertsToAccount": gettext(
+            "Auto-converts to %(amount)s on %(account)s (1 %(from)s = %(rate)s %(to)s)"
+        ),
+        "willConvert": gettext("Will auto-convert from %(from)s to %(to)s (1 %(from)s = %(rate)s %(to)s)"),
+        "willConvertAccount": gettext(
+            "Will auto-convert from %(from)s to %(to)s on %(account)s (1 %(from)s = %(rate)s %(to)s)"
+        ),
+    }
 
 
 def app_settings(request):
@@ -18,4 +39,5 @@ def app_settings(request):
         "CURRENCY_SYMBOL": settings.CURRENCY_SYMBOL,
         "TODAY": timezone.localdate(),
         "nav_section": NAV_SECTIONS.get(section, section),
+        "JS_STRINGS": js_strings(),
     }
