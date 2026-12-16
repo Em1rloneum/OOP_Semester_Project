@@ -1344,6 +1344,15 @@ msgstr "Подтверждено!"
 msgid "Hold the delete button to confirm"
 msgstr "Удерживайте кнопку удаления для подтверждения"
 
+msgid "Working..."
+msgstr "Выполняется..."
+
+msgid "Exporting..."
+msgstr "Экспорт..."
+
+msgid "Exported"
+msgstr "Экспортировано"
+
 # --- Date formats (Django date filter syntax) --------------------------------
 msgid "M j"
 msgstr "j b"

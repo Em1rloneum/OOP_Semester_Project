@@ -30,6 +30,9 @@ def js_strings() -> dict[str, str]:
         "keepHolding": gettext("Keep holding..."),
         "holdLonger": gettext("Hold a little longer"),
         "confirmed": gettext("Confirmed!"),
+        "working": gettext("Working..."),
+        "exporting": gettext("Exporting..."),
+        "exported": gettext("Exported"),
     }
 
 

@@ -1244,6 +1244,97 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* --- 6. Button to Progress --- */
+.btn-prog-host {
+  position: relative;
+  overflow: hidden;
+  transition:
+    min-width .3s var(--spring),
+    background .22s ease,
+    border-color .22s ease,
+    color .22s ease,
+    transform .15s ease,
+    box-shadow .22s ease;
+}
+.btn-prog-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: opacity .2s ease, transform .24s var(--ease-out-expo);
+}
+.btn-prog-status {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity .22s ease, transform .26s var(--spring);
+}
+.btn-prog-track {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, .18);
+  opacity: 0;
+  overflow: hidden;
+  transition: opacity .2s ease;
+}
+.btn-prog-bar {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: currentColor;
+  opacity: .75;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.btn-prog-host.is-loading .btn-prog-label,
+.btn-prog-host.is-done .btn-prog-label {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+.btn-prog-host.is-loading .btn-prog-status,
+.btn-prog-host.is-done .btn-prog-status {
+  opacity: 1;
+  transform: translateY(0);
+}
+.btn-prog-host.is-loading .btn-prog-track {
+  opacity: 1;
+}
+.btn-prog-host.is-loading.is-indeterminate .btn-prog-bar {
+  width: 45%;
+  animation: btn-prog-indeterminate 1.05s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+.btn-prog-host.is-loading:not(.is-indeterminate) .btn-prog-bar {
+  transform: scaleX(var(--prog-p, 0));
+  transition: transform .12s linear;
+}
+.btn-prog-host.is-done {
+  border-color: var(--income);
+  background: var(--income-soft);
+  color: var(--income);
+}
+.btn-prog-spinner {
+  width: 15px; height: 15px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-top-color: currentColor;
+  animation: btn-spin .65s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes btn-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes btn-prog-indeterminate {
+  0%   { transform: translateX(-110%); }
+  100% { transform: translateX(260%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   [data-magnetic] { transform: none !important; }

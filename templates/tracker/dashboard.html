@@ -38,7 +38,7 @@
       <label class="sr-only" for="{{ base_currency_form.base_currency.id_for_label }}">{% translate "Standard currency" %}</label>
       {{ base_currency_form.base_currency }}
     </div>
-    <button class="btn btn-primary" type="submit" data-magnetic>{% translate "Set standard currency" %}</button>
+    <button class="btn btn-primary" type="submit" data-magnetic data-btn-progress>{% translate "Set standard currency" %}</button>
   </form>
 </section>
 {% endif %}
@@ -64,7 +64,7 @@
               <option value="{{ code }}"{% if code == currency.currency %} selected{% endif %}>{{ label }}</option>
             {% endfor %}
           </select>
-          <button class="btn btn-primary btn-sm btn-block" type="submit">{% translate "Update" %}</button>
+          <button class="btn btn-primary btn-sm btn-block" type="submit" data-btn-progress>{% translate "Update" %}</button>
         </form>
       </details>
     </div>

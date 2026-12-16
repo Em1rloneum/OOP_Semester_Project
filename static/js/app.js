@@ -16,7 +16,10 @@
     holdToConfirm: "Hold to confirm",
     keepHolding: "Keep holding...",
     holdLonger: "Hold a little longer",
-    confirmed: "Confirmed!"
+    confirmed: "Confirmed!",
+    working: "Working...",
+    exporting: "Exporting...",
+    exported: "Exported"
   };
   try {
     var stringsEl = document.getElementById("bw-strings");
@@ -472,6 +475,129 @@
       skeletonRoot.classList.remove("is-skeleton-leaving");
     });
   }
+
+  // =========================================================================
+  // 6. BUTTON TO PROGRESS (Form submits & Export download morph)
+  // =========================================================================
+  function upgradeProgressButton(button) {
+    if (!button || button.classList.contains("btn-prog-host")) return;
+    button.classList.add("btn-prog-host");
+
+    var labelWrap = document.createElement("span");
+    labelWrap.className = "btn-prog-label";
+    while (button.firstChild) {
+      labelWrap.appendChild(button.firstChild);
+    }
+    button.appendChild(labelWrap);
+
+    var statusWrap = document.createElement("span");
+    statusWrap.className = "btn-prog-status";
+    statusWrap.setAttribute("aria-hidden", "true");
+    statusWrap.innerHTML = '<span class="btn-prog-spinner"></span><span class="btn-prog-text"></span>';
+    button.appendChild(statusWrap);
+
+    var track = document.createElement("span");
+    track.className = "btn-prog-track";
+    track.setAttribute("aria-hidden", "true");
+    track.innerHTML = '<span class="btn-prog-bar"></span>';
+    button.appendChild(track);
+  }
+
+  var progressButtons = document.querySelectorAll("[data-btn-progress]");
+  progressButtons.forEach(function (button) {
+    upgradeProgressButton(button);
+    var form = button.closest("form");
+    if (!form || form._btnProgressBound) return;
+    form._btnProgressBound = true;
+    var lastClicked = null;
+
+    form.querySelectorAll("[data-btn-progress]").forEach(function (b) {
+      b.addEventListener("click", function () { lastClicked = b; });
+    });
+
+    form.addEventListener("submit", function (event) {
+      if (event.defaultPrevented) return;
+      var targetBtn = (event.submitter && event.submitter.hasAttribute("data-btn-progress"))
+        ? event.submitter
+        : (lastClicked || form.querySelector("[data-btn-progress]"));
+      if (!targetBtn) return;
+
+      upgradeProgressButton(targetBtn);
+      var rect = targetBtn.getBoundingClientRect();
+      if (rect.width) targetBtn.style.minWidth = Math.ceil(rect.width) + "px";
+      var textEl = targetBtn.querySelector(".btn-prog-text");
+      if (textEl) textEl.textContent = t("working");
+      targetBtn.classList.add("is-loading", "is-indeterminate");
+      targetBtn.setAttribute("aria-busy", "true");
+      if (skeletonRoot && !prefersReducedMotion()) {
+        skeletonRoot.classList.add("is-skeleton-leaving");
+      }
+    });
+  });
+
+  // Export dropdown -> morphs Export button into real progress bar -> checkmark
+  var exportBtn = document.querySelector("[data-export-progress]");
+  if (exportBtn) {
+    upgradeProgressButton(exportBtn);
+    var exportSpinnerHtml = '<span class="btn-prog-spinner"></span><span class="btn-prog-text"></span>';
+    var exportCheckHtml = '<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="btn-prog-text"></span>';
+
+    document.querySelectorAll("[data-export-link]").forEach(function (link) {
+      link.addEventListener("click", function () {
+        var dropdown = exportBtn.closest("[data-dropdown]");
+        if (dropdown) {
+          dropdown.classList.remove("is-open");
+          exportBtn.setAttribute("aria-expanded", "false");
+        }
+
+        window.clearTimeout(exportBtn._doneTimer);
+        window.clearTimeout(exportBtn._resetTimer);
+        window.cancelAnimationFrame(exportBtn._progRaf);
+
+        var rect = exportBtn.getBoundingClientRect();
+        if (rect.width) exportBtn.style.minWidth = Math.max(Math.ceil(rect.width), 132) + "px";
+
+        var statusWrap = exportBtn.querySelector(".btn-prog-status");
+        statusWrap.innerHTML = exportSpinnerHtml;
+        statusWrap.querySelector(".btn-prog-text").textContent = t("exporting");
+
+        exportBtn.classList.remove("is-done", "is-indeterminate");
+        exportBtn.classList.add("is-loading");
+        exportBtn.setAttribute("aria-busy", "true");
+
+        var start = performance.now();
+        var dur = 680;
+        function tickExport(now) {
+          var p = Math.min(1, (now - start) / dur);
+          var eased = 1 - Math.pow(1 - p, 3);
+          exportBtn.style.setProperty("--prog-p", eased.toFixed(3));
+          if (p < 1) {
+            exportBtn._progRaf = window.requestAnimationFrame(tickExport);
+          } else {
+            exportBtn.classList.remove("is-loading");
+            exportBtn.classList.add("is-done");
+            exportBtn.removeAttribute("aria-busy");
+            statusWrap.innerHTML = exportCheckHtml;
+            statusWrap.querySelector(".btn-prog-text").textContent = t("exported");
+            exportBtn._resetTimer = window.setTimeout(function () {
+              exportBtn.classList.remove("is-done");
+              exportBtn.style.minWidth = "";
+              exportBtn.style.setProperty("--prog-p", "0");
+            }, 1600);
+          }
+        }
+        exportBtn._progRaf = window.requestAnimationFrame(tickExport);
+      });
+    });
+  }
+
+  window.addEventListener("pageshow", function () {
+    document.querySelectorAll(".btn-prog-host").forEach(function (btn) {
+      btn.classList.remove("is-loading", "is-indeterminate", "is-done");
+      btn.removeAttribute("aria-busy");
+      btn.style.minWidth = "";
+    });
+  });
 
   // --- Mobile navigation ----------------------------------------------------
   var openNav = document.querySelector("[data-nav-open]");
