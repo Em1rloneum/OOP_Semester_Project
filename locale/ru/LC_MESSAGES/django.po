@@ -206,3 +206,112 @@ msgstr "Участник с"
 
 msgid "Save standard currency"
 msgstr "Сохранить основную валюту"
+
+# --- Dashboard ---------------------------------------------------------------
+msgid "Hi, %(name)s"
+msgstr "Привет, %(name)s"
+
+msgid "Here is how %(month)s is going."
+msgstr "Ваши итоги: %(month)s."
+
+msgid "Choose month"
+msgstr "Выбор месяца"
+
+msgid "Previous month"
+msgstr "Предыдущий месяц"
+
+msgid "Next month"
+msgstr "Следующий месяц"
+
+msgid "Add your first account"
+msgstr "Добавьте первый счёт"
+
+msgid "Accounts are where your money lives – a wallet, a bank account or a credit card."
+msgstr "Счёт — это место, где хранятся деньги: кошелёк, банковский счёт или кредитная карта."
+
+msgid "Add account"
+msgstr "Добавить счёт"
+
+msgid "Choose your standard currency"
+msgstr "Выберите основную валюту"
+
+msgid "Dashboard totals and charts automatically convert spending from any currency (such as KGS, PKR, INR, or EUR) into one combined total."
+msgstr "Итоги и графики на сводке автоматически пересчитывают расходы в любой валюте (например, KGS, PKR, INR или EUR) в одну общую сумму."
+
+msgid "Set standard currency"
+msgstr "Выбрать основную валюту"
+
+msgid "%(code)s overview"
+msgstr "Обзор в %(code)s"
+
+msgid "Combined total in %(code)s (auto-converted from %(sources)s)"
+msgstr "Общая сумма в %(code)s (автоматически пересчитано из %(sources)s)"
+
+msgid "Change currency"
+msgstr "Сменить валюту"
+
+msgid "Update"
+msgstr "Обновить"
+
+msgid "Income"
+msgstr "Доходы"
+
+msgid "Expenses"
+msgstr "Расходы"
+
+msgid "Net savings"
+msgstr "Чистые сбережения"
+
+msgid "%(rate)s%% of income saved"
+msgstr "Сохранено %(rate)s%% дохода"
+
+msgid "Spending by category · %(code)s"
+msgstr "Расходы по категориям · %(code)s"
+
+msgid "See all"
+msgstr "Показать все"
+
+msgid "Spent · %(code)s"
+msgstr "Потрачено · %(code)s"
+
+msgid "No expenses recorded for %(month)s yet."
+msgstr "В этом месяце расходов пока нет."
+
+msgid "Last 6 months · %(code)s"
+msgstr "Последние 6 месяцев · %(code)s"
+
+msgid "Income %(amount)s"
+msgstr "Доходы %(amount)s"
+
+msgid "Expenses %(amount)s"
+msgstr "Расходы %(amount)s"
+
+msgid "%(count)s set"
+msgstr "Задано: %(count)s"
+
+msgid "%(count)s over limit"
+msgstr "Сверх лимита: %(count)s"
+
+msgid "All on track"
+msgstr "Всё в норме"
+
+msgid "Manage"
+msgstr "Управление"
+
+msgid "No budgets for this month."
+msgstr "На этот месяц бюджетов нет."
+
+msgid "Set a budget"
+msgstr "Задать бюджет"
+
+msgid "Recent activity"
+msgstr "Последние операции"
+
+msgid "View all"
+msgstr "Показать все"
+
+msgid "Nothing recorded in %(month)s."
+msgstr "В этом месяце ничего не записано."
+
+msgid "Add transaction"
+msgstr "Добавить операцию"

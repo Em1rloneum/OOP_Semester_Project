@@ -41,6 +41,23 @@ class LanguageSwitchTests(TrackerTestMixin, TestCase):
         self.assertContains(response, '<html lang="en">')
 
 
+class RussianPublicPageTests(TestCase):
+    def setUp(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "ru"
+
+    def test_landing_page(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "Ваша книга<br>расходов за месяц", html=False)
+        self.assertContains(response, "Месячные бюджеты")
+
+    def test_login_and_register_pages(self):
+        self.assertContains(self.client.get(reverse("login")), "С возвращением")
+        register = self.client.get(reverse("register"))
+        self.assertContains(register, "Создайте аккаунт")
+        # Django's own form labels come with Django's Russian translation.
+        self.assertContains(register, "Подтверждение пароля")
+
+
 class RussianPageTests(TrackerTestMixin, TestCase):
     """Pages render their text in Russian once Russian is chosen."""
 
@@ -60,19 +77,8 @@ class RussianPageTests(TrackerTestMixin, TestCase):
         for text in ("Мой профиль", "Основная валюта", "Сохранить основную валюту"):
             self.assertContains(response, text)
 
-
-class RussianPublicPageTests(TestCase):
-    def setUp(self):
-        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "ru"
-
-    def test_landing_page(self):
-        response = self.client.get(reverse("home"))
-        self.assertContains(response, "Ваша книга<br>расходов за месяц", html=False)
-        self.assertContains(response, "Месячные бюджеты")
-
-    def test_login_and_register_pages(self):
-        self.assertContains(self.client.get(reverse("login")), "С возвращением")
-        register = self.client.get(reverse("register"))
-        self.assertContains(register, "Создайте аккаунт")
-        # Django's own form labels come with Django's Russian translation.
-        self.assertContains(register, "Подтверждение пароля")
+    def test_dashboard(self):
+        response = self.client.get(reverse("dashboard"))
+        for text in ("Привет, Alice", "Обзор в USD", "Чистые сбережения", "Последние операции"):
+            self.assertContains(response, text)
+        self.assertNotContains(response, "Recent activity")
