@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% load tracker_extras %}
-{% block title %}Delete {{ kind_label }}{% endblock %}
+{% load i18n tracker_extras %}
+{% block title %}{% blocktranslate with kind=kind_label %}Delete {{ kind }}{% endblocktranslate %}{% endblock %}
 
 {% block content %}
 <div class="confirm-wrap">
   <div class="card confirm-card">
     <span class="confirm-icon">{% icon "trash" 26 %}</span>
-    <h1>Delete this {{ kind_label }}?</h1>
+    <h1>{% blocktranslate with kind=kind_label %}Delete this {{ kind }}?{% endblocktranslate %}</h1>
     <p class="confirm-name">“{{ object }}”</p>
     {% if consequence %}<p class="muted">{{ consequence }}</p>{% endif %}
-    <p class="muted"><strong>This cannot be undone.</strong></p>
+    <p class="muted"><strong>{% translate "This cannot be undone." %}</strong></p>
     <form method="post" class="confirm-actions">
       {% csrf_token %}
-      <a class="btn btn-ghost" href="{{ cancel_url }}">Cancel</a>
-      <button class="btn btn-danger" type="submit">{% icon "trash" 16 %} Delete {{ kind_label }}</button>
+      <a class="btn btn-ghost" href="{{ cancel_url }}">{% translate "Cancel" %}</a>
+      <button class="btn btn-danger" type="submit">{% icon "trash" 16 %} {% blocktranslate with kind=kind_label %}Delete {{ kind }}{% endblocktranslate %}</button>
     </form>
   </div>
 </div>

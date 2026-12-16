@@ -1,38 +1,38 @@
 {% extends "base.html" %}
-{% load tracker_extras humanize %}
-{% block title %}Admin panel{% endblock %}
+{% load i18n tracker_extras humanize %}
+{% block title %}{% translate "Admin panel" %}{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <div>
-    <span class="eyebrow">{% icon "shield" 14 %} Administrators only</span>
-    <h1>Admin panel</h1>
-    <p class="muted">Manage the shared default categories and see how the app is used.</p>
+    <span class="eyebrow">{% icon "shield" 14 %} {% translate "Administrators only" %}</span>
+    <h1>{% translate "Admin panel" %}</h1>
+    <p class="muted">{% translate "Manage the shared default categories and see how the app is used." %}</p>
   </div>
-  <a class="btn btn-ghost" href="{% url 'admin:index' %}">{% icon "lock" 16 %} Open Django admin</a>
+  <a class="btn btn-ghost" href="{% url 'admin:index' %}">{% icon "lock" 16 %} {% translate "Open Django admin" %}</a>
 </div>
 
 <section class="kpis">
-  <div class="card kpi"><span class="kpi-icon kpi-net">{% icon "user" %}</span><div><small>Users</small><strong>{{ stats.users }}</strong></div></div>
-  <div class="card kpi"><span class="kpi-icon kpi-income">{% icon "list" %}</span><div><small>Transactions</small><strong>{{ stats.transactions|intcomma }}</strong></div></div>
-  <div class="card kpi"><span class="kpi-icon kpi-budget">{% icon "wallet" %}</span><div><small>Accounts</small><strong>{{ stats.accounts }}</strong></div></div>
-  <div class="card kpi"><span class="kpi-icon kpi-expense">{% icon "target" %}</span><div><small>Budgets</small><strong>{{ stats.budgets }}</strong></div></div>
+  <div class="card kpi"><span class="kpi-icon kpi-net">{% icon "user" %}</span><div><small>{% translate "Users" %}</small><strong>{{ stats.users }}</strong></div></div>
+  <div class="card kpi"><span class="kpi-icon kpi-income">{% icon "list" %}</span><div><small>{% translate "Transactions" %}</small><strong>{{ stats.transactions|intcomma }}</strong></div></div>
+  <div class="card kpi"><span class="kpi-icon kpi-budget">{% icon "wallet" %}</span><div><small>{% translate "Accounts" %}</small><strong>{{ stats.accounts }}</strong></div></div>
+  <div class="card kpi"><span class="kpi-icon kpi-expense">{% icon "target" %}</span><div><small>{% translate "Budgets" %}</small><strong>{{ stats.budgets }}</strong></div></div>
 </section>
 
 <div class="grid-2 grid-gap-lg">
   <section class="card">
     <div class="card-head">
-      <h2>Default categories</h2>
-      <a class="btn btn-soft btn-sm" href="{% url 'default-category-create' %}">{% icon "plus" 14 %} Add</a>
+      <h2>{% translate "Default categories" %}</h2>
+      <a class="btn btn-soft btn-sm" href="{% url 'default-category-create' %}">{% icon "plus" 14 %} {% translate "Add" %}</a>
     </div>
     <ul class="cat-list">
       {% for c in default_categories %}
         <li class="cat-row">
           <span class="cat-icon" style="--c: {{ c.color }}">{% category_icon c.icon 19 %}</span>
-          <span class="cat-row-main"><strong>{{ c.name }}</strong><small class="muted">{{ c.get_kind_display }} · used {{ c.txn_count }} time{{ c.txn_count|pluralize }}</small></span>
+          <span class="cat-row-main"><strong>{{ c.name }}</strong><small class="muted">{{ c.get_kind_display }} · {% blocktranslate count counter=c.txn_count %}used {{ counter }} time{% plural %}used {{ counter }} times{% endblocktranslate %}</small></span>
           <span class="row-actions">
-            <a class="icon-btn icon-btn-sm" href="{% url 'default-category-update' c.pk %}" aria-label="Edit {{ c.name }}">{% icon "edit" 16 %}</a>
-            <a class="icon-btn icon-btn-sm danger" href="{% url 'default-category-delete' c.pk %}" aria-label="Delete {{ c.name }}">{% icon "trash" 16 %}</a>
+            <a class="icon-btn icon-btn-sm" href="{% url 'default-category-update' c.pk %}" aria-label="{% blocktranslate with name=c.name %}Edit {{ name }}{% endblocktranslate %}">{% icon "edit" 16 %}</a>
+            <a class="icon-btn icon-btn-sm danger" href="{% url 'default-category-delete' c.pk %}" aria-label="{% blocktranslate with name=c.name %}Delete {{ name }}{% endblocktranslate %}">{% icon "trash" 16 %}</a>
           </span>
         </li>
       {% endfor %}
@@ -40,16 +40,16 @@
   </section>
 
   <section class="card table-card">
-    <div class="card-head pad-x"><h2>Users</h2><span class="badge">{{ users|length }}</span></div>
+    <div class="card-head pad-x"><h2>{% translate "Users" %}</h2><span class="badge">{{ users|length }}</span></div>
     <table class="table">
-      <thead><tr><th>User</th><th class="hide-sm">Joined</th><th class="num">Accounts</th><th class="num">Transactions</th></tr></thead>
+      <thead><tr><th>{% translate "User" %}</th><th class="hide-sm">{% translate "Joined" %}</th><th class="num">{% translate "Accounts" %}</th><th class="num">{% translate "Transactions" %}</th></tr></thead>
       <tbody>
         {% for u in users %}
           <tr>
             <td>
               <span class="user-cell">
                 <span class="avatar avatar-sm">{{ u.get_short_name|default:u.username|first|upper }}</span>
-                <span><strong>{{ u.username }}</strong>{% if u.is_staff %} <span class="badge badge-muted">Admin</span>{% endif %}<br><small class="muted">{{ u.email|default:"no email" }}</small></span>
+                <span><strong>{{ u.username }}</strong>{% if u.is_staff %} <span class="badge badge-muted">{% translate "Admin" %}</span>{% endif %}<br><small class="muted">{{ u.email|default:_("no email") }}</small></span>
               </span>
             </td>
             <td class="hide-sm muted">{{ u.date_joined|date:"M j, Y" }}</td>

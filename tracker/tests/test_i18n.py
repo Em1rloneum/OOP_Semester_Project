@@ -124,3 +124,13 @@ class RussianPageTests(TrackerTestMixin, TestCase):
         self.assertContains(listing, "Осталось USD $70.00")
         form = self.client.get(reverse("budget-create"))
         self.assertContains(form, "Сохранить бюджет")
+
+    def test_category_and_admin_pages(self):
+        self.assertContains(self.client.get(reverse("category-list")), "Категории расходов")
+        self.client.force_login(self.staff)
+        self.assertContains(self.client.get(reverse("manage-dashboard")), "Стандартные категории")
+
+    def test_not_found_page(self):
+        with self.settings(DEBUG=False):
+            response = self.client.get("/no-such-page/")
+        self.assertContains(response, "Страница не найдена", status_code=404)

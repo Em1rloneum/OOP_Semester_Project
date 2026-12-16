@@ -637,3 +637,100 @@ msgstr "Добавляет неизрасходованный остаток п�
 
 msgid "Save budget"
 msgstr "Сохранить бюджет"
+
+# --- Categories --------------------------------------------------------------
+msgid "Default categories are shared by everyone. Add your own for anything else."
+msgstr "Стандартные категории общие для всех. Для остального добавьте свои."
+
+msgid "New category"
+msgstr "Новая категория"
+
+msgid "Expense categories"
+msgstr "Категории расходов"
+
+msgid "Income categories"
+msgstr "Категории доходов"
+
+msgid "Default"
+msgstr "Стандартная"
+
+msgid "Yours"
+msgstr "Ваша"
+
+msgid "Managed by administrators"
+msgstr "Управляется администраторами"
+
+msgid "Shared"
+msgstr "Общая"
+
+msgid "Delete %(name)s"
+msgstr "Удалить: %(name)s"
+
+# --- Admin panel -------------------------------------------------------------
+msgid "Administrators only"
+msgstr "Только для администраторов"
+
+msgid "Manage the shared default categories and see how the app is used."
+msgstr "Управляйте общими стандартными категориями и следите за использованием приложения."
+
+msgid "Open Django admin"
+msgstr "Открыть админку Django"
+
+msgid "Users"
+msgstr "Пользователи"
+
+msgid "Default categories"
+msgstr "Стандартные категории"
+
+msgid "used %(counter)s time"
+msgid_plural "used %(counter)s times"
+msgstr[0] "использована %(counter)s раз"
+msgstr[1] "использована %(counter)s раза"
+msgstr[2] "использована %(counter)s раз"
+
+msgid "User"
+msgstr "Пользователь"
+
+msgid "Joined"
+msgstr "Регистрация"
+
+msgid "Admin"
+msgstr "Админ"
+
+msgid "no email"
+msgstr "нет почты"
+
+# --- Shared form and delete pages --------------------------------------------
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Delete %(kind)s"
+msgstr "Удалить %(kind)s"
+
+msgid "Delete this %(kind)s?"
+msgstr "Удалить %(kind)s?"
+
+msgid "This cannot be undone."
+msgstr "Это действие нельзя отменить."
+
+# --- Error pages -------------------------------------------------------------
+msgid "You don't have access to this page"
+msgstr "У вас нет доступа к этой странице"
+
+msgid "This area is for administrators only, or the record belongs to someone else."
+msgstr "Этот раздел только для администраторов, или запись принадлежит другому пользователю."
+
+msgid "Page not found"
+msgstr "Страница не найдена"
+
+msgid "The page or record you are looking for doesn't exist, or it belongs to another user."
+msgstr "Страница или запись, которую вы ищете, не существует или принадлежит другому пользователю."
+
+msgid "Something went wrong"
+msgstr "Что-то пошло не так"
+
+msgid "An unexpected error happened. Please try again in a moment."
+msgstr "Произошла непредвиденная ошибка. Попробуйте ещё раз чуть позже."
+
+msgid "Go to the dashboard"
+msgstr "Перейти к сводке"
