@@ -60,7 +60,7 @@
     <span><small>{% blocktranslate with code=total.currency %}Expenses · {{ code }}{% endblocktranslate %}</small><strong class="amount-expense">{{ total.expense|money_in:total.currency }}</strong></span>
     <span>
       <small>{% blocktranslate with code=total.currency %}Net · {{ code }}{% endblocktranslate %}{% if total.converted_from %} · {% blocktranslate with sources=total.converted_from|join:", " %}incl. {{ sources }}{% endblocktranslate %}{% endif %}</small>
-      <strong>{{ total.net|signed_money_in:total.currency }}</strong>
+      <strong class="{% if total.net < 0 %}amount-deficit{% elif total.net > 0 %}amount-income{% endif %}">{{ total.net|signed_money_in:total.currency }}</strong>
     </span>
   {% endfor %}
 </div>

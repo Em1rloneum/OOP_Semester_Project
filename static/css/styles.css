@@ -22,8 +22,8 @@
 
   --income: #286449;
   --income-soft: #e5f1e3;
-  --expense: #a13b30;
-  --expense-soft: #f8e9e3;
+  --expense: #b42836;
+  --expense-soft: #fae8ea;
   --warning: #805417;
   --warning-soft: #faf0d4;
   --info: #305c6a;
@@ -85,8 +85,8 @@
 
   --income: #9cd2ad;
   --income-soft: #24382c;
-  --expense: #f2a596;
-  --expense-soft: #412b27;
+  --expense: #ee828b;
+  --expense-soft: #402327;
   --warning: #e6c37e;
   --warning-soft: #3c3425;
   --info: #9fc7d0;
@@ -355,7 +355,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .amount { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .amount-income { color: var(--income); }
-.amount-expense { color: var(--text); }
+.amount-expense, .amount-deficit { color: var(--expense); }
 
 /* ---------- Forms ---------- */
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; border: 0; padding: 0; min-width: 0; }

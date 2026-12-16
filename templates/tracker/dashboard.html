@@ -90,7 +90,7 @@
         <span class="kpi-icon kpi-net">{% icon "trend" %}</span>
         <div>
           <small>{% translate "Net savings" %}</small>
-          <strong>{{ currency.net|signed_money_in:currency.currency }}</strong>
+          <strong class="{% if currency.net < 0 %}amount-deficit{% elif currency.net > 0 %}amount-income{% endif %}">{{ currency.net|signed_money_in:currency.currency }}</strong>
           {% if currency.total_income %}<span class="kpi-note">{% blocktranslate with rate=currency.savings_rate %}{{ rate }}% of income saved{% endblocktranslate %}</span>{% endif %}
         </div>
       </div>
@@ -260,7 +260,7 @@
         <span class="account-chip-icon acc-{{ account.kind }}">{% icon account.icon 18 %}</span>
         <span>
           <small>{{ account.name }} · {{ account.currency }}</small>
-          <strong class="{% if account.is_overdrawn %}text-expense{% endif %}">{{ account.balance|money_in:account.currency }}</strong>
+          <strong class="{% if account.balance < 0 or account.is_overdrawn %}text-expense{% endif %}">{{ account.balance|money_in:account.currency }}</strong>
           {% if account.converted_balance is not None %}<small class="muted">≈ {{ account.converted_balance|money_in:base_currency }}</small>{% endif %}
         </span>
       </a>
