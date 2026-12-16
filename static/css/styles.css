@@ -199,7 +199,15 @@ ul { margin: 0; padding: 0; list-style: none; }
 .profile-card { max-width: 40rem; }
 .profile-card h1 { margin-bottom: 16px; }
 .profile-card dd { min-width: 0; overflow-wrap: anywhere; }
-.profile-currency-form { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); max-width: 24rem; }
+.profile-footer-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); }
+.settings-stack { display: flex; flex-direction: column; gap: 16px; max-width: 42rem; }
+.settings-stack > .card { margin-top: 0; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.settings-row:first-of-type { padding-top: 4px; }
+.settings-row:last-of-type { border-bottom: 0; padding-bottom: 0; }
+.settings-row-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.settings-row-copy strong { font-size: .95rem; }
+.profile-currency-form { margin-top: 14px; max-width: 24rem; }
 .user-meta { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.25; }
 .user-meta strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .user-meta small { color: var(--muted); }

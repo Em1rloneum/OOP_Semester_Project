@@ -1389,6 +1389,30 @@ msgstr "Итоги и графики на главной странице объ
 msgid "Standard currency set to %(code)s."
 msgstr "Основная валюта установлена: %(code)s."
 
+msgid "Customize appearance, language, and your standard currency."
+msgstr "Настройте оформление, язык и основную валюту."
+
+msgid "Preferences"
+msgstr "Параметры"
+
+msgid "Dark mode"
+msgstr "Тёмная тема"
+
+msgid "Switch between light and dark appearance."
+msgstr "Переключение между светлым и тёмным оформлением."
+
+msgid "Choose the display language for the interface."
+msgstr "Выберите язык интерфейса."
+
+msgid "Current standard currency: %(code)s"
+msgstr "Текущая основная валюта: %(code)s"
+
+msgid "Sign out"
+msgstr "Выход"
+
+msgid "Log out of your account on this device."
+msgstr "Выйти из аккаунта на этом устройстве."
+
 msgid "Click to view transactions"
 msgstr "Нажмите, чтобы открыть операции"
 

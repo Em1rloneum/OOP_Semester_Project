@@ -2,7 +2,7 @@
 {% load i18n tracker_extras %}
 {% block title %}{% translate "My profile" %}{% endblock %}
 {% block content %}
-<a class="back-link" href="{% url 'dashboard' %}">{% icon "chevron-left" 16 %} {% translate "Dashboard" %}</a>
+<a class="back-link" href="{% url 'dashboard' %}">{% icon "chevron-left" 16 %} {% translate "Home" %}</a>
 <div class="card profile-card">
   <h1>{% translate "My profile" %}</h1>
   <dl class="details">
@@ -10,14 +10,14 @@
     <div><dt>{% translate "Username" %}</dt><dd>{{ user.username }}</dd></div>
     <div><dt>{% translate "Email" %}</dt><dd>{{ user.email|default:_("Not provided") }}</dd></div>
     <div><dt>{% translate "Role" %}</dt><dd>{% if user.is_staff %}{% translate "Administrator" %}{% else %}{% translate "Member" %}{% endif %}</dd></div>
-    <div><dt>{% translate "Standard currency" %}</dt><dd>{{ base_currency }}</dd></div>
     <div><dt>{% translate "Member since" %}</dt><dd><time datetime="{{ user.date_joined|date:'Y-m-d' }}">{{ user.date_joined|date:_("F j, Y") }}</time></dd></div>
   </dl>
-  <form class="profile-currency-form" method="post" action="{% url 'base-currency-update' %}">
-    {% csrf_token %}
-    <input type="hidden" name="next" value="{% url 'profile' %}">
-    {% include "includes/field.html" with field=base_currency_form.base_currency %}
-    <button class="btn btn-primary btn-sm" type="submit" data-magnetic data-btn-progress>{% translate "Save standard currency" %}</button>
-  </form>
+  <div class="profile-footer-actions">
+    <a class="link" href="{% url 'settings' %}">{% icon "settings" 15 %} {% translate "Settings" %}</a>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button class="btn btn-danger-ghost btn-sm" type="submit">{% icon "logout" 16 %} {% translate "Log out" %}</button>
+    </form>
+  </div>
 </div>
 {% endblock %}

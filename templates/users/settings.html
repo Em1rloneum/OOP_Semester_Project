@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load i18n tracker_extras %}
+{% block title %}{% translate "Settings" %}{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'dashboard' %}">{% icon "chevron-left" 16 %} {% translate "Home" %}</a>
+<div class="page-header">
+  <div>
+    <span class="eyebrow">{% translate "Setup" %}</span>
+    <h1>{% translate "Settings" %}</h1>
+    <p class="muted">{% translate "Customize appearance, language, and your standard currency." %}</p>
+  </div>
+</div>
+
+<div class="settings-stack">
+  <section class="card">
+    <h2 class="card-title">{% translate "Preferences" %}</h2>
+    <div class="settings-row">
+      <div class="settings-row-copy">
+        <strong>{% translate "Dark mode" %}</strong>
+        <small class="muted">{% translate "Switch between light and dark appearance." %}</small>
+      </div>
+      <button class="theme-switch" type="button" role="switch" aria-checked="false" data-theme-toggle data-toggle-squash title="{% translate "Toggle dark mode" %}" aria-label="{% translate "Toggle dark mode" %}">
+        <span class="theme-switch-track" aria-hidden="true">
+          <span class="theme-switch-thumb">
+            <span class="show-light">{% icon "moon" 14 %}</span><span class="show-dark">{% icon "sun" 14 %}</span>
+          </span>
+        </span>
+      </button>
+    </div>
+    <div class="settings-row">
+      <div class="settings-row-copy">
+        <strong>{% translate "Language" %}</strong>
+        <small class="muted">{% translate "Choose the display language for the interface." %}</small>
+      </div>
+      {% include "includes/language_switch.html" %}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">{% translate "Standard currency" %}</h2>
+    <p class="muted">{% blocktranslate with code=base_currency %}Current standard currency: {{ code }}{% endblocktranslate %}</p>
+    <form class="profile-currency-form" method="post" action="{% url 'base-currency-update' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{% url 'settings' %}">
+      {% include "includes/field.html" with field=base_currency_form.base_currency %}
+      <button class="btn btn-primary btn-sm" type="submit" data-magnetic data-btn-progress>{% translate "Save standard currency" %}</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="settings-row">
+      <div class="settings-row-copy">
+        <strong>{% translate "Sign out" %}</strong>
+        <small class="muted">{% translate "Log out of your account on this device." %}</small>
+      </div>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="btn btn-danger-ghost btn-sm" type="submit">{% icon "logout" 16 %} {% translate "Log out" %}</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

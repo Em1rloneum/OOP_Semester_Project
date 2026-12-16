@@ -64,22 +64,7 @@
             </span>
             {% icon "chevron-right" 14 %}
           </a>
-          <button class="theme-switch" type="button" role="switch" aria-checked="false" data-theme-toggle data-toggle-squash title="{% translate "Toggle dark mode" %}" aria-label="{% translate "Toggle dark mode" %}">
-            <span class="theme-switch-track" aria-hidden="true">
-              <span class="theme-switch-thumb">
-                <span class="show-light">{% icon "moon" 14 %}</span><span class="show-dark">{% icon "sun" 14 %}</span>
-              </span>
-            </span>
-          </button>
         </div>
-        <div class="sidebar-lang">
-          <span class="sidebar-lang-label">{% icon "globe" 16 %} {% translate "Language" %}</span>
-          {% include "includes/language_switch.html" %}
-        </div>
-        <form method="post" action="{% url 'logout' %}">
-          {% csrf_token %}
-          <button class="nav-link nav-button" type="submit">{% icon "logout" %} {% translate "Log out" %}</button>
-        </form>
       </div>
     </aside>
     <div class="backdrop" data-nav-close></div>

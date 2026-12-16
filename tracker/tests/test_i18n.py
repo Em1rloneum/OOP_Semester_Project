@@ -38,10 +38,10 @@ class LanguageSwitchTests(ResetLanguageMixin, TrackerTestMixin, TestCase):
         response = self.client.get(reverse("home"), HTTP_ACCEPT_LANGUAGE="ru-RU,ru;q=0.9")
         self.assertContains(response, '<html lang="ru">')
 
-    def test_switch_is_shown_in_the_app_sidebar(self):
+    def test_switch_is_shown_in_settings(self):
         self.client.force_login(self.user)
-        response = self.client.get(reverse("dashboard"))
-        self.assertContains(response, 'class="sidebar-lang"')
+        response = self.client.get(reverse("settings"))
+        self.assertContains(response, 'class="lang-switch"')
         self.assertContains(response, reverse("set_language"))
 
     def test_languages_are_named_in_their_own_language(self):
@@ -84,14 +84,18 @@ class RussianPageTests(ResetLanguageMixin, TrackerTestMixin, TestCase):
 
     def test_sidebar_navigation(self):
         response = self.client.get(reverse("dashboard"))
-        for text in ("Новая операция", "Операции", "Бюджеты", "Счета", "Категории", "Выйти"):
+        for text in ("Новая операция", "Главная", "Операции", "Бюджеты", "Счета", "Категории", "Настройки"):
             self.assertContains(response, text)
         self.assertNotContains(response, "Log out")
 
-    def test_profile_page(self):
-        response = self.client.get(reverse("profile"))
-        for text in ("Мой профиль", "Основная валюта", "Сохранить основную валюту"):
-            self.assertContains(response, text)
+    def test_profile_and_settings_pages(self):
+        profile = self.client.get(reverse("profile"))
+        for text in ("Мой профиль", "Имя пользователя", "Выйти"):
+            self.assertContains(profile, text)
+
+        settings_page = self.client.get(reverse("settings"))
+        for text in ("Настройки", "Тёмная тема", "Основная валюта", "Сохранить основную валюту", "Выйти"):
+            self.assertContains(settings_page, text)
 
     def test_dashboard(self):
         response = self.client.get(reverse("dashboard"))
