@@ -497,3 +497,46 @@ msgstr "Записано"
 
 msgid "edited %(ago)s ago"
 msgstr "изменено %(ago)s назад"
+
+# --- Accounts ----------------------------------------------------------------
+msgid "Each account type follows its own spending rule."
+msgstr "Для каждого типа счёта действует своё правило расходов."
+
+msgid "New account"
+msgstr "Новый счёт"
+
+msgid "Net worth · %(code)s"
+msgstr "Капитал · %(code)s"
+
+msgid "Available · %(code)s"
+msgstr "Доступно · %(code)s"
+
+msgid "%(percent)s%% of the credit limit used"
+msgstr "Использовано %(percent)s%% кредитного лимита"
+
+msgid "No accounts yet"
+msgstr "Счетов пока нет"
+
+msgid "Add a wallet, bank account or credit card."
+msgstr "Добавьте кошелёк, банковский счёт или кредитную карту."
+
+msgid "All accounts"
+msgstr "Все счета"
+
+msgid "Balance · %(code)s"
+msgstr "Баланс · %(code)s"
+
+msgid "Available to spend"
+msgstr "Доступно для трат"
+
+msgid "%(percent)s%% of limit used"
+msgstr "Использовано %(percent)s%% лимита"
+
+msgid "Latest transactions"
+msgstr "Последние операции"
+
+msgid "See all %(count)s"
+msgstr "Показать все (%(count)s)"
+
+msgid "No transactions in this account yet."
+msgstr "По этому счёту операций пока нет."

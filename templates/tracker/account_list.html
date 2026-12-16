@@ -1,27 +1,27 @@
 {% extends "base.html" %}
-{% load tracker_extras %}
-{% block title %}Accounts{% endblock %}
+{% load i18n tracker_extras %}
+{% block title %}{% translate "Accounts" %}{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <div>
-    <span class="eyebrow">Setup</span>
-    <h1>Accounts</h1>
-    <p class="muted">Each account type follows its own spending rule.</p>
+    <span class="eyebrow">{% translate "Setup" %}</span>
+    <h1>{% translate "Accounts" %}</h1>
+    <p class="muted">{% translate "Each account type follows its own spending rule." %}</p>
   </div>
-  <a class="btn btn-primary" href="{% url 'account-create' %}">{% icon "plus" 16 %} New account</a>
+  <a class="btn btn-primary" href="{% url 'account-create' %}">{% icon "plus" 16 %} {% translate "New account" %}</a>
 </div>
 
 {% if accounts %}
   <div class="summary-strip">
     {% for totals in currency_totals %}
       <span>
-        <small>Net worth · {{ totals.currency }}{% if totals.converted_from %} · incl. {{ totals.converted_from|join:", " }}{% endif %}</small>
+        <small>{% blocktranslate with code=totals.currency %}Net worth · {{ code }}{% endblocktranslate %}{% if totals.converted_from %} · {% blocktranslate with sources=totals.converted_from|join:", " %}incl. {{ sources }}{% endblocktranslate %}{% endif %}</small>
         <strong class="{% if totals.net_worth < 0 %}amount-expense{% endif %}">{{ totals.net_worth|money_in:totals.currency }}</strong>
       </span>
-      <span><small>Available · {{ totals.currency }}</small><strong>{{ totals.total_available|money_in:totals.currency }}</strong></span>
+      <span><small>{% blocktranslate with code=totals.currency %}Available · {{ code }}{% endblocktranslate %}</small><strong>{{ totals.total_available|money_in:totals.currency }}</strong></span>
     {% endfor %}
-    <span><small>Accounts</small><strong>{{ accounts|length }}</strong></span>
+    <span><small>{% translate "Accounts" %}</small><strong>{{ accounts|length }}</strong></span>
   </div>
 
   <div class="account-grid">
@@ -38,16 +38,16 @@
         </p>
         <div class="account-card-foot">
           <span>{{ account.limit_description }}</span>
-          <span>{{ account.txn_count }} transaction{{ account.txn_count|pluralize }}</span>
+          <span>{% blocktranslate count counter=account.txn_count %}{{ counter }} transaction{% plural %}{{ counter }} transactions{% endblocktranslate %}</span>
         </div>
         {% if account.kind == "credit" %}
-          <div class="progress progress-{% if account.utilisation >= 80 %}over{% elif account.utilisation >= 50 %}warning{% else %}ok{% endif %}" title="{{ account.utilisation }}% of the credit limit used"><span style="width: {{ account.utilisation }}%"></span></div>
+          <div class="progress progress-{% if account.utilisation >= 80 %}over{% elif account.utilisation >= 50 %}warning{% else %}ok{% endif %}" title="{% blocktranslate with percent=account.utilisation %}{{ percent }}% of the credit limit used{% endblocktranslate %}"><span style="width: {{ account.utilisation }}%"></span></div>
         {% endif %}
       </a>
     {% endfor %}
   </div>
 {% else %}
   {% url 'account-create' as create_url %}
-  {% include "includes/empty_state.html" with icon_name="wallet" title="No accounts yet" text="Add a wallet, bank account or credit card." action_url=create_url action_label="Add account" %}
+  {% include "includes/empty_state.html" with icon_name="wallet" title=_("No accounts yet") text=_("Add a wallet, bank account or credit card.") action_url=create_url action_label=_("Add account") %}
 {% endif %}
 {% endblock %}

@@ -98,3 +98,13 @@ class RussianPageTests(TrackerTestMixin, TestCase):
         form = self.client.get(reverse("transaction-create"))
         self.assertContains(form, "Как работают правила")
         self.assertContains(form, "<strong>Наличные</strong> не могут уйти в минус.", html=False)
+
+    def test_account_pages(self):
+        for _ in range(5):
+            self.record("1.00", account=self.cash)
+        listing = self.client.get(reverse("account-list"))
+        self.assertContains(listing, "Новый счёт")
+        self.assertContains(listing, "5 операций")
+        detail = self.client.get(self.cash.get_absolute_url())
+        self.assertContains(detail, "Доступно для трат")
+        self.assertContains(detail, "Показать все (5)")
