@@ -315,3 +315,185 @@ msgstr "В этом месяце ничего не записано."
 
 msgid "Add transaction"
 msgstr "Добавить операцию"
+
+# --- Transactions ------------------------------------------------------------
+msgid "History"
+msgstr "История"
+
+msgid "Search, filter and sort everything you have recorded."
+msgstr "Ищите, фильтруйте и сортируйте все записанные операции."
+
+msgid "Export"
+msgstr "Экспорт"
+
+msgid "Download %(format)s"
+msgstr "Скачать %(format)s"
+
+msgid "Add"
+msgstr "Добавить"
+
+msgid "Filters"
+msgstr "Фильтры"
+
+msgctxt "button"
+msgid "Search"
+msgstr "Найти"
+
+msgid "Clear all"
+msgstr "Сбросить всё"
+
+msgid "Apply filters"
+msgstr "Применить фильтры"
+
+msgid "Showing"
+msgstr "Показано"
+
+msgid "%(counter)s transaction"
+msgid_plural "%(counter)s transactions"
+msgstr[0] "%(counter)s операция"
+msgstr[1] "%(counter)s операции"
+msgstr[2] "%(counter)s операций"
+
+msgid "Income · %(code)s"
+msgstr "Доходы · %(code)s"
+
+msgid "Expenses · %(code)s"
+msgstr "Расходы · %(code)s"
+
+msgid "Net · %(code)s"
+msgstr "Итого · %(code)s"
+
+msgid "incl. %(sources)s"
+msgstr "вкл. %(sources)s"
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "Account"
+msgstr "Счёт"
+
+msgid "Amount"
+msgstr "Сумма"
+
+msgid "Actions"
+msgstr "Действия"
+
+msgid "Edit %(name)s"
+msgstr "Изменить: %(name)s"
+
+msgid "Pages"
+msgstr "Страницы"
+
+msgid "Previous"
+msgstr "Назад"
+
+msgid "Page %(number)s of %(total)s"
+msgstr "Страница %(number)s из %(total)s"
+
+msgid "Next"
+msgstr "Далее"
+
+msgid "No transactions match your search"
+msgstr "Нет операций, подходящих под поиск"
+
+msgid "Try a different word, widen the date range or remove some filters."
+msgstr "Попробуйте другое слово, расширьте диапазон дат или уберите часть фильтров."
+
+msgid "Clear search and filters"
+msgstr "Сбросить поиск и фильтры"
+
+msgid "No transactions yet"
+msgstr "Операций пока нет"
+
+msgid "Record your first income or expense to start seeing insights."
+msgstr "Запишите первый доход или расход, чтобы увидеть аналитику."
+
+msgid "Add a transaction"
+msgstr "Добавить операцию"
+
+msgid "Edit transaction"
+msgstr "Изменить операцию"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Balances and budgets update automatically when you save."
+msgstr "Остатки и бюджеты обновятся автоматически после сохранения."
+
+msgid "Transaction type"
+msgstr "Тип операции"
+
+msgid "Budget exception"
+msgstr "Превышение бюджета"
+
+msgid "Save changes"
+msgstr "Сохранить изменения"
+
+msgid "Save transaction"
+msgstr "Сохранить операцию"
+
+msgid "Save and view list"
+msgstr "Сохранить и открыть список"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "How the rules work"
+msgstr "Как работают правила"
+
+msgid "<strong>Any currency</strong> can be entered and converts automatically into the selected account's currency."
+msgstr "<strong>Любую валюту</strong> можно ввести — сумма автоматически пересчитается в валюту выбранного счёта."
+
+msgid "<strong>Cash</strong> can't go below zero."
+msgstr "<strong>Наличные</strong> не могут уйти в минус."
+
+msgid "<strong>Bank accounts</strong> may use their overdraft."
+msgstr "<strong>Банковские счета</strong> могут использовать овердрафт."
+
+msgid "<strong>Credit cards</strong> can spend up to their credit limit."
+msgstr "<strong>Кредитные карты</strong> тратят в пределах кредитного лимита."
+
+msgid "<strong>Strict budgets</strong> need a reason above the monthly limit. Enter it under Budget exception."
+msgstr "<strong>Строгим бюджетам</strong> нужна причина для расходов сверх месячного лимита. Укажите её в разделе «Превышение бюджета»."
+
+msgid "Need a new category?"
+msgstr "Нужна новая категория?"
+
+msgid "All transactions"
+msgstr "Все операции"
+
+msgid "Originally %(amount)s"
+msgstr "Изначально %(amount)s"
+
+msgid "Edit"
+msgstr "Изменить"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Details"
+msgstr "Подробности"
+
+msgid "Conversion"
+msgstr "Пересчёт"
+
+msgid "Tags"
+msgstr "Теги"
+
+msgid "None"
+msgstr "Нет"
+
+msgid "Note"
+msgstr "Заметка"
+
+msgid "Reason for going over budget"
+msgstr "Причина превышения бюджета"
+
+msgid "Recorded"
+msgstr "Записано"
+
+msgid "edited %(ago)s ago"
+msgstr "изменено %(ago)s назад"

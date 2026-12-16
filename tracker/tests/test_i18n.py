@@ -82,3 +82,19 @@ class RussianPageTests(TrackerTestMixin, TestCase):
         for text in ("Привет, Alice", "Обзор в USD", "Чистые сбережения", "Последние операции"):
             self.assertContains(response, text)
         self.assertNotContains(response, "Recent activity")
+
+    def test_transaction_pages(self):
+        txn = self.record("12.00", description="Bread")
+        listing = self.client.get(reverse("transaction-list"))
+        self.assertContains(listing, "1 операция")
+        self.assertContains(listing, "Применить фильтры")
+        self.record("3.00", description="Milk")
+        self.assertContains(self.client.get(reverse("transaction-list")), "2 операции")
+
+        detail = self.client.get(txn.get_absolute_url())
+        self.assertContains(detail, "Подробности")
+        self.assertContains(detail, "Все операции")
+
+        form = self.client.get(reverse("transaction-create"))
+        self.assertContains(form, "Как работают правила")
+        self.assertContains(form, "<strong>Наличные</strong> не могут уйти в минус.", html=False)
