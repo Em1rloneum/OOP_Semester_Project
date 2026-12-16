@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% load i18n tracker_extras %}
-{% block title %}{% translate "Dashboard" %}{% endblock %}
+{% block title %}{% translate "Home" %}{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <div>
-    <span class="eyebrow">{% translate "Dashboard" %}</span>
+    <span class="eyebrow">{% translate "Home" %}</span>
     <h1>{% blocktranslate with name=user.get_short_name|default:user.username %}Hi, {{ name }}{% endblocktranslate %}</h1>
     <p class="muted">{% blocktranslate with month=summary.month|date:"F Y" %}Here is how {{ month }} is going.{% endblocktranslate %}</p>
   </div>
@@ -34,24 +34,6 @@
   {% include "includes/empty_state.html" with icon_name="wallet" title=_("Add your first account") text=_("Accounts are where your money lives – a wallet, a bank account or a credit card.") action_url=create_url action_label=_("Add account") %}
 {% else %}
 
-{% if not currency_confirmed %}
-<section class="card currency-setup-card" aria-labelledby="standard-currency-heading">
-  <div class="currency-setup-copy">
-    <h2 id="standard-currency-heading">{% translate "Choose your standard currency" %}</h2>
-    <p class="muted">{% translate "Dashboard totals and charts automatically convert spending from any currency (such as KGS, PKR, INR, or EUR) into one combined total." %}</p>
-  </div>
-  <form class="currency-setup-form" method="post" action="{% url 'base-currency-update' %}">
-    {% csrf_token %}
-    <input type="hidden" name="next" value="{{ request.get_full_path }}">
-    <div class="currency-setup-field">
-      <label class="sr-only" for="{{ base_currency_form.base_currency.id_for_label }}">{% translate "Standard currency" %}</label>
-      {{ base_currency_form.base_currency }}
-    </div>
-    <button class="btn btn-primary" type="submit" data-magnetic data-btn-progress>{% translate "Set standard currency" %}</button>
-  </form>
-</section>
-{% endif %}
-
 {% with currency=summary.overview %}
 <section class="currency-report">
   <div class="card">
@@ -62,20 +44,6 @@
           <small class="muted">{% blocktranslate with code=currency.currency sources=currency.converted_from_currencies|join:", " %}Combined total in {{ code }} (auto-converted from {{ sources }}){% endblocktranslate %}</small>
         {% endif %}
       </div>
-      <details class="currency-switcher" data-origin-menu="details">
-        <summary class="link">{% translate "Change currency" %}</summary>
-        <form class="currency-switcher-popover" method="post" action="{% url 'base-currency-update' %}">
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.get_full_path }}">
-          <label for="dashboard-base-currency">{% translate "Standard currency" %}</label>
-          <select name="base_currency" id="dashboard-base-currency" class="input select" data-searchable-select="true">
-            {% for code, label in base_currency_form.base_currency.field.choices %}
-              <option value="{{ code }}"{% if code == currency.currency %} selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-          <button class="btn btn-primary btn-sm btn-block" type="submit" data-btn-progress>{% translate "Update" %}</button>
-        </form>
-      </details>
     </div>
     <section class="kpis">
       <div class="card kpi" data-velocity-tilt>

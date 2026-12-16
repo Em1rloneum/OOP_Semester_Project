@@ -119,32 +119,29 @@ class DashboardView(LoginRequiredMixin, TemplateView):
                 if account.currency != base_currency
                 else None
             )
-        preference = get_user_preference(self.request.user)
         context.update(
             summary=summary,
             accounts=accounts,
             has_accounts=bool(accounts),
             base_currency=base_currency,
-            currency_confirmed=bool(preference and preference.currency_confirmed),
-            base_currency_form=BaseCurrencyForm(initial={"base_currency": base_currency}),
         )
         return context
 
 
 class BaseCurrencyUpdateView(LoginRequiredMixin, View):
-    """Persist the user's preferred standard dashboard currency."""
+    """Persist the user's preferred standard display currency."""
 
     def post(self, request, *args, **kwargs):
         form = BaseCurrencyForm(request.POST)
-        next_url = request.POST.get("next") or reverse("dashboard")
+        next_url = request.POST.get("next") or reverse("settings")
         if not url_has_allowed_host_and_scheme(
             next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
         ):
-            next_url = reverse("dashboard")
+            next_url = reverse("settings")
         if form.is_valid():
             code = form.cleaned_data["base_currency"]
             set_user_base_currency(request.user, code)
-            messages.success(request, gettext("Standard dashboard currency set to %(code)s.") % {"code": code})
+            messages.success(request, gettext("Standard currency set to %(code)s.") % {"code": code})
         else:
             messages.error(request, gettext("Choose a valid currency from the list."))
         return redirect(next_url)

@@ -1368,6 +1368,27 @@ msgstr "Добавить в избранное"
 msgid "Remove from favorites"
 msgstr "Убрать из избранного"
 
+msgid "Home"
+msgstr "Главная"
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Manage your account details and standard currency."
+msgstr "Управляйте данными аккаунта и основной валютой."
+
+msgid "Log in to see your home overview."
+msgstr "Войдите, чтобы открыть главную страницу."
+
+msgid "Choose your standard currency when creating your account. You can change it later in Settings."
+msgstr "Выберите основную валюту при создании аккаунта. Позже её можно изменить в Настройках."
+
+msgid "Home totals and charts are combined and shown in this currency."
+msgstr "Итоги и графики на главной странице объединяются и показываются в этой валюте."
+
+msgid "Standard currency set to %(code)s."
+msgstr "Основная валюта установлена: %(code)s."
+
 msgid "Click to view transactions"
 msgstr "Нажмите, чтобы открыть операции"
 

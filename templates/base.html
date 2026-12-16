@@ -40,12 +40,13 @@
 
       <nav class="nav" data-pill-glide="vertical">
         <span class="nav-label">{% translate "Overview" %}</span>
-        <a href="{% url 'dashboard' %}" class="nav-link {% if nav_section == 'dashboard' %}active{% endif %}" {% if nav_section == 'dashboard' %}aria-current="location"{% endif %}>{% icon "dashboard" %} {% translate "Dashboard" %}</a>
+        <a href="{% url 'dashboard' %}" class="nav-link {% if nav_section == 'dashboard' %}active{% endif %}" {% if nav_section == 'dashboard' %}aria-current="location"{% endif %}>{% icon "home" %} {% translate "Home" %}</a>
         <a href="{% url 'transaction-list' %}" class="nav-link {% if nav_section == 'transaction' %}active{% endif %}" {% if nav_section == 'transaction' %}aria-current="location"{% endif %}>{% icon "list" %} {% translate "Transactions" %}</a>
         <a href="{% url 'budget-list' %}" class="nav-link {% if nav_section == 'budget' %}active{% endif %}" {% if nav_section == 'budget' %}aria-current="location"{% endif %}>{% icon "target" %} {% translate "Budgets" %}</a>
         <span class="nav-label">{% translate "Setup" %}</span>
         <a href="{% url 'account-list' %}" class="nav-link {% if nav_section == 'account' %}active{% endif %}" {% if nav_section == 'account' %}aria-current="location"{% endif %}>{% icon "wallet" %} {% translate "Accounts" %}</a>
         <a href="{% url 'category-list' %}" class="nav-link {% if nav_section == 'category' %}active{% endif %}" {% if nav_section == 'category' %}aria-current="location"{% endif %}>{% icon "folder" %} {% translate "Categories" %}</a>
+        <a href="{% url 'settings' %}" class="nav-link {% if nav_section == 'settings' %}active{% endif %}" {% if nav_section == 'settings' %}aria-current="location"{% endif %}>{% icon "settings" %} {% translate "Settings" %}</a>
         {% if user.is_staff %}
           <span class="nav-label">{% translate "Administration" %}</span>
           <a href="{% url 'manage-dashboard' %}" class="nav-link {% if nav_section == 'manage' %}active{% endif %}" {% if nav_section == 'manage' %}aria-current="location"{% endif %}>{% icon "shield" %} {% translate "Admin panel" %}</a>

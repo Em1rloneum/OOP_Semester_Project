@@ -19,7 +19,7 @@ class RegisterForm(StyledFormMixin, UserCreationForm):
         initial=Account.Currency.USD,
         label=_("Standard currency"),
         widget=SearchableSelect,
-        help_text=_("Your dashboard totals and starter wallet will use this currency. You can change it later."),
+        help_text=_("Choose your standard currency when creating your account. You can change it later in Settings."),
     )
 
     class Meta:

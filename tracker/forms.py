@@ -437,7 +437,7 @@ class BaseCurrencyForm(StyledFormMixin, forms.Form):
         choices=Account.Currency.choices,
         label=_("Standard currency"),
         widget=SearchableSelect,
-        help_text=_("Dashboard totals and charts are combined and shown in this currency."),
+        help_text=_("Home totals and charts are combined and shown in this currency."),
     )
 
 
