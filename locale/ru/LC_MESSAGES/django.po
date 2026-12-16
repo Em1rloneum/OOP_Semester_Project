@@ -1368,6 +1368,15 @@ msgstr "Добавить в избранное"
 msgid "Remove from favorites"
 msgstr "Убрать из избранного"
 
+msgid "Click to view transactions"
+msgstr "Нажмите, чтобы открыть операции"
+
+msgid "%(month)s income %(amount)s"
+msgstr "Доходы за %(month)s: %(amount)s"
+
+msgid "%(month)s expenses %(amount)s"
+msgstr "Расходы за %(month)s: %(amount)s"
+
 # --- Date formats (Django date filter syntax) --------------------------------
 msgid "M j"
 msgstr "j b"

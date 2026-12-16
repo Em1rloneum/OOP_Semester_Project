@@ -1010,6 +1010,133 @@
   }
 
   // =========================================================================
+  // 12. INTERACTIVE 6-MONTH BAR CHART TOOLTIPS (Income / Expenses / Savings)
+  // =========================================================================
+  document.querySelectorAll("[data-bar-chart]").forEach(function (chart) {
+    var tooltip = chart.querySelector("[data-bar-tooltip]");
+    var triggers = chart.querySelectorAll("[data-bar-trigger]");
+    if (!tooltip || !triggers.length) return;
+
+    var labelIncome = chart.getAttribute("data-label-income") || "Income";
+    var labelExpense = chart.getAttribute("data-label-expense") || "Expenses";
+    var labelSavings = chart.getAttribute("data-label-savings") || "Net savings";
+    var labelHint = chart.getAttribute("data-label-hint") || "Click to view transactions";
+    var activeTrigger = null;
+
+    function buildRow(dotClass, label, value, valClass, focused) {
+      var row = document.createElement("div");
+      row.className = "bar-tip-row" + (focused ? " is-focus" : "");
+      var left = document.createElement("span");
+      left.className = "bar-tip-row-label";
+      var dot = document.createElement("span");
+      dot.className = "bar-tip-dot " + dotClass;
+      var text = document.createElement("span");
+      text.textContent = label;
+      left.appendChild(dot);
+      left.appendChild(text);
+      var strong = document.createElement("strong");
+      if (valClass) strong.className = valClass;
+      strong.textContent = value;
+      row.appendChild(left);
+      row.appendChild(strong);
+      return row;
+    }
+
+    function showTooltip(trigger) {
+      activeTrigger = trigger;
+      triggers.forEach(function (el) { el.classList.toggle("is-active", el === trigger); });
+
+      var kind = trigger.getAttribute("data-bar-kind");
+      var month = trigger.getAttribute("data-bar-month") || "";
+      var income = trigger.getAttribute("data-bar-income") || "";
+      var expense = trigger.getAttribute("data-bar-expense") || "";
+      var net = trigger.getAttribute("data-bar-net") || "";
+      var netSign = trigger.getAttribute("data-bar-net-sign") || "neutral";
+
+      tooltip.textContent = "";
+      var head = document.createElement("div");
+      head.className = "bar-tip-head";
+      var titleSpan = document.createElement("span");
+      titleSpan.textContent = month;
+      head.appendChild(titleSpan);
+      tooltip.appendChild(head);
+
+      var rows = document.createElement("div");
+      rows.className = "bar-tip-rows";
+      rows.appendChild(buildRow("bar-tip-dot-income", labelIncome, income, "bar-tip-val-income", kind === "income"));
+      rows.appendChild(buildRow("bar-tip-dot-expense", labelExpense, expense, "bar-tip-val-expense", kind === "expense"));
+      var div = document.createElement("div");
+      div.className = "bar-tip-divider";
+      rows.appendChild(div);
+      var netClass = netSign === "deficit" ? "bar-tip-val-deficit" : (netSign === "income" ? "bar-tip-val-income" : "");
+      rows.appendChild(buildRow("bar-tip-dot-savings", labelSavings, net, netClass, false));
+      tooltip.appendChild(rows);
+
+      var hint = document.createElement("div");
+      hint.className = "bar-tip-hint";
+      hint.textContent = labelHint;
+      tooltip.appendChild(hint);
+
+      // Measure & place cleanly beside the month's bar pair so neither bar nor card header is obscured
+      var cRect = chart.getBoundingClientRect();
+      var pairEl = trigger.closest(".bar-pair") || trigger;
+      var pRect = pairEl.getBoundingClientRect();
+      var tipW = tooltip.offsetWidth || 204;
+      var tipH = tooltip.offsetHeight || 126;
+      var pairLeft = pRect.left - cRect.left;
+      var pairRight = pRect.right - cRect.left;
+      var placeLeft = (pairLeft + pRect.width / 2) > (cRect.width * 0.52);
+      var x = placeLeft ? (pairLeft - tipW - 12) : (pairRight + 12);
+      x = Math.max(4, Math.min(cRect.width - tipW - 4, x));
+
+      var fillEl = trigger.querySelector(".bar:not(.is-empty)");
+      var anchorTop = fillEl ? (fillEl.getBoundingClientRect().top - cRect.top) : (pRect.height * 0.35);
+      var y = Math.max(4, Math.min(cRect.height - tipH - 28, anchorTop - 10));
+
+      tooltip.style.setProperty("--tip-x", x.toFixed(1) + "px");
+      tooltip.style.setProperty("--tip-y", y.toFixed(1) + "px");
+      tooltip.classList.add("is-visible");
+      tooltip.setAttribute("aria-hidden", "false");
+    }
+
+    function hideTooltip() {
+      activeTrigger = null;
+      triggers.forEach(function (el) { el.classList.remove("is-active"); });
+      tooltip.classList.remove("is-visible");
+      tooltip.setAttribute("aria-hidden", "true");
+    }
+
+    triggers.forEach(function (trigger) {
+      trigger.addEventListener("pointerenter", function (event) {
+        if (event.pointerType === "touch") return;
+        showTooltip(trigger);
+      });
+      trigger.addEventListener("focus", function () { showTooltip(trigger); });
+      trigger.addEventListener("blur", function () {
+        window.setTimeout(function () {
+          if (!chart.contains(document.activeElement)) hideTooltip();
+        }, 60);
+      });
+      // Touch phones: first tap reveals the Income/Expenses/Savings tooltip, second tap opens transactions
+      trigger.addEventListener("click", function (event) {
+        if (hasFinePointer()) return;
+        if (activeTrigger !== trigger) {
+          event.preventDefault();
+          showTooltip(trigger);
+        }
+      });
+    });
+
+    chart.addEventListener("pointerleave", hideTooltip);
+    document.addEventListener("click", function (event) {
+      if (activeTrigger && !chart.contains(event.target)) hideTooltip();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && activeTrigger) hideTooltip();
+    });
+  });
+
+  // =========================================================================
   // Existing progressive enhancements
   // =========================================================================
 

@@ -1945,6 +1945,102 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
   transform: scaleX(1.06) scaleY(.98);
 }
 
+/* Interactive floating bar tooltip */
+.bar-tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  min-width: 196px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(var(--tip-x, 0px), calc(var(--tip-y, 0px) + 6px), 0) scale(.94);
+  transition:
+    opacity .18s ease,
+    transform .24s var(--spring),
+    visibility 0s linear .18s;
+}
+.bar-tooltip.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(var(--tip-x, 0px), var(--tip-y, 0px), 0) scale(1);
+  transition:
+    opacity .18s ease,
+    transform .26s var(--spring),
+    visibility 0s linear 0s;
+}
+.bar-tip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--text);
+  padding-bottom: 7px;
+  margin-bottom: 7px;
+  border-bottom: 1px solid var(--border);
+}
+.bar-tip-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.bar-tip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: .8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.bar-tip-row strong {
+  font-weight: 700;
+  color: var(--text);
+}
+.bar-tip-row.is-focus {
+  color: var(--text);
+  font-weight: 600;
+}
+.bar-tip-row-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bar-tip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.bar-tip-dot-income { background: linear-gradient(180deg, var(--liquid-green-top), var(--liquid-green-bot)); }
+.bar-tip-dot-expense { background: linear-gradient(180deg, var(--liquid-red-top), var(--liquid-red-bot)); }
+.bar-tip-dot-savings { background: var(--primary); }
+.bar-tip-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 2px 0;
+}
+.bar-tip-val-income { color: var(--income) !important; }
+.bar-tip-val-expense,
+.bar-tip-val-deficit { color: var(--expense) !important; }
+.bar-tip-hint {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+  font-size: .72rem;
+  color: var(--primary);
+  font-weight: 600;
+}
 .bar-rail-income {
   background: linear-gradient(180deg, var(--liquid-green-rail-top) 0%, var(--liquid-green-rail-bot) 100%);
 }

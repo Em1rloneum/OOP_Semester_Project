@@ -135,7 +135,14 @@
       <h2>{% blocktranslate with code=currency.currency %}Last 6 months · {{ code }}{% endblocktranslate %}</h2>
       <div class="chart-legend"><span class="dot" style="--c: var(--income)"></span> {% translate "Income" %} <span class="dot" style="--c: var(--expense)"></span> {% translate "Expenses" %}</div>
     </div>
-    <div class="bars-chart">
+    <div
+      class="bars-chart"
+      data-bar-chart
+      data-label-income="{% translate 'Income' %}"
+      data-label-expense="{% translate 'Expenses' %}"
+      data-label-savings="{% translate 'Net savings' %}"
+      data-label-hint="{% translate 'Click to view transactions' %}"
+    >
       <div class="bars-yaxis" aria-hidden="true">
         {% for tick in currency.trend_ticks %}<span>{{ tick }}</span>{% endfor %}
       </div>
@@ -143,17 +150,40 @@
         {% for m in currency.trend %}
           <div class="bar-group {% if m.month == summary.month %}is-current{% endif %}" style="--bar-i: {{ forloop.counter0 }}">
             <div class="bar-pair">
-              <div class="bar-rail bar-rail-income" title="{% blocktranslate with amount=m.income|money_in:currency.currency %}Income {{ amount }}{% endblocktranslate %}">
+              <a
+                class="bar-rail bar-rail-income"
+                href="{% url 'transaction-list' %}?kind=income&amp;date_from={{ m.month|date:'Y-m-d' }}&amp;date_to={{ m.month|date:'Y-m-t' }}"
+                data-bar-trigger
+                data-bar-kind="income"
+                data-bar-month="{{ m.month|date:'F Y' }}"
+                data-bar-income="{{ m.income|money_in:currency.currency }}"
+                data-bar-expense="{{ m.expense|money_in:currency.currency }}"
+                data-bar-net="{{ m.net|signed_money_in:currency.currency }}"
+                data-bar-net-sign="{% if m.net < 0 %}deficit{% elif m.net > 0 %}income{% else %}neutral{% endif %}"
+                aria-label="{% blocktranslate with month=m.month|date:'F Y' amount=m.income|money_in:currency.currency %}{{ month }} income {{ amount }}{% endblocktranslate %}"
+              >
                 <span class="bar bar-income{% if m.income_pct == 0 %} is-empty{% endif %}" style="height: {{ m.income_pct }}%"></span>
-              </div>
-              <div class="bar-rail bar-rail-expense" title="{% blocktranslate with amount=m.expense|money_in:currency.currency %}Expenses {{ amount }}{% endblocktranslate %}">
+              </a>
+              <a
+                class="bar-rail bar-rail-expense"
+                href="{% url 'transaction-list' %}?kind=expense&amp;date_from={{ m.month|date:'Y-m-d' }}&amp;date_to={{ m.month|date:'Y-m-t' }}"
+                data-bar-trigger
+                data-bar-kind="expense"
+                data-bar-month="{{ m.month|date:'F Y' }}"
+                data-bar-income="{{ m.income|money_in:currency.currency }}"
+                data-bar-expense="{{ m.expense|money_in:currency.currency }}"
+                data-bar-net="{{ m.net|signed_money_in:currency.currency }}"
+                data-bar-net-sign="{% if m.net < 0 %}deficit{% elif m.net > 0 %}income{% else %}neutral{% endif %}"
+                aria-label="{% blocktranslate with month=m.month|date:'F Y' amount=m.expense|money_in:currency.currency %}{{ month }} expenses {{ amount }}{% endblocktranslate %}"
+              >
                 <span class="bar bar-expense{% if m.expense_pct == 0 %} is-empty{% endif %}" style="height: {{ m.expense_pct }}%"></span>
-              </div>
+              </a>
             </div>
-            <small>{{ m.month|date:"M" }}</small>
+            <a class="bar-month-link" href="?month={{ m.month|date:'Y-m' }}">{{ m.month|date:"M" }}</a>
           </div>
         {% endfor %}
       </div>
+      <div class="bar-tooltip" data-bar-tooltip role="tooltip" aria-hidden="true"></div>
     </div>
   </div>
 
