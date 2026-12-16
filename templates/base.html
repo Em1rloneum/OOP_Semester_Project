@@ -2,9 +2,14 @@
 <html lang="{{ LANGUAGE_CODE|default:"en" }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{{ APP_NAME }}{% endblock %} · {{ APP_NAME }}</title>
   <meta name="description" content="{% blocktranslate %}{{ APP_NAME }} – a personal expense and budget tracker.{% endblocktranslate %}">
+  <meta name="theme-color" content="#f7f6f0" data-theme-color>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="{{ APP_NAME }}">
   <script>
     // Apply the saved (or system) colour theme before the page paints.
     (function () {
@@ -12,12 +17,16 @@
       try { theme = localStorage.getItem("bw-theme"); } catch (e) {}
       if (!theme) theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", theme);
+      var meta = document.querySelector("meta[data-theme-color]");
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#181c19" : "#f7f6f0");
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="{% static 'img/budgetwise-mark.svg' %}?v=4">
+  <link rel="apple-touch-icon" href="{% static 'img/budgetwise-mark.svg' %}?v=4">
+  <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
   {% block extra_head %}{% endblock %}
 </head>

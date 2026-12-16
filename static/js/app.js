@@ -51,6 +51,8 @@
     document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
       btn.setAttribute("aria-checked", isDark ? "true" : "false");
     });
+    var themeMeta = document.querySelector("meta[data-theme-color]");
+    if (themeMeta) themeMeta.setAttribute("content", isDark ? "#181c19" : "#f7f6f0");
   }
   syncThemeSwitches();
 
