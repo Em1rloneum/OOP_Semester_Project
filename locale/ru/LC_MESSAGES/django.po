@@ -827,3 +827,167 @@ msgstr "Бюджеты можно задавать только для кате�
 
 msgid "Dashboard totals and charts are combined and shown in this currency."
 msgstr "Итоги и графики на сводке суммируются и показываются в этой валюте."
+
+# --- Forms -------------------------------------------------------------------
+msgid "Opening balance"
+msgstr "Начальный баланс"
+
+msgid "In the selected currency. Use a negative number for credit card debt."
+msgstr "В выбранной валюте. Для долга по кредитной карте укажите отрицательное число."
+
+msgid "e.g. Main bank account"
+msgstr "например, Основной банковский счёт"
+
+msgctxt "object name"
+msgid "Name"
+msgstr "Название"
+
+msgid "Kind"
+msgstr "Тип"
+
+msgid "Currency"
+msgstr "Валюта"
+
+msgid "In the selected currency. Cash accounts must use 0."
+msgstr "В выбранной валюте. Для наличных укажите 0."
+
+msgid "You already have an account with this name."
+msgstr "У вас уже есть счёт с таким названием."
+
+msgid "The balance cannot be lower than the overdraft / credit limit allows."
+msgstr "Баланс не может быть ниже, чем позволяет овердрафт / кредитный лимит."
+
+msgid "The currency cannot change after transactions have been recorded."
+msgstr "Валюту нельзя изменить после того, как записаны операции."
+
+msgid "Icon"
+msgstr "Значок"
+
+msgid "Color"
+msgstr "Цвет"
+
+msgid "A category with this name and type already exists."
+msgstr "Категория с таким названием и типом уже существует."
+
+msgid "The type cannot change while transactions use this category."
+msgstr "Тип нельзя изменить, пока категория используется в операциях."
+
+msgid "Pick any currency. If it differs from the account currency, it converts automatically."
+msgstr "Выберите любую валюту. Если она отличается от валюты счёта, сумма пересчитается автоматически."
+
+msgid "Optional, separated by commas – e.g. travel, work"
+msgstr "Необязательно, через запятую — например: поездка, работа"
+
+msgid "travel, work"
+msgstr "поездка, работа"
+
+msgid "e.g. Weekly groceries"
+msgstr "например, Продукты на неделю"
+
+msgid "Anything worth remembering…"
+msgstr "Всё, что стоит запомнить…"
+
+msgid "Converted automatically when the transaction currency differs from the account."
+msgstr "Пересчитывается автоматически, если валюта операции отличается от валюты счёта."
+
+msgid "Choose an account"
+msgstr "Выберите счёт"
+
+msgid "Choose a category"
+msgstr "Выберите категорию"
+
+msgid "Each tag can be at most 30 characters long."
+msgstr "Каждый тег — не длиннее 30 символов."
+
+msgid "Use at most 8 tags."
+msgstr "Не больше 8 тегов."
+
+msgid "Pick an income category for this transaction."
+msgstr "Для этой операции выберите категорию доходов."
+
+msgid "Pick an expense category for this transaction."
+msgstr "Для этой операции выберите категорию расходов."
+
+msgid "Converted amount in %(currency)s is too small (rounds to %(zero)s). Enter a larger amount."
+msgstr "Сумма в %(currency)s после пересчёта слишком мала (округляется до %(zero)s). Введите сумму побольше."
+
+msgid "Month"
+msgstr "Месяц"
+
+msgid "Monthly limit"
+msgstr "Месячный лимит"
+
+msgid "Choose an expense category"
+msgstr "Выберите категорию расходов"
+
+msgid "Only expenses in this currency count toward the limit."
+msgstr "В лимит засчитываются только расходы в этой валюте."
+
+msgid "You already have a %(category)s budget in %(currency)s for %(month)s."
+msgstr "У вас уже есть бюджет «%(category)s» в %(currency)s на %(month)s."
+
+msgid "Newest first"
+msgstr "Сначала новые"
+
+msgid "Oldest first"
+msgstr "Сначала старые"
+
+msgid "Largest amount"
+msgstr "Сначала крупные"
+
+msgid "Smallest amount"
+msgstr "Сначала мелкие"
+
+msgid "Description A–Z"
+msgstr "Описание А–Я"
+
+msgid "Search description, note or tag…"
+msgstr "Поиск по описанию, заметке или тегу…"
+
+msgid "All types"
+msgstr "Все типы"
+
+msgid "All currencies"
+msgstr "Все валюты"
+
+msgid "All categories"
+msgstr "Все категории"
+
+msgid "From"
+msgstr "С"
+
+msgid "To"
+msgstr "По"
+
+msgid "Min amount"
+msgstr "Мин. сумма"
+
+msgid "Max amount"
+msgstr "Макс. сумма"
+
+msgid "Sort"
+msgstr "Сортировка"
+
+msgid "Compared in each transaction's account currency; filter by currency for a single unit."
+msgstr "Сравнивается в валюте счёта каждой операции; для одной валюты используйте фильтр по валюте."
+
+msgid "The end date must be after the start date."
+msgstr "Дата окончания должна быть позже даты начала."
+
+msgid "The maximum must be larger than the minimum."
+msgstr "Максимум должен быть больше минимума."
+
+msgid "Your name"
+msgstr "Ваше имя"
+
+msgid "Used only to identify your account."
+msgstr "Нужна только для идентификации аккаунта."
+
+msgid "Your dashboard totals and starter wallet will use this currency. You can change it later."
+msgstr "В этой валюте будут итоги на сводке и стартовый кошелёк. Её можно сменить позже."
+
+msgid "An account with this email already exists."
+msgstr "Аккаунт с такой почтой уже существует."
+
+msgid "Search"
+msgstr "Поиск"

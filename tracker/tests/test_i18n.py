@@ -154,3 +154,11 @@ class RussianPageTests(ResetLanguageMixin, TrackerTestMixin, TestCase):
             with self.assertRaises(InsufficientFundsError) as ctx:
                 self.cash.withdraw(D("500.00"))
         self.assertIn("Недостаточно наличных", ctx.exception.message)
+
+    def test_form_labels_and_errors(self):
+        response = self.client.post(reverse("account-create"), {"name": "Wallet", "kind": "cash", "currency": "USD", "credit_limit": "0", "opening_balance": "0"})
+        self.assertContains(response, "Начальный баланс")
+        self.assertContains(response, "У вас уже есть счёт с таким названием.")
+        listing = self.client.get(reverse("transaction-list"), {"min_amount": "5", "max_amount": "1"})
+        self.assertContains(listing, "Сначала новые")
+        self.assertContains(listing, "Максимум должен быть больше минимума.")
