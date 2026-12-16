@@ -937,6 +937,97 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
   100% { transform: scale(1); }
 }
 
+/* --- 2. Hold to Confirm (Destructive delete protection) --- */
+.btn-hold-confirm {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  --hold-p: 0;
+  min-width: 175px;
+  transition: transform .18s var(--spring), box-shadow .22s ease, background .2s ease;
+}
+.btn-hold-confirm .hold-fill {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, #3a0906 46%, var(--expense));
+  transform-origin: left center;
+  transform: scaleX(var(--hold-p));
+  transition: transform .24s var(--ease-out-expo);
+  pointer-events: none;
+  z-index: 0;
+}
+[data-theme="dark"] .btn-hold-confirm .hold-fill {
+  background: color-mix(in srgb, #fff 24%, var(--expense));
+}
+.btn-hold-confirm.is-holding .hold-fill {
+  transition: none;
+}
+.btn-hold-confirm.is-holding {
+  transform: scale(.965);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--expense) 26%, transparent);
+}
+.btn-hold-confirm.is-hold-cancel {
+  animation: hold-shake .36s ease;
+}
+.btn-hold-confirm.is-confirmed {
+  animation: hold-pop .32s var(--spring);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--expense) 28%, transparent);
+}
+.btn-hold-confirm .hold-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-hold-confirm .hold-icon-wrap {
+  position: relative;
+  width: 22px; height: 22px;
+  display: inline-grid; place-items: center;
+  flex-shrink: 0;
+}
+.btn-hold-confirm .hold-ring {
+  position: absolute;
+  inset: 0;
+  width: 22px; height: 22px;
+  transform: rotate(-90deg);
+}
+.btn-hold-confirm .hold-ring-track {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  opacity: .26;
+}
+.btn-hold-confirm .hold-ring-bar {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 59.7;
+  stroke-dashoffset: calc(59.7 * (1 - var(--hold-p)));
+}
+.hold-hint {
+  margin-top: 12px;
+  font-size: .82rem;
+  min-height: 1.3em;
+  transition: color .2s ease, transform .2s ease;
+}
+.hold-hint.is-active { color: var(--expense); font-weight: 600; }
+@keyframes hold-shake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-6px); }
+  45% { transform: translateX(5px); }
+  68% { transform: translateX(-3px); }
+  86% { transform: translateX(2px); }
+}
+@keyframes hold-pop {
+  0%   { transform: scale(.94); }
+  55%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

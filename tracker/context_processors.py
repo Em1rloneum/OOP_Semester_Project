@@ -26,6 +26,10 @@ def js_strings() -> dict[str, str]:
         "willConvertAccount": gettext(
             "Will auto-convert from %(from)s to %(to)s on %(account)s (1 %(from)s = %(rate)s %(to)s)"
         ),
+        "holdToConfirm": gettext("Hold to confirm"),
+        "keepHolding": gettext("Keep holding..."),
+        "holdLonger": gettext("Hold a little longer"),
+        "confirmed": gettext("Confirmed!"),
     }
 
 

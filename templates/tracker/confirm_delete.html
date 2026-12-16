@@ -13,8 +13,18 @@
     <form method="post" class="confirm-actions">
       {% csrf_token %}
       <a class="btn btn-ghost" href="{{ cancel_url }}">{% translate "Cancel" %}</a>
-      <button class="btn btn-danger" type="submit">{% icon "trash" 16 %} {% blocktranslate with kind=kind_label %}Delete {{ kind }}{% endblocktranslate %}</button>
+      <button class="btn btn-danger btn-hold-confirm" type="submit" data-hold-confirm data-hold-ms="900">
+        <span class="hold-fill" aria-hidden="true"></span>
+        <span class="hold-content">
+          <span class="hold-icon-wrap" aria-hidden="true">
+            <svg class="hold-ring" viewBox="0 0 24 24" width="20" height="20"><circle class="hold-ring-track" cx="12" cy="12" r="9.5"/><circle class="hold-ring-bar" cx="12" cy="12" r="9.5"/></svg>
+            {% icon "trash" 14 %}
+          </span>
+          <span class="hold-text">{% blocktranslate with kind=kind_label %}Delete {{ kind }}{% endblocktranslate %}</span>
+        </span>
+      </button>
     </form>
+    <p class="hold-hint muted" data-hold-hint aria-live="polite">{% translate "Hold the delete button to confirm" %}</p>
   </div>
 </div>
 {% endblock %}

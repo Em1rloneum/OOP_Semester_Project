@@ -1329,6 +1329,21 @@ msgstr "Сумма будет пересчитана из %(from)s в %(to)s (1 
 msgid "Will auto-convert from %(from)s to %(to)s on %(account)s (1 %(from)s = %(rate)s %(to)s)"
 msgstr "Сумма будет пересчитана из %(from)s в %(to)s на счёт «%(account)s» (1 %(from)s = %(rate)s %(to)s)"
 
+msgid "Hold to confirm"
+msgstr "Удерживайте для подтверждения"
+
+msgid "Keep holding..."
+msgstr "Удерживайте..."
+
+msgid "Hold a little longer"
+msgstr "Удерживайте чуть дольше"
+
+msgid "Confirmed!"
+msgstr "Подтверждено!"
+
+msgid "Hold the delete button to confirm"
+msgstr "Удерживайте кнопку удаления для подтверждения"
+
 # --- Date formats (Django date filter syntax) --------------------------------
 msgid "M j"
 msgstr "j b"

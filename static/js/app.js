@@ -12,7 +12,11 @@
     convertsTo: "Auto-converts to %(amount)s (1 %(from)s = %(rate)s %(to)s)",
     convertsToAccount: "Auto-converts to %(amount)s on %(account)s (1 %(from)s = %(rate)s %(to)s)",
     willConvert: "Will auto-convert from %(from)s to %(to)s (1 %(from)s = %(rate)s %(to)s)",
-    willConvertAccount: "Will auto-convert from %(from)s to %(to)s on %(account)s (1 %(from)s = %(rate)s %(to)s)"
+    willConvertAccount: "Will auto-convert from %(from)s to %(to)s on %(account)s (1 %(from)s = %(rate)s %(to)s)",
+    holdToConfirm: "Hold to confirm",
+    keepHolding: "Keep holding...",
+    holdLonger: "Hold a little longer",
+    confirmed: "Confirmed!"
   };
   try {
     var stringsEl = document.getElementById("bw-strings");
@@ -93,6 +97,121 @@
     }
   });
 
+
+  // =========================================================================
+  // 2. HOLD TO CONFIRM (Destructive delete protection)
+  // =========================================================================
+  document.querySelectorAll("[data-hold-confirm]").forEach(function (button) {
+    var form = button.closest("form");
+    var hint = form && form.parentElement ? form.parentElement.querySelector("[data-hold-hint]") : null;
+    var defaultHint = hint ? hint.textContent : t("holdToConfirm");
+    var duration = parseInt(button.getAttribute("data-hold-ms") || "900", 10);
+    var holding = false;
+    var confirmed = false;
+    var rafId = null;
+    var startTime = 0;
+
+    function setProgress(p) {
+      button.style.setProperty("--hold-p", String(Math.max(0, Math.min(1, p))));
+    }
+
+    function updateHint(text, active) {
+      if (!hint) return;
+      hint.textContent = text;
+      hint.classList.toggle("is-active", Boolean(active));
+    }
+
+    function finishHold() {
+      confirmed = true;
+      holding = false;
+      window.cancelAnimationFrame(rafId);
+      setProgress(1);
+      button.classList.remove("is-holding", "is-hold-cancel");
+      button.classList.add("is-confirmed");
+      updateHint(t("confirmed"), true);
+      window.setTimeout(function () {
+        if (form) form.submit();
+      }, prefersReducedMotion() ? 40 : 230);
+    }
+
+    function step(now) {
+      if (!holding) return;
+      var p = Math.min(1, (now - startTime) / duration);
+      setProgress(p);
+      if (p >= 1) {
+        finishHold();
+      } else {
+        rafId = window.requestAnimationFrame(step);
+      }
+    }
+
+    function startHold(event) {
+      if (confirmed || holding) return;
+      if (event && event.type === "pointerdown" && event.button !== 0) return;
+      holding = true;
+      startTime = performance.now();
+      button.classList.remove("is-hold-cancel");
+      button.classList.add("is-holding");
+      updateHint(t("keepHolding"), true);
+      rafId = window.requestAnimationFrame(step);
+    }
+
+    function cancelHold(showWarn) {
+      if (!holding || confirmed) return;
+      holding = false;
+      window.cancelAnimationFrame(rafId);
+      button.classList.remove("is-holding");
+      setProgress(0);
+      if (showWarn) {
+        button.classList.remove("is-hold-cancel");
+        void button.offsetWidth;
+        button.classList.add("is-hold-cancel");
+        updateHint(t("holdLonger"), true);
+        window.clearTimeout(button._hintTimer);
+        button._hintTimer = window.setTimeout(function () {
+          button.classList.remove("is-hold-cancel");
+          updateHint(defaultHint, false);
+        }, 1200);
+      } else {
+        updateHint(defaultHint, false);
+      }
+    }
+
+    button.addEventListener("click", function (event) {
+      if (!confirmed) {
+        event.preventDefault();
+        if (!holding) {
+          button.classList.remove("is-hold-cancel");
+          void button.offsetWidth;
+          button.classList.add("is-hold-cancel");
+          updateHint(t("holdLonger"), true);
+          window.clearTimeout(button._hintTimer);
+          button._hintTimer = window.setTimeout(function () {
+            button.classList.remove("is-hold-cancel");
+            updateHint(defaultHint, false);
+          }, 1200);
+        }
+      }
+    });
+
+    button.addEventListener("pointerdown", startHold);
+    button.addEventListener("pointerup", function () { cancelHold(true); });
+    button.addEventListener("pointerleave", function () { cancelHold(true); });
+    button.addEventListener("pointercancel", function () { cancelHold(false); });
+
+    button.addEventListener("keydown", function (event) {
+      if ((event.key === "Enter" || event.key === " ") && !event.repeat) {
+        event.preventDefault();
+        startHold(event);
+      }
+    });
+    button.addEventListener("keyup", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        cancelHold(true);
+      }
+    });
+    button.addEventListener("blur", function () { cancelHold(false); });
+  });
 
   // --- Mobile navigation ----------------------------------------------------
   var openNav = document.querySelector("[data-nav-open]");
