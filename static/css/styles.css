@@ -170,7 +170,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .brand { display: inline-flex; align-items: center; gap: 10px; }
 .brand-name { font: 600 1.55rem/1 var(--display); letter-spacing: -.055em; }
 .detail-amount, .budget-numbers, .budget-total, .table { font-variant-numeric: tabular-nums; }
-.brand-mark { display: inline-block; width: 36px; height: 36px; flex: none; vertical-align: middle; }
+.brand-mark { display: inline-block; width: 36px; height: 36px; flex: none; vertical-align: middle; transition: transform .3s var(--spring); }
+.brand:hover .brand-mark { transform: scale(1.06) rotate(-3deg); }
 .brand-mark-lg { width: 48px; height: 48px; }
 
 .sidebar-brand { display: flex; align-items: center; justify-content: space-between; }
