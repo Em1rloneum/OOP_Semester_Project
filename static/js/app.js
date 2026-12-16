@@ -422,6 +422,57 @@
     }
   });
 
+  // =========================================================================
+  // 5. SKELETON HANDOFF (Arrival shimmer reveal & departure loading state)
+  // =========================================================================
+  var skeletonRoot = document.querySelector("[data-skeleton-handoff]");
+  if (skeletonRoot && !prefersReducedMotion()) {
+    var handoffTargets = skeletonRoot.querySelectorAll(
+      ".kpi, .grid-dashboard > .card, .currency-report > .card, .content > .card, " +
+      ".content > section.card, .account-card, .budget-card, .table-card, " +
+      ".form-card, .detail-layout > .card, .ledger-sample, .budget-total"
+    );
+    var seen = [];
+    handoffTargets.forEach(function (el) {
+      if (seen.indexOf(el) === -1) seen.push(el);
+    });
+
+    seen.forEach(function (el, index) {
+      el.classList.add("sk-item", "is-sk-pending");
+      var delay = Math.min(index * 36, 220) + 90;
+      window.setTimeout(function () {
+        el.classList.remove("is-sk-pending");
+        el.classList.add("is-sk-reveal");
+        window.setTimeout(function () { el.classList.remove("sk-item", "is-sk-reveal"); }, 460);
+      }, delay);
+    });
+
+    window.setTimeout(function () {
+      skeletonRoot.classList.add("sk-bars-ready");
+    }, 110);
+
+    // Subtle skeleton transition when navigating to another internal page
+    document.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var link = event.target.closest("a[href]");
+      if (!link) return;
+      if (link.hasAttribute("data-export-link") || link.hasAttribute("download")) return;
+      if (link.target && link.target !== "_self") return;
+      var href = link.getAttribute("href");
+      if (!href || href.charAt(0) === "#" || href.indexOf("javascript:") === 0) return;
+      try {
+        var url = new URL(link.href, window.location.href);
+        if (url.origin !== window.location.origin) return;
+        if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return;
+      } catch (e) { return; }
+      skeletonRoot.classList.add("is-skeleton-leaving");
+    });
+
+    window.addEventListener("pageshow", function () {
+      skeletonRoot.classList.remove("is-skeleton-leaving");
+    });
+  }
+
   // --- Mobile navigation ----------------------------------------------------
   var openNav = document.querySelector("[data-nav-open]");
   if (openNav) {
@@ -788,7 +839,7 @@
     }
   });
 
-  // --- Transaction form: categories by type + live automatic currency conversion
+  // --- Transaction form: categories by type + live currency conversion skeleton handoff
   var form = document.querySelector("[data-transaction-form]");
   if (form) {
     var category = form.querySelector("select[name='category']");
@@ -833,6 +884,7 @@
 
       if (!fromCurrency || !toCurrency || fromCurrency === toCurrency) {
         previewEl.hidden = true;
+        previewEl.classList.remove("is-skeleton", "is-handoff-in");
         previewEl.textContent = "";
         return;
       }
@@ -846,6 +898,14 @@
 
       clearTimeout(previewTimer);
       var seq = ++previewSeq;
+      // Show sleek shimmer skeleton while exchange rate loads
+      if (!prefersReducedMotion()) {
+        previewEl.hidden = false;
+        previewEl.classList.remove("is-handoff-in");
+        previewEl.classList.add("is-skeleton");
+        if (!previewEl.textContent) previewEl.textContent = "\u00a0";
+      }
+
       previewTimer = setTimeout(function () {
         fetch(exchangeUrl + query, { headers: { Accept: "application/json" } })
           .then(function (resp) { return resp.ok ? resp.json() : null; })
@@ -856,10 +916,17 @@
               from: data.from, to: data.to, rate: data.rate
             };
             var key = data.formatted_converted ? "convertsTo" : "willConvert";
+            previewEl.classList.remove("is-skeleton");
             previewEl.textContent = t(accName ? key + "Account" : key, params);
             previewEl.hidden = false;
+            previewEl.classList.remove("is-handoff-in");
+            void previewEl.offsetWidth;
+            previewEl.classList.add("is-handoff-in");
           })
-          .catch(function () { /* ignore preview network errors; server converts on submit */ });
+          .catch(function () {
+            previewEl.classList.remove("is-skeleton");
+            if (previewEl.textContent === "\u00a0") previewEl.hidden = true;
+          });
       }, 150);
     }
 

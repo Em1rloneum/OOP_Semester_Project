@@ -89,7 +89,7 @@
         <a class="brand" href="{% url 'dashboard' %}">{% include "includes/brand_mark.html" only %}<span class="brand-name">{{ APP_NAME }}</span></a>
         <a class="icon-btn icon-btn-primary" href="{% url 'transaction-create' %}" data-magnetic="0.18" aria-label="{% translate "New transaction" %}">{% icon "plus" 22 %}</a>
       </header>
-      <main class="content" id="content" tabindex="-1">
+      <main class="content" id="content" tabindex="-1" data-skeleton-handoff>
         {% block content %}{% endblock %}
       </main>
     </div>
@@ -113,7 +113,7 @@
       {% endif %}
     </nav>
   </header>
-  <main class="public-main" id="content" tabindex="-1">
+  <main class="public-main" id="content" tabindex="-1" data-skeleton-handoff>
     {% block public_content %}{% endblock %}
   </main>
 {% endif %}
