@@ -11,7 +11,7 @@
     <div><dt>{% translate "Email" %}</dt><dd>{{ user.email|default:_("Not provided") }}</dd></div>
     <div><dt>{% translate "Role" %}</dt><dd>{% if user.is_staff %}{% translate "Administrator" %}{% else %}{% translate "Member" %}{% endif %}</dd></div>
     <div><dt>{% translate "Standard currency" %}</dt><dd>{{ base_currency }}</dd></div>
-    <div><dt>{% translate "Member since" %}</dt><dd><time datetime="{{ user.date_joined|date:'Y-m-d' }}">{{ user.date_joined|date:"F j, Y" }}</time></dd></div>
+    <div><dt>{% translate "Member since" %}</dt><dd><time datetime="{{ user.date_joined|date:'Y-m-d' }}">{{ user.date_joined|date:_("F j, Y") }}</time></dd></div>
   </dl>
   <form class="profile-currency-form" method="post" action="{% url 'base-currency-update' %}">
     {% csrf_token %}

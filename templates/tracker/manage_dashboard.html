@@ -52,7 +52,7 @@
                 <span><strong>{{ u.username }}</strong>{% if u.is_staff %} <span class="badge badge-muted">{% translate "Admin" %}</span>{% endif %}<br><small class="muted">{{ u.email|default:_("no email") }}</small></span>
               </span>
             </td>
-            <td class="hide-sm muted">{{ u.date_joined|date:"M j, Y" }}</td>
+            <td class="hide-sm muted">{{ u.date_joined|date:_("M j, Y") }}</td>
             <td class="num">{{ u.account_count }}</td>
             <td class="num">{{ u.txn_count }}</td>
           </tr>

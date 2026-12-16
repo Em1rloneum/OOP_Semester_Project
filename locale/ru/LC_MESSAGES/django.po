@@ -1328,3 +1328,19 @@ msgstr "Сумма будет пересчитана из %(from)s в %(to)s (1 
 
 msgid "Will auto-convert from %(from)s to %(to)s on %(account)s (1 %(from)s = %(rate)s %(to)s)"
 msgstr "Сумма будет пересчитана из %(from)s в %(to)s на счёт «%(account)s» (1 %(from)s = %(rate)s %(to)s)"
+
+# --- Date formats (Django date filter syntax) --------------------------------
+msgid "M j"
+msgstr "j b"
+
+msgid "M j, Y"
+msgstr "j b Y"
+
+msgid "M j, Y H:i"
+msgstr "j b Y, H:i"
+
+msgid "l, F j, Y"
+msgstr "l, j E Y"
+
+msgid "F j, Y"
+msgstr "j E Y"

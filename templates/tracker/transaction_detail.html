@@ -14,7 +14,7 @@
     {% if object.is_converted %}
       <p class="muted">{% blocktranslate with amount=object.signed_original_amount|signed_money_in:object.original_currency %}Originally {{ amount }}{% endblocktranslate %}</p>
     {% endif %}
-    <p class="muted">{{ object.date|date:"l, F j, Y" }}</p>
+    <p class="muted">{{ object.date|date:_("l, F j, Y") }}</p>
     <div class="detail-actions">
       <a class="btn btn-primary" href="{% url 'transaction-update' object.pk %}">{% icon "edit" 16 %} {% translate "Edit" %}</a>
       <a class="btn btn-danger-ghost" href="{% url 'transaction-delete' object.pk %}">{% icon "trash" 16 %} {% translate "Delete" %}</a>
@@ -34,7 +34,7 @@
       {% if object.budget_reason %}
         <div><dt>{% translate "Reason for going over budget" %}</dt><dd>{{ object.budget_reason|linebreaksbr }}</dd></div>
       {% endif %}
-      <div><dt>{% translate "Recorded" %}</dt><dd class="muted">{{ object.created_at|date:"M j, Y H:i" }}{% if object.updated_at|date:"U" != object.created_at|date:"U" %} · {% blocktranslate with ago=object.updated_at|timesince %}edited {{ ago }} ago{% endblocktranslate %}{% endif %}</dd></div>
+      <div><dt>{% translate "Recorded" %}</dt><dd class="muted">{{ object.created_at|date:_("M j, Y H:i") }}{% if object.updated_at|date:"U" != object.created_at|date:"U" %} · {% blocktranslate with ago=object.updated_at|timesince %}edited {{ ago }} ago{% endblocktranslate %}{% endif %}</dd></div>
     </dl>
   </div>
 </div>

@@ -80,14 +80,14 @@
       <tbody>
         {% for t in transactions %}
           <tr>
-            <td class="nowrap muted hide-sm">{{ t.date|date:"M j, Y" }}</td>
+            <td class="nowrap muted hide-sm">{{ t.date|date:_("M j, Y") }}</td>
             <td>
               <a class="row-link" href="{{ t.get_absolute_url }}">
                 <span class="cat-icon cat-icon-sm show-sm" style="--c: {{ t.category.color }}">{% category_icon t.category.icon 15 %}</span>
                 <span>
                   <strong>{{ t.description }}</strong>
                   {% if t.tags.all %}<span class="tags">{% for tag in t.tags.all %}<span class="tag">#{{ tag.name }}</span>{% endfor %}</span>{% endif %}
-                  <small class="muted show-sm-block">{{ t.date|date:"M j, Y" }} · {{ t.category.display_name }}</small>
+                  <small class="muted show-sm-block">{{ t.date|date:_("M j, Y") }} · {{ t.category.display_name }}</small>
                 </span>
               </a>
             </td>

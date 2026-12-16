@@ -205,3 +205,13 @@ class RussianPageTests(ResetLanguageMixin, TrackerTestMixin, TestCase):
         response = self.client.get(reverse("transaction-create"))
         self.assertEqual(response.context["JS_STRINGS"]["noCurrencies"], "Подходящих валют нет")
         self.assertContains(response, 'id="bw-strings"')
+
+    def test_dates_use_russian_formats(self):
+        from datetime import date
+
+        from django.template import Context, Template
+
+        template = Template('{% load i18n %}{{ day|date:_("M j, Y") }} | {{ day|date:_("l, F j, Y") }}')
+        with translation.override("ru"):
+            text = template.render(Context({"day": date(2026, 12, 16)}))
+        self.assertEqual(text, "16 дек 2026 | Среда, 16 декабря 2026")
