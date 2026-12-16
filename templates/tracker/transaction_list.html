@@ -28,7 +28,7 @@
       {% icon "search" 18 %}
       {{ form.q }}
     </div>
-    <button class="btn btn-ghost filter-toggle" type="button" data-collapse-toggle="filters" aria-expanded="{% if filter.is_active %}true{% else %}false{% endif %}">
+    <button class="btn btn-ghost filter-toggle" type="button" data-collapse-toggle="filters" data-toggle-squash aria-expanded="{% if filter.is_active %}true{% else %}false{% endif %}">
       {% icon "filter" 16 %} {% translate "Filters" %}
     </button>
     <button class="btn btn-primary" type="submit">{% translate "Search" context "button" %}</button>

@@ -26,7 +26,7 @@
       <legend>{% translate "Budget policy" %}<span class="req">*</span></legend>
       <div class="choice-cards">
         {% for radio in form.policy %}
-          <label class="choice-card">
+          <label class="choice-card" data-toggle-squash>
             {{ radio.tag }}
             <span class="choice-body">
               <strong>{{ radio.choice_label }}</strong>

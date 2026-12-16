@@ -1,4 +1,5 @@
-// Small progressive enhancements. Every page works without JavaScript.
+// Small progressive enhancements & UI micro-interactions.
+// Every page still works without JavaScript.
 (function () {
   "use strict";
 
@@ -24,18 +25,74 @@
     });
   }
 
+  var reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var finePointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+  function prefersReducedMotion() { return reducedMotionQuery.matches; }
+  function hasFinePointer() { return finePointerQuery.matches; }
+
   var errorSummary = document.querySelector("[data-error-summary]");
   if (errorSummary) errorSummary.focus();
 
-  // --- Theme toggle (light / dark) ---------------------------------------
+  // =========================================================================
+  // 1. TOGGLE SQUASH (Theme switch & elastic controls)
+  // =========================================================================
+  function syncThemeSwitches() {
+    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+      btn.setAttribute("aria-checked", isDark ? "true" : "false");
+    });
+  }
+  syncThemeSwitches();
+
   document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
+    button.addEventListener("pointerdown", function () {
+      button.classList.add("is-pressing");
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+      button.addEventListener(ev, function () { button.classList.remove("is-pressing"); });
+    });
     button.addEventListener("click", function () {
       var root = document.documentElement;
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
+      syncThemeSwitches();
       try { localStorage.setItem("bw-theme", next); } catch (e) { /* storage blocked */ }
+
+      if (!prefersReducedMotion()) {
+        var animClass = next === "dark" ? "is-squash-right" : "is-squash-left";
+        document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
+          b.classList.remove("is-squash-right", "is-squash-left", "is-pressing");
+          void b.offsetWidth;
+          b.classList.add(animClass);
+          window.clearTimeout(b._squashTimer);
+          b._squashTimer = window.setTimeout(function () {
+            b.classList.remove("is-squash-right", "is-squash-left");
+          }, 480);
+        });
+      }
     });
   });
+
+  function triggerControlSquash(el) {
+    if (!el || prefersReducedMotion()) return;
+    el.classList.remove("is-squashed");
+    void el.offsetWidth;
+    el.classList.add("is-squashed");
+    window.clearTimeout(el._squashTimer);
+    el._squashTimer = window.setTimeout(function () {
+      el.classList.remove("is-squashed");
+    }, 420);
+  }
+
+  document.querySelectorAll("[data-toggle-squash]:not([data-theme-toggle])").forEach(function (el) {
+    var input = el.querySelector("input[type='radio'], input[type='checkbox']");
+    if (input) {
+      input.addEventListener("change", function () { triggerControlSquash(el); });
+    } else {
+      el.addEventListener("click", function () { triggerControlSquash(el); });
+    }
+  });
+
 
   // --- Mobile navigation ----------------------------------------------------
   var openNav = document.querySelector("[data-nav-open]");
@@ -153,7 +210,11 @@
     }
 
     radios.forEach(function (radio) {
-      radio.addEventListener("change", syncPreview);
+      radio.addEventListener("change", function () {
+        syncPreview();
+        var tile = radio.nextElementSibling;
+        if (tile) triggerControlSquash(tile);
+      });
     });
     if (colorInput) {
       colorInput.addEventListener("input", syncColor);
