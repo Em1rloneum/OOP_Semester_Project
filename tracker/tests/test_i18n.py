@@ -39,3 +39,18 @@ class LanguageSwitchTests(TrackerTestMixin, TestCase):
         self.switch_to("xx")
         response = self.client.get(reverse("home"))
         self.assertContains(response, '<html lang="en">')
+
+
+class RussianPageTests(TrackerTestMixin, TestCase):
+    """Pages render their text in Russian once Russian is chosen."""
+
+    def setUp(self):
+        super().setUp()
+        self.client.force_login(self.user)
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "ru"
+
+    def test_sidebar_navigation(self):
+        response = self.client.get(reverse("dashboard"))
+        for text in ("Новая операция", "Операции", "Бюджеты", "Счета", "Категории", "Выйти"):
+            self.assertContains(response, text)
+        self.assertNotContains(response, "Log out")

@@ -14,3 +14,85 @@ msgstr ""
 # --- Language switch -------------------------------------------------------
 msgid "Language"
 msgstr "Язык"
+
+# --- Base layout and shared pieces -------------------------------------------
+msgid "%(APP_NAME)s – a personal expense and budget tracker."
+msgstr "%(APP_NAME)s — учёт личных расходов и бюджета."
+
+msgid "Skip to content"
+msgstr "Перейти к содержимому"
+
+msgid "Main navigation"
+msgstr "Основная навигация"
+
+msgid "Close menu"
+msgstr "Закрыть меню"
+
+msgid "Open menu"
+msgstr "Открыть меню"
+
+msgid "New transaction"
+msgstr "Новая операция"
+
+msgid "Overview"
+msgstr "Обзор"
+
+msgid "Dashboard"
+msgstr "Сводка"
+
+msgid "Transactions"
+msgstr "Операции"
+
+msgid "Budgets"
+msgstr "Бюджеты"
+
+msgid "Setup"
+msgstr "Настройка"
+
+msgid "Accounts"
+msgstr "Счета"
+
+msgid "Categories"
+msgstr "Категории"
+
+msgid "Administration"
+msgstr "Администрирование"
+
+msgid "Admin panel"
+msgstr "Панель администратора"
+
+msgid "Django admin"
+msgstr "Админка Django"
+
+msgid "View profile for %(name)s"
+msgstr "Открыть профиль: %(name)s"
+
+msgid "Administrator"
+msgstr "Администратор"
+
+msgid "Member"
+msgstr "Участник"
+
+msgid "Toggle dark mode"
+msgstr "Переключить тёмную тему"
+
+msgid "Log out"
+msgstr "Выйти"
+
+msgid "Create account"
+msgstr "Создать аккаунт"
+
+msgid "Log in"
+msgstr "Войти"
+
+msgid "Dismiss"
+msgstr "Закрыть"
+
+msgid "Selected icon"
+msgstr "Выбранный значок"
+
+msgid "Choose a category icon"
+msgstr "Выберите значок категории"
+
+msgid "Please fix the highlighted fields below."
+msgstr "Исправьте отмеченные поля ниже."
