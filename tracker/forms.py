@@ -287,7 +287,10 @@ class TransactionForm(UserFormMixin, StyledFormMixin, forms.ModelForm):
         self.fields["amount"].help_text = _("Converted automatically when the transaction currency differs from the account.")
         self.fields["kind"].choices = Transaction.Kind.choices
         self.fields["account"] = AccountChoiceField(
-            queryset=Account.objects.filter(owner=self.user), widget=AccountSelect(), label=_("Account")
+            queryset=Account.objects.filter(owner=self.user),
+            # Replaced after StyledFormMixin ran, so it needs the CSS class itself.
+            widget=AccountSelect(attrs={"class": "input select"}),
+            label=_("Account"),
         )
         self.fields["account"].empty_label = _("Choose an account")
         self.fields["category"].queryset = Category.objects.available_to(self.user)
