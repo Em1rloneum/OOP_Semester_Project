@@ -304,15 +304,16 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* ---------- Badges, tags, pills ---------- */
 .badge {
   --c: var(--muted);
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 10px; border-radius: 999px;
-  font-size: .76rem; font-weight: 600; white-space: nowrap;
-  color: color-mix(in srgb, var(--c) 76%, var(--text));
-  background: color-mix(in srgb, var(--c) 14%, transparent);
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 0; border-radius: 0;
+  font-size: .84rem; font-weight: 600; white-space: nowrap;
+  color: color-mix(in srgb, var(--c) 86%, var(--text));
+  background: transparent;
 }
+.badge .icon { width: 16px; height: 16px; }
 [data-theme="dark"] .badge {
-  color: color-mix(in srgb, var(--c) 84%, #fff);
-  background: color-mix(in srgb, var(--c) 20%, transparent);
+  color: color-mix(in srgb, var(--c) 88%, #fff);
+  background: transparent;
 }
 .badge-muted { --c: var(--muted); }
 .badge-expense { --c: var(--expense); }
@@ -335,17 +336,21 @@ ul { margin: 0; padding: 0; list-style: none; }
 .cat-icon {
   --c: var(--primary);
   display: inline-grid; place-items: center; flex-shrink: 0;
-  width: 40px; height: 40px; border-radius: 50%;
-  color: color-mix(in srgb, var(--c) 72%, var(--text));
-  background: color-mix(in srgb, var(--c) 16%, transparent);
+  width: 28px; height: 28px; border-radius: 0;
+  color: color-mix(in srgb, var(--c) 88%, var(--text));
+  background: transparent;
 }
+.cat-icon .icon { width: 21px; height: 21px; }
 [data-theme="dark"] .cat-icon {
-  color: color-mix(in srgb, var(--c) 82%, #fff);
-  background: color-mix(in srgb, var(--c) 22%, transparent);
+  color: color-mix(in srgb, var(--c) 88%, #fff);
+  background: transparent;
 }
-.cat-icon-xs { width: 26px; height: 26px; }
-.cat-icon-sm { width: 32px; height: 32px; }
-.cat-icon-lg { width: 62px; height: 62px; }
+.cat-icon-xs { width: 20px; height: 20px; }
+.cat-icon-xs .icon { width: 16px; height: 16px; }
+.cat-icon-sm { width: 24px; height: 24px; }
+.cat-icon-sm .icon { width: 18px; height: 18px; }
+.cat-icon-lg { width: 44px; height: 44px; }
+.cat-icon-lg .icon { width: 34px; height: 34px; }
 .dot { --c: var(--primary); display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
 
 .amount { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -408,20 +413,21 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
 .icon-picker-option input { position: absolute; opacity: 0; pointer-events: none; }
 .icon-picker-tile {
   display: grid; place-items: center;
-  width: 40px; height: 40px; margin: 0 auto; border-radius: 50%;
+  width: 40px; height: 40px; margin: 0 auto; border-radius: 10px;
   color: var(--text-2); background: transparent;
-  transition: background .15s, color .15s, box-shadow .15s, transform .1s;
+  transition: background .15s, color .15s, box-shadow .15s, transform .15s var(--spring);
 }
 .icon-picker-option:hover .icon-picker-tile { background: var(--surface-2); color: var(--text); }
 .icon-picker-option input:checked + .icon-picker-tile {
-  background: color-mix(in srgb, var(--picker-color, var(--primary)) 22%, transparent);
-  color: color-mix(in srgb, var(--picker-color, var(--primary)) 72%, var(--text));
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--picker-color, var(--primary)) 55%, transparent);
+  background: transparent;
+  color: color-mix(in srgb, var(--picker-color, var(--primary)) 88%, var(--text));
+  box-shadow: inset 0 -2.5px 0 0 color-mix(in srgb, var(--picker-color, var(--primary)) 85%, transparent);
+  transform: scale(1.12);
 }
 [data-theme="dark"] .icon-picker-option input:checked + .icon-picker-tile {
-  background: color-mix(in srgb, var(--picker-color, var(--primary)) 28%, transparent);
-  color: color-mix(in srgb, var(--picker-color, var(--primary)) 86%, #fff);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--picker-color, var(--primary)) 65%, transparent);
+  background: transparent;
+  color: color-mix(in srgb, var(--picker-color, var(--primary)) 88%, #fff);
+  box-shadow: inset 0 -2.5px 0 0 color-mix(in srgb, var(--picker-color, var(--primary)) 85%, #fff);
 }
 .icon-picker-option input:focus-visible + .icon-picker-tile { box-shadow: var(--ring); }
 .input-group { display: flex; align-items: stretch; }
@@ -517,14 +523,14 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
   animation: toast-in .3s ease;
 }
 .toast.is-leaving { animation: toast-out .25s ease forwards; }
-.toast-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; }
+.toast-icon { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 0; background: transparent; flex-shrink: 0; padding-top: 2px; }
 .toast-text { flex: 1; padding-top: 3px; }
 .toast-close { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 4px; border-radius: 6px; }
 .toast-close:hover { background: var(--surface-2); }
-.toast-success .toast-icon { background: var(--income-soft); color: var(--income); }
-.toast-error .toast-icon { background: var(--expense-soft); color: var(--expense); }
-.toast-warning .toast-icon { background: var(--warning-soft); color: var(--warning); }
-.toast-info .toast-icon { background: var(--info-soft); color: var(--info); }
+.toast-success .toast-icon { background: transparent; color: var(--income); }
+.toast-error .toast-icon { background: transparent; color: var(--expense); }
+.toast-warning .toast-icon { background: transparent; color: var(--warning); }
+.toast-info .toast-icon { background: transparent; color: var(--info); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
 @keyframes toast-out { to { opacity: 0; transform: translateX(20px); } }
 
@@ -536,11 +542,15 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
 .kpi small { display: block; color: var(--muted); font-weight: 500; }
 .kpi strong { display: block; font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .kpi-note { display: block; font-size: .76rem; color: var(--muted); margin-top: 2px; }
-.kpi-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; }
-.kpi-income { background: var(--income-soft); color: var(--income); }
-.kpi-expense { background: var(--expense-soft); color: var(--expense); }
-.kpi-net { background: var(--primary-soft); color: var(--primary); }
-.kpi-budget { background: var(--warning-soft); color: var(--warning); }
+.kpi-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 0; background: transparent; flex-shrink: 0; }
+.kpi-icon .icon { width: 24px; height: 24px; }
+.kpi-income { background: transparent; color: #16a34a; }
+.kpi-expense { background: transparent; color: var(--expense); }
+.kpi-net { background: transparent; color: var(--primary); }
+.kpi-budget { background: transparent; color: #d97706; }
+[data-theme="dark"] .kpi-income { color: #4ade80; }
+[data-theme="dark"] .kpi-expense { color: var(--expense); }
+[data-theme="dark"] .kpi-budget { color: #fbbf24; }
 
 /* ---------- Dashboard ---------- */
 .currency-setup-card {
@@ -636,15 +646,20 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
 .account-chip:hover { border-color: var(--primary); background: var(--surface-2); }
 .account-chip small { display: block; color: var(--muted); }
 .account-chip strong { font-variant-numeric: tabular-nums; }
-.account-chip-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; }
-.account-chip-icon.big { width: 56px; height: 56px; border-radius: 50%; }
-.acc-cash { background: var(--income-soft); color: var(--income); }
-.acc-bank { background: var(--info-soft); color: var(--info); }
-.acc-credit { background: var(--warning-soft); color: var(--warning); }
+.account-chip-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 0; background: transparent; flex-shrink: 0; }
+.account-chip-icon .icon { width: 22px; height: 22px; }
+.account-chip-icon.big { width: 40px; height: 40px; border-radius: 0; }
+.account-chip-icon.big .icon { width: 32px; height: 32px; }
+.acc-cash { background: transparent; color: #16a34a; }
+.acc-bank { background: transparent; color: var(--info); }
+.acc-credit { background: transparent; color: #d97706; }
+[data-theme="dark"] .acc-cash { color: #4ade80; }
+[data-theme="dark"] .acc-credit { color: #fbbf24; }
 
 /* ---------- Empty states ---------- */
 .empty { text-align: center; padding: 56px 24px; border: 1.5px dashed var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-.empty-icon { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: var(--primary-soft); color: var(--primary); margin-bottom: 16px; }
+.empty-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 0; background: transparent; color: var(--primary); margin-bottom: 14px; }
+.empty-icon .icon { width: 34px; height: 34px; }
 .empty h3 { font-size: 1.15rem; margin-bottom: 6px; }
 .empty p { color: var(--muted); max-width: 420px; margin: 0 auto 18px; }
 
@@ -715,7 +730,8 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
 
 .confirm-wrap { display: grid; place-items: center; min-height: 60vh; }
 .confirm-card { max-width: 460px; width: 100%; text-align: center; padding: 36px 28px; }
-.confirm-icon { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: var(--expense-soft); color: var(--expense); margin-bottom: 16px; }
+.confirm-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 0; background: transparent; color: var(--expense); margin-bottom: 14px; }
+.confirm-icon .icon { width: 32px; height: 32px; }
 .confirm-card h1 { font-size: 1.35rem; margin-bottom: 8px; }
 .confirm-card p { margin-bottom: 6px; }
 .confirm-name { font-weight: 600; }
