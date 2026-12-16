@@ -1306,3 +1306,25 @@ msgstr "Праздник"
 
 msgid "General"
 msgstr "Общее"
+
+# --- Text used by app.js -----------------------------------------------------
+msgid "Type a currency code or name"
+msgstr "Введите код или название валюты"
+
+msgid "No matching currencies"
+msgstr "Подходящих валют нет"
+
+msgid "Choose a currency from the matching options."
+msgstr "Выберите валюту из подходящих вариантов."
+
+msgid "Auto-converts to %(amount)s (1 %(from)s = %(rate)s %(to)s)"
+msgstr "Пересчёт: %(amount)s (1 %(from)s = %(rate)s %(to)s)"
+
+msgid "Auto-converts to %(amount)s on %(account)s (1 %(from)s = %(rate)s %(to)s)"
+msgstr "Пересчёт: %(amount)s на счёт «%(account)s» (1 %(from)s = %(rate)s %(to)s)"
+
+msgid "Will auto-convert from %(from)s to %(to)s (1 %(from)s = %(rate)s %(to)s)"
+msgstr "Сумма будет пересчитана из %(from)s в %(to)s (1 %(from)s = %(rate)s %(to)s)"
+
+msgid "Will auto-convert from %(from)s to %(to)s on %(account)s (1 %(from)s = %(rate)s %(to)s)"
+msgstr "Сумма будет пересчитана из %(from)s в %(to)s на счёт «%(account)s» (1 %(from)s = %(rate)s %(to)s)"

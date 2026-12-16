@@ -200,3 +200,8 @@ class RussianPageTests(ResetLanguageMixin, TrackerTestMixin, TestCase):
         self.record("9.00", category=self.eating_out)
         self.assertContains(self.client.get(reverse("dashboard")), "Кафе и рестораны")
         self.assertContains(self.client.get(reverse("category-create")), "Питомцы")
+
+    def test_javascript_text_is_translated(self):
+        response = self.client.get(reverse("transaction-create"))
+        self.assertEqual(response.context["JS_STRINGS"]["noCurrencies"], "Подходящих валют нет")
+        self.assertContains(response, 'id="bw-strings"')

@@ -2,6 +2,28 @@
 (function () {
   "use strict";
 
+  // Translated text comes from the page (see tracker/context_processors.py);
+  // the English text below is only a fallback.
+  var STRINGS = {
+    currencyPlaceholder: "Type a currency code or name",
+    noCurrencies: "No matching currencies",
+    chooseCurrency: "Choose a currency from the matching options.",
+    convertsTo: "Auto-converts to %(amount)s (1 %(from)s = %(rate)s %(to)s)",
+    convertsToAccount: "Auto-converts to %(amount)s on %(account)s (1 %(from)s = %(rate)s %(to)s)",
+    willConvert: "Will auto-convert from %(from)s to %(to)s (1 %(from)s = %(rate)s %(to)s)",
+    willConvertAccount: "Will auto-convert from %(from)s to %(to)s on %(account)s (1 %(from)s = %(rate)s %(to)s)"
+  };
+  try {
+    var stringsEl = document.getElementById("bw-strings");
+    if (stringsEl) Object.assign(STRINGS, JSON.parse(stringsEl.textContent));
+  } catch (e) { /* keep the English fallback */ }
+
+  function t(key, params) {
+    return (STRINGS[key] || key).replace(/%\((\w+)\)s/g, function (match, name) {
+      return params && params[name] !== undefined ? String(params[name]) : match;
+    });
+  }
+
   var errorSummary = document.querySelector("[data-error-summary]");
   if (errorSummary) errorSummary.focus();
 
@@ -153,7 +175,7 @@
     input.className = select.className;
     input.id = select.id + "-search";
     input.autocomplete = "off";
-    input.placeholder = "Type a currency code or name";
+    input.placeholder = t("currencyPlaceholder");
     input.setAttribute("role", "combobox");
     input.setAttribute("aria-autocomplete", "list");
     ["aria-describedby", "aria-invalid"].forEach(function (attribute) {
@@ -239,7 +261,7 @@
       if (!matches.length) {
         var empty = document.createElement("div");
         empty.className = "searchable-select-empty";
-        empty.textContent = "No matching currencies";
+        empty.textContent = t("noCurrencies");
         list.appendChild(empty);
         return;
       }
@@ -295,7 +317,7 @@
         setValueQuietly("");
         input.setCustomValidity("");
       } else {
-        input.setCustomValidity("Choose a currency from the matching options.");
+        input.setCustomValidity(t("chooseCurrency"));
       }
       openList(input.value);
     });
@@ -440,16 +462,12 @@
           .then(function (resp) { return resp.ok ? resp.json() : null; })
           .then(function (data) {
             if (seq !== previewSeq || !data || data.same_currency) return;
-            var targetLabel = accName ? " on " + accName : "";
-            if (data.formatted_converted) {
-              previewEl.textContent =
-                "Auto-converts to " + data.formatted_converted + targetLabel +
-                " (1 " + data.from + " = " + data.rate + " " + data.to + ")";
-            } else {
-              previewEl.textContent =
-                "Will auto-convert from " + data.from + " to " + data.to + targetLabel +
-                " (1 " + data.from + " = " + data.rate + " " + data.to + ")";
-            }
+            var params = {
+              amount: data.formatted_converted, account: accName,
+              from: data.from, to: data.to, rate: data.rate
+            };
+            var key = data.formatted_converted ? "convertsTo" : "willConvert";
+            previewEl.textContent = t(accName ? key + "Account" : key, params);
             previewEl.hidden = false;
           })
           .catch(function () { /* ignore preview network errors; server converts on submit */ });
