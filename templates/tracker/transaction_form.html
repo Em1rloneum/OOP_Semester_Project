@@ -16,7 +16,7 @@
       {% csrf_token %}
       {% include "includes/form_errors.html" %}
 
-      <div class="segmented" role="radiogroup" id="{{ form.kind.auto_id }}" tabindex="-1" aria-label="{% translate "Transaction type" %}"{% if form.kind.errors %} aria-describedby="{{ form.kind.auto_id }}_error"{% endif %}>
+      <div class="segmented" role="radiogroup" id="{{ form.kind.auto_id }}" tabindex="-1" data-pill-glide="horizontal" aria-label="{% translate "Transaction type" %}"{% if form.kind.errors %} aria-describedby="{{ form.kind.auto_id }}_error"{% endif %}>
         {% for radio in form.kind %}
           <label class="segment segment-{{ radio.data.value }}">
             {{ radio.tag }}

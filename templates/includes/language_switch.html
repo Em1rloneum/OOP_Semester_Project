@@ -1,4 +1,4 @@
-{% load i18n %}{% get_current_language as current_language %}{% get_available_languages as available_languages %}{% get_language_info_list for available_languages as languages %}<form class="lang-switch" method="post" action="{% url 'set_language' %}" role="group" aria-label="{% translate "Language" %}">
+{% load i18n %}{% get_current_language as current_language %}{% get_available_languages as available_languages %}{% get_language_info_list for available_languages as languages %}<form class="lang-switch" method="post" action="{% url 'set_language' %}" role="group" aria-label="{% translate "Language" %}" data-pill-glide="horizontal">
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
   {% for language in languages %}

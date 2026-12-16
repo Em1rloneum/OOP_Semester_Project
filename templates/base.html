@@ -38,7 +38,7 @@
         {% icon "plus" 18 %} {% translate "New transaction" %}
       </a>
 
-      <nav class="nav">
+      <nav class="nav" data-pill-glide="vertical">
         <span class="nav-label">{% translate "Overview" %}</span>
         <a href="{% url 'dashboard' %}" class="nav-link {% if nav_section == 'dashboard' %}active{% endif %}" {% if nav_section == 'dashboard' %}aria-current="location"{% endif %}>{% icon "dashboard" %} {% translate "Dashboard" %}</a>
         <a href="{% url 'transaction-list' %}" class="nav-link {% if nav_section == 'transaction' %}active{% endif %}" {% if nav_section == 'transaction' %}aria-current="location"{% endif %}>{% icon "list" %} {% translate "Transactions" %}</a>

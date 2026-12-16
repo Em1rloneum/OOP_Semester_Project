@@ -1047,6 +1047,102 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
   transform: translate3d(var(--mag-x), calc(var(--mag-y) + 1px), 0) scale(.98);
 }
 
+/* --- 4. Tap Pill Glide (Nav rail, EN/RU switcher, Segmented control) --- */
+[data-pill-glide] {
+  position: relative;
+}
+.glide-pill,
+.glide-hover-pill {
+  position: absolute;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  will-change: transform, width, height;
+}
+.glide-pill.is-ready {
+  opacity: 1;
+}
+.glide-pill.is-animated {
+  transition:
+    transform .38s var(--spring),
+    width .38s var(--spring),
+    height .38s var(--spring),
+    background .22s ease,
+    box-shadow .22s ease,
+    opacity .2s ease;
+}
+.glide-hover-pill {
+  transition:
+    transform .26s var(--ease-out-expo),
+    width .26s var(--ease-out-expo),
+    height .26s var(--ease-out-expo),
+    opacity .18s ease;
+}
+
+/* Sidebar vertical glide pill */
+.nav[data-pill-glide] .nav-link {
+  position: relative;
+  z-index: 1;
+}
+.nav.has-glide-pill .nav-link.active {
+  background: transparent;
+}
+.nav.has-glide-pill .nav-link:hover {
+  background: transparent;
+}
+.nav[data-pill-glide] > .glide-pill {
+  background: var(--primary-soft);
+  border-radius: 10px;
+}
+.nav[data-pill-glide] > .glide-pill::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 8px; bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--primary);
+}
+.nav[data-pill-glide] > .glide-hover-pill {
+  background: var(--surface-2);
+  border-radius: 10px;
+}
+
+/* Language switch horizontal glide pill */
+.lang-switch[data-pill-glide] .lang-option {
+  position: relative;
+  z-index: 1;
+}
+.lang-switch.has-glide-pill .lang-option.active {
+  background: transparent;
+}
+.lang-switch[data-pill-glide] > .glide-pill {
+  background: var(--primary-soft);
+  border-radius: 4px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Segmented Expense / Income glide pill */
+.segmented[data-pill-glide] .segment {
+  position: relative;
+  z-index: 1;
+}
+.segmented.has-glide-pill .segment input:checked + span {
+  background: transparent;
+  box-shadow: none;
+}
+.segmented[data-pill-glide] > .glide-pill {
+  background: var(--surface);
+  border-radius: 9px;
+  box-shadow: var(--shadow-sm), inset 0 0 0 1px color-mix(in srgb, var(--border) 60%, transparent);
+}
+.segmented[data-pill-glide][data-active-kind="expense"] > .glide-pill {
+  box-shadow: var(--shadow-sm), inset 0 0 0 1px color-mix(in srgb, var(--expense) 26%, transparent);
+}
+.segmented[data-pill-glide][data-active-kind="income"] > .glide-pill {
+  box-shadow: var(--shadow-sm), inset 0 0 0 1px color-mix(in srgb, var(--income) 26%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   [data-magnetic] { transform: none !important; }

@@ -263,6 +263,165 @@
     });
   }
 
+  // =========================================================================
+  // 4. TAP PILL GLIDE (Sidebar nav, EN/RU switcher, Expense/Income toggle)
+  // =========================================================================
+  var NAV_PILL_KEY = "bw-nav-pill-rect";
+
+  function movePill(pill, target, container, instant) {
+    if (!pill || !target || !container) return;
+    var cRect = container.getBoundingClientRect();
+    var tRect = target.getBoundingClientRect();
+    if (!tRect.width && !tRect.height) return;
+    var x = tRect.left - cRect.left + container.scrollLeft;
+    var y = tRect.top - cRect.top + container.scrollTop;
+    if (instant) pill.classList.remove("is-animated");
+    pill.style.width = tRect.width + "px";
+    pill.style.height = tRect.height + "px";
+    pill.style.transform = "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0)";
+    pill.classList.add("is-ready");
+    if (instant) {
+      void pill.offsetWidth;
+      pill.classList.add("is-animated");
+    }
+  }
+
+  document.querySelectorAll("[data-pill-glide]").forEach(function (container) {
+    var pill = document.createElement("span");
+    pill.className = "glide-pill";
+    pill.setAttribute("aria-hidden", "true");
+    container.insertBefore(pill, container.firstChild);
+    container.classList.add("has-glide-pill");
+
+    // 4a. Sidebar vertical navigation pill + hover follower + cross-page glide
+    if (container.classList.contains("nav")) {
+      var hoverPill = document.createElement("span");
+      hoverPill.className = "glide-hover-pill";
+      hoverPill.setAttribute("aria-hidden", "true");
+      container.insertBefore(hoverPill, pill);
+
+      var activeLink = container.querySelector(".nav-link.active");
+      var restored = false;
+
+      if (activeLink && !prefersReducedMotion()) {
+        try {
+          var savedRaw = sessionStorage.getItem(NAV_PILL_KEY);
+          if (savedRaw) {
+            var saved = JSON.parse(savedRaw);
+            sessionStorage.removeItem(NAV_PILL_KEY);
+            if (saved && (Date.now() - saved.ts) < 3500) {
+              pill.style.width = saved.w + "px";
+              pill.style.height = saved.h + "px";
+              pill.style.transform = "translate3d(" + saved.x + "px, " + saved.y + "px, 0)";
+              pill.classList.add("is-ready");
+              void pill.offsetWidth;
+              pill.classList.add("is-animated");
+              window.requestAnimationFrame(function () {
+                movePill(pill, activeLink, container, false);
+              });
+              restored = true;
+            }
+          }
+        } catch (e) { /* ignore storage errors */ }
+      }
+
+      if (activeLink && !restored) {
+        movePill(pill, activeLink, container, true);
+      }
+
+      container.querySelectorAll(".nav-link").forEach(function (link) {
+        link.addEventListener("pointerenter", function () {
+          if (link.classList.contains("active")) {
+            hoverPill.style.opacity = "0";
+            return;
+          }
+          movePill(hoverPill, link, container, false);
+          hoverPill.style.opacity = "1";
+        });
+        link.addEventListener("click", function () {
+          var cRect = container.getBoundingClientRect();
+          var fromEl = activeLink || link;
+          var fRect = fromEl.getBoundingClientRect();
+          try {
+            sessionStorage.setItem(NAV_PILL_KEY, JSON.stringify({
+              x: fRect.left - cRect.left + container.scrollLeft,
+              y: fRect.top - cRect.top + container.scrollTop,
+              w: fRect.width,
+              h: fRect.height,
+              ts: Date.now()
+            }));
+          } catch (e) { /* ignore */ }
+          movePill(pill, link, container, false);
+        });
+      });
+
+      container.addEventListener("pointerleave", function () {
+        hoverPill.style.opacity = "0";
+      });
+
+      if (typeof ResizeObserver === "function") {
+        new ResizeObserver(function () {
+          var current = container.querySelector(".nav-link.active");
+          if (current) movePill(pill, current, container, true);
+        }).observe(container);
+      }
+      return;
+    }
+
+    // 4b. Language switch (EN / RU) horizontal pill glide
+    if (container.classList.contains("lang-switch")) {
+      var activeLang = container.querySelector(".lang-option.active");
+      if (activeLang) movePill(pill, activeLang, container, true);
+
+      container.querySelectorAll(".lang-option").forEach(function (btn) {
+        btn.addEventListener("click", function (event) {
+          if (btn.classList.contains("active") || prefersReducedMotion()) return;
+          event.preventDefault();
+          container.querySelectorAll(".lang-option").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          movePill(pill, btn, container, false);
+          var hidden = container.querySelector("input[data-lang-submit]");
+          if (!hidden) {
+            hidden = document.createElement("input");
+            hidden.type = "hidden";
+            hidden.name = "language";
+            hidden.setAttribute("data-lang-submit", "1");
+            container.appendChild(hidden);
+          }
+          hidden.value = btn.value;
+          window.setTimeout(function () { container.submit(); }, 220);
+        });
+      });
+
+      if (typeof ResizeObserver === "function") {
+        new ResizeObserver(function () {
+          var current = container.querySelector(".lang-option.active");
+          if (current) movePill(pill, current, container, true);
+        }).observe(container);
+      }
+      return;
+    }
+
+    // 4c. Transaction form segmented control (Expense / Income)
+    if (container.classList.contains("segmented")) {
+      function syncSegmented(instant) {
+        var checked = container.querySelector("input[type='radio']:checked");
+        var label = checked && checked.closest(".segment");
+        if (checked) container.setAttribute("data-active-kind", checked.value);
+        if (label) movePill(pill, label, container, instant);
+      }
+      syncSegmented(true);
+      container.querySelectorAll("input[type='radio']").forEach(function (radio) {
+        radio.addEventListener("change", function () { syncSegmented(false); });
+      });
+      if (typeof ResizeObserver === "function") {
+        new ResizeObserver(function () { syncSegmented(true); }).observe(container);
+      }
+    }
+  });
+
   // --- Mobile navigation ----------------------------------------------------
   var openNav = document.querySelector("[data-nav-open]");
   if (openNav) {
