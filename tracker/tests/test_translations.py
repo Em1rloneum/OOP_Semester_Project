@@ -3,7 +3,7 @@ import io
 
 from django.test import SimpleTestCase
 
-from tracker.translations import MoWriter, PoCatalog, PoSyntaxError
+from tracker.translations import MessageExtractor, MoWriter, PoCatalog, PoSyntaxError
 
 SAMPLE_PO = r'''
 msgid ""
@@ -90,3 +90,70 @@ class MoWriterTests(SimpleTestCase):
         self.assertEqual(forms[11], "11 операций")
         self.assertEqual(forms[21], "21 операция")
         self.assertEqual(forms[22], "22 операции")
+
+
+class MessageExtractorTests(SimpleTestCase):
+    def test_finds_template_tags(self):
+        template = """
+        {% load i18n %}
+        <h1>{% translate "Budgets" %}</h1>
+        <p>{% blocktranslate trimmed with name=user.name %}
+            Hi, {{ name }}! 100% ready.
+        {% endblocktranslate %}</p>
+        {% blocktranslate count counter=n %}{{ counter }} item{% plural %}{{ counter }} items{% endblocktranslate %}
+        {{ day|date:_("M j, Y") }}
+        """
+        found = {(m.msgid, m.msgid_plural) for m in MessageExtractor.from_template(template)}
+        self.assertEqual(
+            found,
+            {
+                ("Budgets", None),
+                ("Hi, %(name)s! 100%% ready.", None),
+                ("%(counter)s item", "%(counter)s items"),
+                ("M j, Y", None),
+            },
+        )
+
+    def test_finds_python_calls(self):
+        code = (
+            "from django.utils.translation import gettext as _, gettext_lazy, ngettext, pgettext\n"
+            "a = _('Saved.')\n"
+            "b = gettext_lazy('Cash')\n"
+            "c = ngettext('%(n)s day', '%(n)s days', 2)\n"
+            "d = pgettext('month', 'May')\n"
+            "e = _(variable)\n"
+        )
+        found = {(m.msgctxt, m.msgid, m.msgid_plural) for m in MessageExtractor.from_python(code)}
+        self.assertEqual(
+            found,
+            {
+                (None, "Saved.", None),
+                (None, "Cash", None),
+                (None, "%(n)s day", "%(n)s days"),
+                ("month", "May", None),
+            },
+        )
+
+
+class ProjectCatalogTests(SimpleTestCase):
+    """Every string marked for translation in the project must have a Russian translation."""
+
+    def test_russian_catalogue_is_complete(self):
+        from django.conf import settings
+
+        from tracker.management.commands.compile_translations import project_extractor
+
+        catalog = PoCatalog.from_file(settings.BASE_DIR / "locale/ru/LC_MESSAGES/django.po")
+        missing = [f"{m.msgid!r} ({m.source})" for m in project_extractor().missing_from(catalog)]
+        self.assertEqual(missing, [], "Untranslated strings:\n" + "\n".join(missing))
+
+    def test_compiled_file_is_up_to_date(self):
+        from django.conf import settings
+
+        po_path = settings.BASE_DIR / "locale/ru/LC_MESSAGES/django.po"
+        expected = MoWriter(PoCatalog.from_file(po_path)).to_bytes()
+        self.assertEqual(
+            po_path.with_suffix(".mo").read_bytes(),
+            expected,
+            "django.mo is out of date: run 'python manage.py compile_translations'.",
+        )

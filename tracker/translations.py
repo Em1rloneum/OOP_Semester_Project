@@ -8,12 +8,16 @@ same job in pure Python so the project can be set up with ``pip`` alone:
 * ``PoCatalog`` - parses a ``.po`` file into entries.
 * ``MoWriter``  - turns a catalogue into the binary ``.mo`` format that
                   Python's ``gettext`` module (and therefore Django) reads.
+* ``MessageExtractor`` - finds every string marked for translation in the
+                  templates and Python code, so a test can check that none of
+                  them is missing from the catalogue.
 """
 
 from __future__ import annotations
 
 import array
 import ast
+import re
 import struct
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -232,3 +236,145 @@ class MoWriter:
 
 def mo_path_for(po_path) -> Path:
     return Path(po_path).with_suffix(".mo")
+
+
+# ---------------------------------------------------------------------------
+# Finding the strings that are marked for translation
+# ---------------------------------------------------------------------------
+@dataclass(frozen=True)
+class MarkedMessage:
+    msgid: str
+    msgid_plural: str | None = None
+    msgctxt: str | None = None
+    source: str = field(default="", compare=False)
+
+
+_STRING = r"""(?:"([^"]*)"|'([^']*)')"""
+_TRANSLATE_TAG = re.compile(r"\{%\s*(?:translate|trans)\s+" + _STRING + r"(?P<rest>[^%]*)%\}")
+_UNDERSCORE = re.compile(r"\b_\(\s*" + _STRING + r"\s*\)")
+_CONTEXT = re.compile(r"\bcontext\s+" + _STRING)
+_BLOCK = re.compile(
+    r"\{%\s*(?:blocktranslate|blocktrans)\b(?P<options>.*?)%\}(?P<body>.*?)"
+    r"\{%\s*(?:endblocktranslate|endblocktrans)\s*%\}",
+    re.DOTALL,
+)
+_PLURAL = re.compile(r"\{%\s*plural\s*%\}")
+_VARIABLE = re.compile(r"\{\{\s*([\w.]+)\s*\}\}")
+_TRIM = re.compile(r"\s*\n\s*")
+
+PYTHON_FUNCTIONS = {
+    # name: (index of msgctxt, index of msgid, index of msgid_plural)
+    "_": (None, 0, None),
+    "gettext": (None, 0, None),
+    "gettext_lazy": (None, 0, None),
+    "gettext_noop": (None, 0, None),
+    "ngettext": (None, 0, 1),
+    "ngettext_lazy": (None, 0, 1),
+    "pgettext": (0, 1, None),
+    "pgettext_lazy": (0, 1, None),
+    "npgettext": (0, 1, 2),
+    "npgettext_lazy": (0, 1, 2),
+}
+
+
+def _first(match, start=1):
+    return match.group(start) if match.group(start) is not None else match.group(start + 1)
+
+
+def _block_msgid(text: str, trimmed: bool) -> str:
+    """Rebuild the msgid Django uses for a ``{% blocktranslate %}`` body."""
+    pieces, position = [], 0
+    for variable in _VARIABLE.finditer(text):
+        pieces.append(text[position:variable.start()].replace("%", "%%"))
+        pieces.append(f"%({variable.group(1)})s")
+        position = variable.end()
+    pieces.append(text[position:].replace("%", "%%"))
+    result = "".join(pieces)
+    return _TRIM.sub(" ", result.strip()) if trimmed else result
+
+
+class MessageExtractor:
+    """Collects ``MarkedMessage`` objects from templates and Python modules."""
+
+    def __init__(self, template_dirs, python_dirs, exclude_parts=("migrations", "tests")):
+        self.template_dirs = [Path(d) for d in template_dirs]
+        self.python_dirs = [Path(d) for d in python_dirs]
+        self.exclude_parts = set(exclude_parts)
+
+    def messages(self) -> set[MarkedMessage]:
+        found: set[MarkedMessage] = set()
+        for folder in self.template_dirs:
+            for path in sorted(folder.rglob("*.html")):
+                found |= self.from_template(path.read_text(encoding="utf-8"), source=str(path))
+        for folder in self.python_dirs:
+            for path in sorted(folder.rglob("*.py")):
+                if self.exclude_parts & set(path.parts):
+                    continue
+                found |= self.from_python(path.read_text(encoding="utf-8"), source=str(path))
+        return found
+
+    @staticmethod
+    def from_template(text: str, source: str = "") -> set[MarkedMessage]:
+        found = set()
+        for match in _TRANSLATE_TAG.finditer(text):
+            context = _CONTEXT.search(match.group("rest"))
+            found.add(MarkedMessage(_first(match), msgctxt=_first(context) if context else None, source=source))
+        for match in _BLOCK.finditer(text):
+            options, body = match.group("options"), match.group("body")
+            trimmed = "trimmed" in options.split()
+            context = _CONTEXT.search(options)
+            parts = _PLURAL.split(body, maxsplit=1)
+            singular = parts[0]
+            plural = parts[1] if len(parts) == 2 else None
+            found.add(
+                MarkedMessage(
+                    _block_msgid(singular, trimmed),
+                    msgid_plural=_block_msgid(plural, trimmed) if plural is not None else None,
+                    msgctxt=_first(context) if context else None,
+                    source=source,
+                )
+            )
+        for match in _UNDERSCORE.finditer(text):
+            found.add(MarkedMessage(_first(match), source=source))
+        return found
+
+    @staticmethod
+    def from_python(text: str, source: str = "") -> set[MarkedMessage]:
+        found = set()
+        for node in ast.walk(ast.parse(text)):
+            if not isinstance(node, ast.Call):
+                continue
+            func = node.func
+            name = func.id if isinstance(func, ast.Name) else getattr(func, "attr", None)
+            if name not in PYTHON_FUNCTIONS:
+                continue
+            ctx_index, id_index, plural_index = PYTHON_FUNCTIONS[name]
+
+            def literal(index):
+                if index is None or index >= len(node.args):
+                    return None
+                arg = node.args[index]
+                return arg.value if isinstance(arg, ast.Constant) and isinstance(arg.value, str) else None
+
+            msgid = literal(id_index)
+            if msgid is None:
+                continue
+            found.add(
+                MarkedMessage(
+                    msgid,
+                    msgid_plural=literal(plural_index),
+                    msgctxt=literal(ctx_index),
+                    source=f"{source}:{node.lineno}",
+                )
+            )
+        return found
+
+    def missing_from(self, catalog: PoCatalog) -> list[MarkedMessage]:
+        """Marked messages that have no finished translation in ``catalog``."""
+        missing = []
+        ordered = sorted(self.messages(), key=lambda m: (m.msgid, m.msgid_plural or "", m.msgctxt or ""))
+        for message in ordered:
+            entry = catalog.lookup(message.msgid, message.msgctxt)
+            if entry is None or not entry.is_translated or entry.is_fuzzy:
+                missing.append(message)
+        return missing
