@@ -24,7 +24,7 @@
   <div class="card">
     <h2 class="card-title">{% translate "Details" %}</h2>
     <dl class="details">
-      <div><dt>{% translate "Category" %}</dt><dd><span class="badge" style="--c: {{ object.category.color }}">{% category_icon object.category.icon 14 %} {{ object.category.name }}</span></dd></div>
+      <div><dt>{% translate "Category" %}</dt><dd><span class="badge" style="--c: {{ object.category.color }}">{% category_icon object.category.icon 14 %} {{ object.category.display_name }}</span></dd></div>
       <div><dt>{% translate "Account" %}</dt><dd><a class="link" href="{{ object.account.get_absolute_url }}">{% icon object.account.icon 16 %} {{ object.account.name }}</a> <span class="muted">({{ object.account.type_label }} · {{ object.account.currency }})</span></dd></div>
       {% if object.is_converted %}
         <div><dt>{% translate "Conversion" %}</dt><dd>{{ object.original_amount|money_in:object.original_currency }} → {{ object.amount|money_in:object.account.currency }} <span class="muted">(1 {{ object.original_currency }} = {{ object.exchange_rate|floatformat:-6 }} {{ object.account.currency }})</span></dd></div>

@@ -91,7 +91,7 @@ class BudgetPolicy(ABC):
 
     @property
     def category_name(self) -> str:
-        return self._budget.category.name
+        return self._budget.category.display_name
 
 
 class StrictPolicy(BudgetPolicy):

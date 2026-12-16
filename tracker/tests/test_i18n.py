@@ -187,3 +187,16 @@ class RussianPageTests(ResetLanguageMixin, TrackerTestMixin, TestCase):
         txn = self.record("5.00")
         confirm = self.client.get(reverse("transaction-delete", args=[txn.pk]))
         self.assertContains(confirm, "Удалить операцию?")
+
+    def test_default_categories_have_russian_names(self):
+        from tracker.models import Category
+
+        own = Category.objects.create(owner=self.user, name="Groceries", kind="expense")
+        with translation.override("ru"):
+            self.assertEqual(self.groceries.display_name, "Продукты")
+            self.assertEqual(str(self.salary), "Зарплата")
+            self.assertEqual(own.display_name, "Groceries")  # a user's own name is kept as typed
+        self.assertEqual(self.groceries.display_name, "Groceries")
+        self.record("9.00", category=self.eating_out)
+        self.assertContains(self.client.get(reverse("dashboard")), "Кафе и рестораны")
+        self.assertContains(self.client.get(reverse("category-create")), "Питомцы")

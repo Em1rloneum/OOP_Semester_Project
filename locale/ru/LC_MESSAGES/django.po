@@ -1175,3 +1175,134 @@ msgstr "Добро пожаловать, %(name)s! Для начала мы со
 
 msgid "Welcome back, %(name)s!"
 msgstr "С возвращением, %(name)s!"
+
+# --- Default category names --------------------------------------------------
+msgid "Rent & Housing"
+msgstr "Аренда и жильё"
+
+msgid "Transport"
+msgstr "Транспорт"
+
+msgid "Eating Out"
+msgstr "Кафе и рестораны"
+
+msgid "Utilities"
+msgstr "Коммунальные услуги"
+
+msgid "Health"
+msgstr "Здоровье"
+
+msgid "Entertainment"
+msgstr "Развлечения"
+
+msgid "Shopping"
+msgstr "Покупки"
+
+msgid "Education"
+msgstr "Образование"
+
+msgid "Other"
+msgstr "Прочее"
+
+msgid "Salary"
+msgstr "Зарплата"
+
+msgid "Freelance"
+msgstr "Фриланс"
+
+msgid "Gifts"
+msgstr "Подарки"
+
+msgid "Other Income"
+msgstr "Прочие доходы"
+
+# --- Category icon names -----------------------------------------------------
+msgid "Dining"
+msgstr "Еда вне дома"
+
+msgid "Coffee"
+msgstr "Кофе"
+
+msgid "Housing"
+msgstr "Жильё"
+
+msgid "Car"
+msgstr "Автомобиль"
+
+msgid "Train"
+msgstr "Поезд"
+
+msgid "Travel"
+msgstr "Путешествия"
+
+msgid "Vacation"
+msgstr "Отпуск"
+
+msgid "Clothing"
+msgstr "Одежда"
+
+msgid "Pharmacy"
+msgstr "Аптека"
+
+msgid "Fitness"
+msgstr "Фитнес"
+
+msgid "Sports"
+msgstr "Спорт"
+
+msgid "Pets"
+msgstr "Питомцы"
+
+msgid "Tuition"
+msgstr "Оплата обучения"
+
+msgid "Audio & Music"
+msgstr "Аудио и музыка"
+
+msgid "Games"
+msgstr "Игры"
+
+msgid "Phone"
+msgstr "Телефон"
+
+msgid "Freelance & Tech"
+msgstr "Фриланс и техника"
+
+msgid "Salary & Work"
+msgstr "Зарплата и работа"
+
+msgid "Income & Savings"
+msgstr "Доходы и сбережения"
+
+msgid "Cards"
+msgstr "Карты"
+
+msgid "Banking"
+msgstr "Банковские услуги"
+
+msgid "Investments"
+msgstr "Инвестиции"
+
+msgid "Bills"
+msgstr "Счета к оплате"
+
+msgid "Garden & Eco"
+msgstr "Сад и экология"
+
+msgid "Global"
+msgstr "Мир"
+
+msgid "Luxury"
+msgstr "Роскошь"
+
+msgid "Repairs"
+msgstr "Ремонт"
+
+msgid "Insurance"
+msgstr "Страхование"
+
+msgid "Celebration"
+msgstr "Праздник"
+
+msgid "General"
+msgstr "Общее"

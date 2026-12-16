@@ -168,7 +168,7 @@ class TransactionService:
                 else gettext("“%(category)s” is an expense category; pick an income category instead.")
             )
             raise BusinessRuleError(
-                message % {"category": category.name},
+                message % {"category": category.display_name},
                 field="category",
             )
         if not has_currency_precision(txn.amount, account.currency):

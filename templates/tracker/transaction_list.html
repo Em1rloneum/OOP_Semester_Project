@@ -87,11 +87,11 @@
                 <span>
                   <strong>{{ t.description }}</strong>
                   {% if t.tags.all %}<span class="tags">{% for tag in t.tags.all %}<span class="tag">#{{ tag.name }}</span>{% endfor %}</span>{% endif %}
-                  <small class="muted show-sm-block">{{ t.date|date:"M j, Y" }} · {{ t.category.name }}</small>
+                  <small class="muted show-sm-block">{{ t.date|date:"M j, Y" }} · {{ t.category.display_name }}</small>
                 </span>
               </a>
             </td>
-            <td class="hide-sm"><span class="badge" style="--c: {{ t.category.color }}">{% category_icon t.category.icon 14 %} {{ t.category.name }}</span></td>
+            <td class="hide-sm"><span class="badge" style="--c: {{ t.category.color }}">{% category_icon t.category.icon 14 %} {{ t.category.display_name }}</span></td>
             <td class="hide-md muted">{{ t.account.name }}</td>
             <td class="num amount amount-{{ t.kind }}">
               <span>{{ t.signed_amount|signed_money_in:t.account.currency }}</span>

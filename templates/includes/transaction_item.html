@@ -2,7 +2,7 @@
   <span class="cat-icon" style="--c: {{ t.category.color }}">{% category_icon t.category.icon 19 %}</span>
   <span class="txn-main">
     <span class="txn-title">{{ t.description }}</span>
-    <span class="txn-meta">{{ t.category.name }}{% if show_account %} · {{ t.account.name }}{% endif %} · {{ t.date|date:"M j" }}</span>
+    <span class="txn-meta">{{ t.category.display_name }}{% if show_account %} · {{ t.account.name }}{% endif %} · {{ t.date|date:"M j" }}</span>
   </span>
   <span class="txn-amount">
     <span class="amount amount-{{ t.kind }}">{{ t.signed_amount|signed_money_in:t.account.currency }}</span>

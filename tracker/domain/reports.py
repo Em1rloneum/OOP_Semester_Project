@@ -12,7 +12,7 @@ from django.db.models import Count, Sum
 from django.utils import timezone
 from django.utils.functional import cached_property
 
-from ..models import Budget, Transaction, get_user_base_currency
+from ..models import Budget, Category, Transaction, get_user_base_currency
 from .exchange import CurrencyConverter, get_converter
 from .formatting import to_money
 
@@ -106,6 +106,7 @@ class MonthlySummary:
             .values(
                 "category__id",
                 "category__name",
+                "category__owner_id",
                 "category__icon",
                 "category__color",
                 "account__currency",
@@ -120,7 +121,7 @@ class MonthlySummary:
                 cid,
                 {
                     "id": cid,
-                    "name": row["category__name"],
+                    "name": Category.translate_name(row["category__name"], row["category__owner_id"] is None),
                     "icon": row["category__icon"],
                     "color": row["category__color"],
                     "exact_total": Decimal("0"),

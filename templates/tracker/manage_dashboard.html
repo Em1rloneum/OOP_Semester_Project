@@ -29,10 +29,10 @@
       {% for c in default_categories %}
         <li class="cat-row">
           <span class="cat-icon" style="--c: {{ c.color }}">{% category_icon c.icon 19 %}</span>
-          <span class="cat-row-main"><strong>{{ c.name }}</strong><small class="muted">{{ c.get_kind_display }} · {% blocktranslate count counter=c.txn_count %}used {{ counter }} time{% plural %}used {{ counter }} times{% endblocktranslate %}</small></span>
+          <span class="cat-row-main"><strong>{{ c.display_name }}</strong><small class="muted">{{ c.get_kind_display }} · {% blocktranslate count counter=c.txn_count %}used {{ counter }} time{% plural %}used {{ counter }} times{% endblocktranslate %}</small></span>
           <span class="row-actions">
-            <a class="icon-btn icon-btn-sm" href="{% url 'default-category-update' c.pk %}" aria-label="{% blocktranslate with name=c.name %}Edit {{ name }}{% endblocktranslate %}">{% icon "edit" 16 %}</a>
-            <a class="icon-btn icon-btn-sm danger" href="{% url 'default-category-delete' c.pk %}" aria-label="{% blocktranslate with name=c.name %}Delete {{ name }}{% endblocktranslate %}">{% icon "trash" 16 %}</a>
+            <a class="icon-btn icon-btn-sm" href="{% url 'default-category-update' c.pk %}" aria-label="{% blocktranslate with name=c.display_name %}Edit {{ name }}{% endblocktranslate %}">{% icon "edit" 16 %}</a>
+            <a class="icon-btn icon-btn-sm danger" href="{% url 'default-category-delete' c.pk %}" aria-label="{% blocktranslate with name=c.display_name %}Delete {{ name }}{% endblocktranslate %}">{% icon "trash" 16 %}</a>
           </span>
         </li>
       {% endfor %}

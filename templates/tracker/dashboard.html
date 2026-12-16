@@ -167,7 +167,7 @@
     {% for budget in summary.budgets %}
       <div class="budget-row">
         <div class="budget-row-top">
-          <span class="budget-row-label"><span class="cat-icon cat-icon-xs" style="--c: {{ budget.category.color }}">{% category_icon budget.category.icon 14 %}</span><span>{{ budget.category.name }} <small class="muted">{{ budget.currency }}</small></span></span>
+          <span class="budget-row-label"><span class="cat-icon cat-icon-xs" style="--c: {{ budget.category.color }}">{% category_icon budget.category.icon 14 %}</span><span>{{ budget.category.display_name }} <small class="muted">{{ budget.currency }}</small></span></span>
           <span class="muted">{{ budget.spent|money_in:budget.currency }} / {{ budget.allowance|money_in:budget.currency }}</span>
         </div>
         <div class="progress progress-{{ budget.status }}"><span style="width: {{ budget.percent_used|clamp_percent }}%"></span></div>

@@ -23,7 +23,7 @@ from django.db.models import ProtectedError, Q, Sum
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.functional import cached_property
-from django.utils.translation import gettext
+from django.utils.translation import gettext, gettext_noop
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
@@ -372,6 +372,26 @@ class CategoryQuerySet(models.QuerySet):
         return self.filter(kind=Category.Kind.INCOME)
 
 
+# The default categories created by migration 0002. They are stored in English
+# and listed here only so their names are picked up for translation.
+DEFAULT_CATEGORY_NAMES = (
+    gettext_noop("Groceries"),
+    gettext_noop("Rent & Housing"),
+    gettext_noop("Transport"),
+    gettext_noop("Eating Out"),
+    gettext_noop("Utilities"),
+    gettext_noop("Health"),
+    gettext_noop("Entertainment"),
+    gettext_noop("Shopping"),
+    gettext_noop("Education"),
+    gettext_noop("Other"),
+    gettext_noop("Salary"),
+    gettext_noop("Freelance"),
+    gettext_noop("Gifts"),
+    gettext_noop("Other Income"),
+)
+
+
 class Category(SafeDeleteMixin, TimeStampedModel):
     """Groups transactions, e.g. "Groceries" or "Salary".
 
@@ -427,11 +447,20 @@ class Category(SafeDeleteMixin, TimeStampedModel):
         ]
 
     def __str__(self) -> str:
-        return self.name
+        return self.display_name
 
     @property
     def is_default(self) -> bool:
         return self.owner_id is None
+
+    @staticmethod
+    def translate_name(name: str, is_default: bool) -> str:
+        """Shared default categories are shown in the user's language; own ones as typed."""
+        return gettext(name) if is_default and name else name
+
+    @property
+    def display_name(self) -> str:
+        return self.translate_name(self.name, self.is_default)
 
     def can_be_managed_by(self, user) -> bool:
         if self.is_default:

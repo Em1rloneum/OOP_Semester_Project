@@ -512,7 +512,7 @@ class BudgetForm(UserFormMixin, StyledFormMixin, forms.ModelForm):
                     "category",
                     gettext("You already have a %(category)s budget in %(currency)s for %(month)s.")
                     % {
-                        "category": category.name,
+                        "category": category.display_name,
                         "currency": currency,
                         "month": date_format(month, "YEAR_MONTH_FORMAT"),
                     },

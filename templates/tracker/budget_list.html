@@ -37,7 +37,7 @@
         <div class="budget-card-head">
           <span class="cat-icon" style="--c: {{ b.category.color }}">{% category_icon b.category.icon 19 %}</span>
           <div>
-            <h3>{{ b.category.name }}</h3>
+            <h3>{{ b.category.display_name }}</h3>
             <span class="badge badge-policy-{{ b.policy }}">{{ b.get_policy_display }}</span>
           </div>
           <span class="status-pill status-pill-{{ b.status }}">
