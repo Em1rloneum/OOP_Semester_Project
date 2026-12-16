@@ -108,3 +108,13 @@ class RussianPageTests(TrackerTestMixin, TestCase):
         detail = self.client.get(self.cash.get_absolute_url())
         self.assertContains(detail, "Доступно для трат")
         self.assertContains(detail, "Показать все (5)")
+
+    def test_budget_pages(self):
+        self.make_budget("100.00")
+        self.record("30.00")
+        listing = self.client.get(reverse("budget-list"))
+        self.assertContains(listing, "Типы бюджетов")
+        self.assertContains(listing, "В норме")
+        self.assertContains(listing, "Осталось USD $70.00")
+        form = self.client.get(reverse("budget-create"))
+        self.assertContains(form, "Сохранить бюджет")

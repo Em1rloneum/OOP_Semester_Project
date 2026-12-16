@@ -540,3 +540,100 @@ msgstr "Показать все (%(count)s)"
 
 msgid "No transactions in this account yet."
 msgstr "По этому счёту операций пока нет."
+
+# --- Budgets -----------------------------------------------------------------
+msgid "Planning"
+msgstr "Планирование"
+
+msgid "Monthly spending limits per category."
+msgstr "Месячные лимиты расходов по категориям."
+
+msgid "New budget"
+msgstr "Новый бюджет"
+
+msgid "Total for %(month)s · %(code)s"
+msgstr "Итого: %(month)s · %(code)s"
+
+msgid "of %(amount)s"
+msgstr "из %(amount)s"
+
+msgid "%(percent)s%% used"
+msgstr "Использовано %(percent)s%%"
+
+msgid "Over budget"
+msgstr "Сверх бюджета"
+
+msgid "Almost there"
+msgstr "Почти исчерпан"
+
+msgid "On track"
+msgstr "В норме"
+
+msgid "%(amount)s left"
+msgstr "Осталось %(amount)s"
+
+msgid "%(amount)s over"
+msgstr "Перерасход %(amount)s"
+
+msgid "Unspent money carried over from last month"
+msgstr "Неизрасходованные деньги, перенесённые с прошлого месяца"
+
+msgid "+%(amount)s rolled over"
+msgstr "+%(amount)s перенесено"
+
+msgid "See transactions"
+msgstr "Показать операции"
+
+msgid "Edit budget"
+msgstr "Изменить бюджет"
+
+msgid "Delete budget"
+msgstr "Удалить бюджет"
+
+msgid "No budgets for this month"
+msgstr "На этот месяц бюджетов нет"
+
+msgid "Set a spending limit for a category and choose how strict it should be."
+msgstr "Задайте лимит расходов для категории и выберите, насколько он строгий."
+
+msgid "Create a budget"
+msgstr "Создать бюджет"
+
+msgid "Budget types"
+msgstr "Типы бюджетов"
+
+msgid "Strict"
+msgstr "Строгий"
+
+msgid "Flexible"
+msgstr "Гибкий"
+
+msgid "Rollover"
+msgstr "С переносом"
+
+msgid "Add a reason when you record an expense above the monthly limit."
+msgstr "Укажите причину, если записываете расход сверх месячного лимита."
+
+msgid "Lets you go over the limit, but warns you when you do."
+msgstr "Позволяет превысить лимит, но предупреждает об этом."
+
+msgid "Flexible, plus last month's unspent money is added to this month."
+msgstr "Как гибкий, плюс неизрасходованный остаток прошлого месяца добавляется к текущему."
+
+msgid "Set a monthly limit for one expense category."
+msgstr "Задайте месячный лимит для одной категории расходов."
+
+msgid "Budget policy"
+msgstr "Тип бюджета"
+
+msgid "Save an over-limit expense with a written reason."
+msgstr "Расход сверх лимита сохраняется только с письменной причиной."
+
+msgid "Show a warning when spending exceeds the limit."
+msgstr "Показывает предупреждение, когда расходы превышают лимит."
+
+msgid "Adds last month's unspent money to this month."
+msgstr "Добавляет неизрасходованный остаток прошлого месяца к текущему."
+
+msgid "Save budget"
+msgstr "Сохранить бюджет"
