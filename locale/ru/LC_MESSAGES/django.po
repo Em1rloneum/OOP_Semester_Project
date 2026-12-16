@@ -1049,3 +1049,129 @@ msgstr "Вы превысили бюджет «%(category)s» на этот ме
 
 msgid "Unspent money from last month is added to this month's limit."
 msgstr "Неизрасходованные деньги прошлого месяца добавляются к лимиту этого месяца."
+
+# --- View messages -----------------------------------------------------------
+msgid "Deleted."
+msgstr "Удалено."
+
+msgid "Standard dashboard currency set to %(code)s."
+msgstr "Основная валюта сводки: %(code)s."
+
+msgid "Choose a valid currency from the list."
+msgstr "Выберите валюту из списка."
+
+msgid "Choose valid ISO currency codes."
+msgstr "Укажите правильные коды валют ISO."
+
+msgid "Invalid amount."
+msgstr "Неверная сумма."
+
+msgid "Amount must be positive."
+msgstr "Сумма должна быть положительной."
+
+msgid "Add an account first – transactions need an account to come from."
+msgstr "Сначала добавьте счёт — каждая операция привязана к счёту."
+
+msgid "%(kind)s of %(amount)s (converted from %(original)s) recorded."
+msgstr "Записано: %(kind)s на %(amount)s (пересчитано из %(original)s)."
+
+msgid "%(kind)s of %(amount)s recorded."
+msgstr "Записано: %(kind)s на %(amount)s."
+
+msgid "Transaction updated."
+msgstr "Операция обновлена."
+
+msgid "Transaction deleted and the account balance was corrected."
+msgstr "Операция удалена, баланс счёта исправлен."
+
+msgctxt "object to delete"
+msgid "transaction"
+msgstr "операцию"
+
+msgctxt "object to delete"
+msgid "account"
+msgstr "счёт"
+
+msgctxt "object to delete"
+msgid "category"
+msgstr "категорию"
+
+msgctxt "object to delete"
+msgid "default category"
+msgstr "стандартную категорию"
+
+msgctxt "object to delete"
+msgid "budget"
+msgstr "бюджет"
+
+msgid "The account balance will be corrected automatically."
+msgstr "Баланс счёта будет исправлен автоматически."
+
+msgid "Wallets, bank accounts and credit cards."
+msgstr "Кошельки, банковские счета и кредитные карты."
+
+msgid "Account “%(name)s” created."
+msgstr "Счёт «%(name)s» создан."
+
+msgid "Edit account"
+msgstr "Изменить счёт"
+
+msgid "The balance itself changes only through transactions."
+msgstr "Сам баланс меняется только через операции."
+
+msgid "Account updated."
+msgstr "Счёт обновлён."
+
+msgid "Account deleted."
+msgstr "Счёт удалён."
+
+msgid "Accounts that still have transactions cannot be deleted."
+msgstr "Счета, по которым есть операции, удалить нельзя."
+
+msgid "Category “%(name)s” saved."
+msgstr "Категория «%(name)s» сохранена."
+
+msgid "Your own category, visible only to you."
+msgstr "Ваша собственная категория, видна только вам."
+
+msgid "Edit category"
+msgstr "Изменить категорию"
+
+msgid "Category deleted."
+msgstr "Категория удалена."
+
+msgid "Categories used by transactions cannot be deleted. Budgets for it are removed."
+msgstr "Категории, используемые в операциях, удалить нельзя. Бюджеты по категории удаляются."
+
+msgid "New default category"
+msgstr "Новая стандартная категория"
+
+msgid "Shared with every user."
+msgstr "Общая для всех пользователей."
+
+msgid "Edit default category"
+msgstr "Изменить стандартную категорию"
+
+msgid "Changes apply to every user."
+msgstr "Изменения затронут всех пользователей."
+
+msgid "Default category deleted."
+msgstr "Стандартная категория удалена."
+
+msgid "It disappears for every user. Categories in use cannot be deleted."
+msgstr "Она исчезнет у всех пользователей. Используемые категории удалить нельзя."
+
+msgid "Budget for %(category)s saved."
+msgstr "Бюджет «%(category)s» сохранён."
+
+msgid "Budget deleted. Your transactions were not changed."
+msgstr "Бюджет удалён. Ваши операции не изменились."
+
+msgid "Only the spending limit is removed; transactions stay."
+msgstr "Удаляется только лимит расходов; операции остаются."
+
+msgid "Welcome, %(name)s! We created a “Wallet” cash account in %(currency)s to get you started."
+msgstr "Добро пожаловать, %(name)s! Для начала мы создали счёт наличных «Wallet» в %(currency)s."
+
+msgid "Welcome back, %(name)s!"
+msgstr "С возвращением, %(name)s!"

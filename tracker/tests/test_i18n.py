@@ -180,3 +180,10 @@ class RussianPageTests(ResetLanguageMixin, TrackerTestMixin, TestCase):
             self.assertIn("не более 2 знаков", currency_precision_message("USD"))
             self.assertIn("не более 3 знаков", currency_precision_message("KWD"))
             self.assertIn("должны быть целыми", currency_precision_message("JPY"))
+
+    def test_success_messages_and_delete_page(self):
+        response = self.client.post(reverse("account-create"), {"name": "Savings", "kind": "bank", "currency": "USD", "credit_limit": "0", "opening_balance": "10"}, follow=True)
+        self.assertContains(response, "Счёт «Savings» создан.")
+        txn = self.record("5.00")
+        confirm = self.client.get(reverse("transaction-delete", args=[txn.pk]))
+        self.assertContains(confirm, "Удалить операцию?")
