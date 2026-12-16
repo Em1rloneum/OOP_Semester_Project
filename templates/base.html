@@ -1,4 +1,4 @@
-{% load static tracker_extras %}<!doctype html>
+{% load static i18n tracker_extras %}<!doctype html>
 <html lang="{{ LANGUAGE_CODE|default:"en" }}">
 <head>
   <meta charset="utf-8">
@@ -67,6 +67,10 @@
             <span class="show-light">{% icon "moon" %}</span><span class="show-dark">{% icon "sun" %}</span>
           </button>
         </div>
+        <div class="sidebar-lang">
+          <span class="sidebar-lang-label">{% icon "globe" 16 %} {% translate "Language" %}</span>
+          {% include "includes/language_switch.html" %}
+        </div>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}
           <button class="nav-link nav-button" type="submit">{% icon "logout" %} Log out</button>
@@ -90,6 +94,7 @@
   <header class="public-header">
     <a class="brand" href="{% url 'home' %}">{% include "includes/brand_mark.html" only %}<span class="brand-name">{{ APP_NAME }}</span></a>
     <nav class="public-nav">
+      {% include "includes/language_switch.html" %}
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode">
         <span class="show-light">{% icon "moon" %}</span><span class="show-dark">{% icon "sun" %}</span>
       </button>
