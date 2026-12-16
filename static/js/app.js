@@ -191,6 +191,8 @@
 
     var activeIndex = -1;
     var matches = [];
+    var syncing = false;
+    var hasBlankOption = Array.prototype.some.call(select.options, function (option) { return !option.value; });
 
     function selectedOption() {
       return select.options[select.selectedIndex];
@@ -267,6 +269,15 @@
       input.select();
       openList("");
     });
+    // Update the hidden <select> without rewriting what the user is typing.
+    function setValueQuietly(value) {
+      if (select.value === value) return;
+      syncing = true;
+      select.value = value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      syncing = false;
+    }
+
     input.addEventListener("input", function () {
       var query = input.value.trim().toLocaleLowerCase();
       var exact = Array.prototype.find.call(select.options, function (option) {
@@ -275,12 +286,18 @@
           option.textContent.toLocaleLowerCase() === query
         );
       });
+      // An exact match (e.g. "aed") is remembered, but the text is left alone
+      // so Backspace keeps working; the full name is filled in on blur.
       if (exact) {
-        choose(exact);
+        setValueQuietly(exact.value);
+        input.setCustomValidity("");
+      } else if (!query && hasBlankOption) {
+        setValueQuietly("");
+        input.setCustomValidity("");
       } else {
         input.setCustomValidity("Choose a currency from the matching options.");
-        openList(input.value);
       }
+      openList(input.value);
     });
     input.addEventListener("keydown", function (event) {
       if (event.key === "ArrowDown") {
@@ -303,9 +320,16 @@
       }
     });
     input.addEventListener("blur", function () {
-      window.setTimeout(closeList, 120);
+      window.setTimeout(function () {
+        closeList();
+        if (!input.validationMessage) {
+          var current = selectedOption();
+          input.value = current && current.value ? current.textContent : "";
+        }
+      }, 120);
     });
     select.addEventListener("change", function () {
+      if (syncing) return;
       var current = selectedOption();
       input.value = current && current.value ? current.textContent : "";
       input.setCustomValidity("");
