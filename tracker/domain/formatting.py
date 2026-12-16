@@ -3,6 +3,7 @@
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
+from django.utils.translation import gettext, ngettext
 
 from ..currencies import CURRENCY_MINOR_UNITS
 
@@ -44,8 +45,12 @@ def has_currency_precision(value, currency: str) -> bool:
 def currency_precision_message(currency: str) -> str:
     places = currency_decimal_places(currency)
     if places == 0:
-        return f"{currency} amounts must be whole units."
-    return f"{currency} amounts can have at most {places} decimal places."
+        return gettext("%(currency)s amounts must be whole units.") % {"currency": currency}
+    return ngettext(
+        "%(currency)s amounts can have at most %(places)s decimal place.",
+        "%(currency)s amounts can have at most %(places)s decimal places.",
+        places,
+    ) % {"currency": currency, "places": places}
 
 
 def to_money(value, currency: str | None = None) -> Decimal:

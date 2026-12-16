@@ -991,3 +991,61 @@ msgstr "Аккаунт с такой почтой уже существует."
 
 msgid "Search"
 msgstr "Поиск"
+
+# --- Business rules (domain layer) -------------------------------------------
+msgid "%(currency)s amounts must be whole units."
+msgstr "Суммы в %(currency)s должны быть целыми."
+
+msgid "%(currency)s amounts can have at most %(places)s decimal place."
+msgid_plural "%(currency)s amounts can have at most %(places)s decimal places."
+msgstr[0] "Суммы в %(currency)s могут иметь не более %(places)s знака после запятой."
+msgstr[1] "Суммы в %(currency)s могут иметь не более %(places)s знаков после запятой."
+msgstr[2] "Суммы в %(currency)s могут иметь не более %(places)s знаков после запятой."
+
+msgid "Automatic conversion is not available for currency %(code)s."
+msgstr "Автоматический пересчёт недоступен для валюты %(code)s."
+
+msgid "Automatic conversion is not available for this currency."
+msgstr "Автоматический пересчёт недоступен для этой валюты."
+
+msgid "You can only delete your own transactions."
+msgstr "Удалять можно только свои операции."
+
+msgid "Deleting this income would leave %(account)s without enough money for the expenses already paid from it. (%(reason)s)"
+msgstr "Если удалить этот доход, на счёте «%(account)s» не хватит денег на уже оплаченные с него расходы. (%(reason)s)"
+
+msgid "Amount must be greater than zero."
+msgstr "Сумма должна быть больше нуля."
+
+msgid "You can only use your own accounts."
+msgstr "Можно использовать только свои счета."
+
+msgid "You can only use your own or default categories."
+msgstr "Можно использовать только свои или стандартные категории."
+
+msgid "“%(category)s” is an income category; pick an expense category instead."
+msgstr "«%(category)s» — категория доходов; выберите категорию расходов."
+
+msgid "“%(category)s” is an expense category; pick an income category instead."
+msgstr "«%(category)s» — категория расходов; выберите категорию доходов."
+
+msgid "Heads up: you have now used %(percent)s%% of your %(category)s budget for this month."
+msgstr "Внимание: вы уже израсходовали %(percent)s%% бюджета «%(category)s» на этот месяц."
+
+msgid "A reason is required for expenses above the limit."
+msgstr "Для расходов сверх лимита нужна причина."
+
+msgid "This expense puts %(category)s %(excess)s over budget. Add a reason to save it."
+msgstr "Этот расход превышает бюджет «%(category)s» на %(excess)s. Чтобы сохранить его, укажите причину."
+
+msgid "%(category)s is %(excess)s over budget. Your reason was saved."
+msgstr "Бюджет «%(category)s» превышен на %(excess)s. Ваша причина сохранена."
+
+msgid "Allows going over the limit, but warns you."
+msgstr "Разрешает превышение лимита, но предупреждает."
+
+msgid "You are now %(excess)s over your %(category)s budget for this month."
+msgstr "Вы превысили бюджет «%(category)s» на этот месяц на %(excess)s."
+
+msgid "Unspent money from last month is added to this month's limit."
+msgstr "Неизрасходованные деньги прошлого месяца добавляются к лимиту этого месяца."

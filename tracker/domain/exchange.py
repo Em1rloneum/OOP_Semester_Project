@@ -22,6 +22,7 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django.conf import settings
 from django.core.cache import cache
+from django.utils.translation import gettext
 
 from .exceptions import BusinessRuleError
 from .formatting import to_money
@@ -298,10 +299,12 @@ class CurrencyConverter:
         rates = self._rates()
         rate = rates.get(code)
         if rate is None or rate <= 0:
-            raise BusinessRuleError(
-                f"Automatic conversion is not available for currency {code or 'unknown'}.",
-                field="currency",
+            message = (
+                gettext("Automatic conversion is not available for currency %(code)s.") % {"code": code}
+                if code
+                else gettext("Automatic conversion is not available for this currency.")
             )
+            raise BusinessRuleError(message, field="currency")
         return rate
 
     def rate(self, from_currency: str, to_currency: str) -> Decimal:

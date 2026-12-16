@@ -162,3 +162,21 @@ class RussianPageTests(ResetLanguageMixin, TrackerTestMixin, TestCase):
         listing = self.client.get(reverse("transaction-list"), {"min_amount": "5", "max_amount": "1"})
         self.assertContains(listing, "Сначала новые")
         self.assertContains(listing, "Максимум должен быть больше минимума.")
+
+    def test_budget_policy_messages_speak_russian(self):
+        from tracker.models import Budget
+
+        self.make_budget("50.00", policy=Budget.Policy.STRICT)
+        with translation.override("ru"):
+            decision = self.make_budget("10.00", category=self.eating_out).get_policy().evaluate(D("25.00"))
+            strict = Budget.objects.get(category=self.groceries).get_policy().evaluate(D("80.00"))
+        self.assertIn("Вы превысили бюджет", decision.message)
+        self.assertIn("укажите причину", strict.message)
+
+    def test_precision_message_uses_russian_plurals(self):
+        from tracker.domain.formatting import currency_precision_message
+
+        with translation.override("ru"):
+            self.assertIn("не более 2 знаков", currency_precision_message("USD"))
+            self.assertIn("не более 3 знаков", currency_precision_message("KWD"))
+            self.assertIn("должны быть целыми", currency_precision_message("JPY"))

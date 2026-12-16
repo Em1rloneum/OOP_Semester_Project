@@ -15,6 +15,7 @@ Business rules enforced here:
 from decimal import Decimal
 
 from django.db import transaction as db_transaction
+from django.utils.translation import gettext
 
 from ..models import Account, Budget, Transaction
 from .exceptions import BudgetExceededError, BusinessRuleError, OwnershipError
@@ -91,14 +92,17 @@ class TransactionService:
         """Delete a transaction and undo its effect on the account."""
         self._warnings = []
         if not txn.is_owned_by(self._user):
-            raise OwnershipError("You can only delete your own transactions.")
+            raise OwnershipError(gettext("You can only delete your own transactions."))
         account = self._locked_account(txn.account_id)
         try:
             account.apply_change(-txn.signed_amount)
         except BusinessRuleError as exc:
             raise BusinessRuleError(
-                f"Deleting this income would leave {account.name} without enough money "
-                f"for the expenses already paid from it. ({exc.message})"
+                gettext(
+                    "Deleting this income would leave %(account)s without enough money "
+                    "for the expenses already paid from it. (%(reason)s)"
+                )
+                % {"account": account.name, "reason": exc.message}
             ) from exc
         account.save(update_fields=["balance", "updated_at"])
         txn.delete()
@@ -115,7 +119,7 @@ class TransactionService:
 
         source_amount = txn.original_amount if txn.original_amount is not None else txn.amount
         if source_amount is None or source_amount <= 0:
-            raise BusinessRuleError("Amount must be greater than zero.", field="amount")
+            raise BusinessRuleError(gettext("Amount must be greater than zero."), field="amount")
         if not has_currency_precision(source_amount, source_currency):
             raise BusinessRuleError(currency_precision_message(source_currency), field="amount")
 
@@ -139,8 +143,11 @@ class TransactionService:
         )
         if converted <= 0:
             raise BusinessRuleError(
-                f"Converted amount in {account_currency} is too small "
-                f"(rounds to {format_currency(0, account_currency)}). Enter a larger amount.",
+                gettext(
+                    "Converted amount in %(currency)s is too small (rounds to %(zero)s). "
+                    "Enter a larger amount."
+                )
+                % {"currency": account_currency, "zero": format_currency(0, account_currency)},
                 field="amount",
             )
         txn.original_currency = source_currency
@@ -151,13 +158,17 @@ class TransactionService:
         account = txn.account
         category = txn.category
         if account.owner_id != self._user.pk:
-            raise OwnershipError("You can only use your own accounts.", field="account")
+            raise OwnershipError(gettext("You can only use your own accounts."), field="account")
         if category.owner_id not in (None, self._user.pk):
-            raise OwnershipError("You can only use your own or default categories.", field="category")
+            raise OwnershipError(gettext("You can only use your own or default categories."), field="category")
         if category.kind != txn.kind:
+            message = (
+                gettext("“%(category)s” is an income category; pick an expense category instead.")
+                if txn.is_expense
+                else gettext("“%(category)s” is an expense category; pick an income category instead.")
+            )
             raise BusinessRuleError(
-                f"“{category.name}” is an {category.get_kind_display().lower()} category; "
-                f"pick an {txn.get_kind_display().lower()} category instead.",
+                message % {"category": category.name},
                 field="category",
             )
         if not has_currency_precision(txn.amount, account.currency):
