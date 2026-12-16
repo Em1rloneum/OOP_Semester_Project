@@ -20,7 +20,7 @@
 </section>
 
 <div class="grid-2 grid-gap-lg">
-  <section class="card">
+  <section class="card" data-scroll-reveal="list">
     <div class="card-head">
       <h2>{% translate "Default categories" %}</h2>
       <a class="btn btn-soft btn-sm" href="{% url 'default-category-create' %}">{% icon "plus" 14 %} {% translate "Add" %}</a>
@@ -39,7 +39,7 @@
     </ul>
   </section>
 
-  <section class="card table-card">
+  <section class="card table-card" data-scroll-reveal="list">
     <div class="card-head pad-x"><h2>{% translate "Users" %}</h2><span class="badge">{{ users|length }}</span></div>
     <table class="table">
       <thead><tr><th>{% translate "User" %}</th><th class="hide-sm">{% translate "Joined" %}</th><th class="num">{% translate "Accounts" %}</th><th class="num">{% translate "Transactions" %}</th></tr></thead>

@@ -1209,23 +1209,7 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
   background-size: 220% 100%;
 }
 
-/* Dashboard bars & progress bars spring alive during handoff */
-.sk-bars-ready .bar {
-  transform-origin: bottom center;
-  animation: bar-rise .55s var(--ease-out-expo) both;
-}
-.sk-bars-ready .progress > span {
-  transform-origin: left center;
-  animation: progress-grow .6s var(--ease-out-expo) both;
-}
-@keyframes bar-rise {
-  from { transform: scaleY(0); opacity: .4; }
-  to   { transform: scaleY(1); opacity: 1; }
-}
-@keyframes progress-grow {
-  from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
-}
+/* Scroll-reveal takes ownership of chart bars and progress fills below */
 
 /* Inline skeleton handoff for live exchange rate preview */
 .conversion-preview {
@@ -1735,9 +1719,94 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
   100% { opacity: 0; transform: rotate(var(--a)) translateY(-22px) scale(.2); }
 }
 
+/* --- Smooth scroll-triggered reveal states (IntersectionObserver) --- */
+.has-scroll-reveal [data-scroll-reveal="donut"]:not(.is-in-view) .donut {
+  --donut-fill: 0deg;
+  opacity: .2;
+  transform: scale(.92) rotate(-14deg);
+}
+.has-scroll-reveal [data-scroll-reveal="donut"]:not(.is-in-view) .donut-total {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.has-scroll-reveal [data-scroll-reveal="donut"]:not(.is-in-view) .legend li {
+  opacity: 0;
+  transform: translateX(10px);
+}
+.has-scroll-reveal [data-scroll-reveal="donut"].is-in-view .legend li {
+  transition-delay: calc(140ms + var(--row-i, 0) * 45ms), calc(140ms + var(--row-i, 0) * 45ms), 0ms;
+}
+
+.has-scroll-reveal [data-scroll-reveal="bars"]:not(.is-in-view) .bar {
+  transform: scaleY(0);
+  opacity: .18;
+}
+.has-scroll-reveal [data-scroll-reveal="bars"].is-in-view .bar {
+  transition-delay: calc(var(--bar-i, 0) * 75ms), calc(var(--bar-i, 0) * 75ms), 0ms, 0ms;
+}
+.has-scroll-reveal [data-scroll-reveal="bars"].is-in-view .bar-expense {
+  transition-delay: calc(var(--bar-i, 0) * 75ms + 55ms), calc(var(--bar-i, 0) * 75ms + 55ms), 0ms, 0ms;
+}
+
+.has-scroll-reveal [data-scroll-reveal="progress"]:not(.is-in-view) .progress > span {
+  transform: scaleX(0);
+  opacity: .25;
+}
+.has-scroll-reveal [data-scroll-reveal="progress"].is-in-view .progress > span {
+  transition-delay: calc(80ms + var(--row-i, 0) * 65ms);
+}
+.has-scroll-reveal [data-scroll-reveal="progress"]:not(.is-in-view) .budget-row {
+  opacity: .15;
+  translate: 0 10px;
+}
+.has-scroll-reveal [data-scroll-reveal="progress"] .budget-row {
+  transition: opacity .48s ease, translate .52s cubic-bezier(.22, 1, .36, 1);
+}
+.has-scroll-reveal [data-scroll-reveal="progress"].is-in-view .budget-row {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: calc(var(--row-i, 0) * 55ms);
+}
+
+/* Gentle staggered reveal for lists and card strips (uses `translate` to keep 3D tilt intact) */
+.has-scroll-reveal [data-scroll-reveal="list"] .txn-item-row,
+.has-scroll-reveal [data-scroll-reveal="list"] .cat-row,
+.has-scroll-reveal [data-scroll-reveal="list"] .table tbody tr,
+.has-scroll-reveal [data-scroll-reveal="cards"] .account-chip,
+.has-scroll-reveal [data-scroll-reveal="cards"] .policy-card,
+.has-scroll-reveal [data-scroll-reveal="cards"] .feature {
+  transition: opacity .5s ease, translate .54s cubic-bezier(.22, 1, .36, 1), background .15s ease, border-color .15s ease;
+}
+.has-scroll-reveal [data-scroll-reveal="list"]:not(.is-in-view) .txn-item-row,
+.has-scroll-reveal [data-scroll-reveal="list"]:not(.is-in-view) .cat-row,
+.has-scroll-reveal [data-scroll-reveal="list"]:not(.is-in-view) .table tbody tr,
+.has-scroll-reveal [data-scroll-reveal="cards"]:not(.is-in-view) .account-chip,
+.has-scroll-reveal [data-scroll-reveal="cards"]:not(.is-in-view) .policy-card,
+.has-scroll-reveal [data-scroll-reveal="cards"]:not(.is-in-view) .feature {
+  opacity: 0;
+  translate: 0 12px;
+}
+.has-scroll-reveal [data-scroll-reveal="list"].is-in-view .txn-item-row,
+.has-scroll-reveal [data-scroll-reveal="list"].is-in-view .cat-row,
+.has-scroll-reveal [data-scroll-reveal="list"].is-in-view .table tbody tr,
+.has-scroll-reveal [data-scroll-reveal="cards"].is-in-view .account-chip,
+.has-scroll-reveal [data-scroll-reveal="cards"].is-in-view .policy-card,
+.has-scroll-reveal [data-scroll-reveal="cards"].is-in-view .feature {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: calc(var(--reveal-i, 0) * 42ms), calc(var(--reveal-i, 0) * 42ms), 0ms, 0ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   [data-velocity-tilt], [data-magnetic] { transform: none !important; }
   .sk-item.is-sk-pending > * { opacity: 1 !important; transform: none !important; }
   .sk-item.is-sk-pending::before { opacity: 0 !important; }
+  .has-scroll-reveal [data-scroll-reveal] *,
+  .has-scroll-reveal [data-scroll-reveal] .donut {
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none !important;
+    --donut-fill: 360deg !important;
+  }
 }

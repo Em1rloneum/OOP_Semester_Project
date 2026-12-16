@@ -98,7 +98,7 @@
   </div>
 
   <section class="grid-dashboard">
-  <div class="card spending-card">
+  <div class="card spending-card" data-scroll-reveal="donut">
     <div class="card-head">
       <h2>{% blocktranslate with code=currency.currency %}Spending by category · {{ code }}{% endblocktranslate %}</h2>
       <a class="link" href="{% url 'transaction-list' %}?kind=expense&amp;date_from={{ summary.month|date:'Y-m-d' }}&amp;date_to={{ summary.month|date:'Y-m-t' }}">{% translate "See all" %}</a>
@@ -116,7 +116,7 @@
         {% endwith %}
         <ul class="legend">
           {% for row in currency.spending_by_category %}
-            <li>
+            <li style="--row-i: {{ forloop.counter0 }}">
               <span class="dot" style="--c: {{ row.color }}"></span>
               <span class="legend-name">{% category_icon row.icon 15 "legend-icon" %}<span>{{ row.name }}</span></span>
               <span class="legend-value">{{ row.total|chart_amount:currency.currency }}</span>
@@ -130,7 +130,7 @@
     {% endif %}
   </div>
 
-  <div class="card">
+  <div class="card trend-card" data-scroll-reveal="bars">
     <div class="card-head">
       <h2>{% blocktranslate with code=currency.currency %}Last 6 months · {{ code }}{% endblocktranslate %}</h2>
       <div class="chart-legend"><span class="dot" style="--c: var(--income)"></span> {% translate "Income" %} <span class="dot" style="--c: var(--expense)"></span> {% translate "Expenses" %}</div>
@@ -168,13 +168,13 @@
 </section>
 
 <section class="grid-dashboard">
-  <div class="card">
+  <div class="card" data-scroll-reveal="progress">
     <div class="card-head">
       <h2>{% translate "Budgets" %}</h2>
       <a class="link" href="{% url 'budget-list' %}?month={{ summary.month|date:'Y-m' }}">{% translate "Manage" %}</a>
     </div>
     {% for budget in summary.budgets %}
-      <div class="budget-row">
+      <div class="budget-row" style="--row-i: {{ forloop.counter0 }}">
         <div class="budget-row-top">
           <span class="budget-row-label"><span class="cat-icon cat-icon-xs" style="--c: {{ budget.category.color }}">{% category_icon budget.category.icon 14 %}</span><span>{{ budget.category.display_name }} <small class="muted">{{ budget.currency }}</small></span></span>
           <span class="budget-row-right">
@@ -192,7 +192,7 @@
     {% endfor %}
   </div>
 
-  <div class="card">
+  <div class="card" data-scroll-reveal="list">
     <div class="card-head">
       <h2>{% translate "Recent activity" %}</h2>
       <a class="link" href="{% url 'transaction-list' %}">{% translate "View all" %}</a>
@@ -210,7 +210,7 @@
   </div>
 </section>
 
-<section class="card">
+<section class="card" data-scroll-reveal="cards">
   <div class="card-head">
     <h2>{% translate "Accounts" %}</h2>
     <a class="link" href="{% url 'account-list' %}">{% translate "Manage" %}</a>

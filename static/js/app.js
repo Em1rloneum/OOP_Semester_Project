@@ -453,10 +453,6 @@
       }, delay);
     });
 
-    window.setTimeout(function () {
-      skeletonRoot.classList.add("sk-bars-ready");
-    }, 110);
-
     // Subtle skeleton transition when navigating to another internal page
     document.addEventListener("click", function (event) {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -956,6 +952,62 @@
       });
     });
   });
+
+  // =========================================================================
+  // 11. SCROLL-TRIGGERED FILLS & REVEALS (Charts, Bars, Progress & Lists)
+  // =========================================================================
+  var scrollRevealTargets = document.querySelectorAll("[data-scroll-reveal]");
+  if (scrollRevealTargets.length && !prefersReducedMotion() && typeof IntersectionObserver === "function") {
+    var pageBootTime = performance.now();
+
+    scrollRevealTargets.forEach(function (el) {
+      var mode = el.getAttribute("data-scroll-reveal");
+      if (mode === "list") {
+        el.querySelectorAll(".txn-item-row, .cat-row, .table tbody tr").forEach(function (item, i) {
+          item.style.setProperty("--reveal-i", String(Math.min(i, 10)));
+        });
+      } else if (mode === "cards") {
+        el.querySelectorAll(".account-chip, .policy-card, .feature").forEach(function (item, i) {
+          item.style.setProperty("--reveal-i", String(Math.min(i, 8)));
+        });
+      }
+    });
+
+    document.documentElement.classList.add("has-scroll-reveal");
+
+    function triggerReveal(target, observer) {
+      if (target.classList.contains("is-in-view")) return;
+      observer.unobserve(target);
+      var elapsed = performance.now() - pageBootTime;
+      var wait = elapsed < 260 ? Math.max(40, 260 - elapsed) : 0;
+      window.setTimeout(function () {
+        window.requestAnimationFrame(function () {
+          target.classList.add("is-in-view");
+        });
+      }, wait);
+    }
+
+    var chartObserver = new IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) triggerReveal(entry.target, obs);
+      });
+    }, { threshold: 0.28, rootMargin: "0px 0px -24px 0px" });
+
+    var generalObserver = new IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) triggerReveal(entry.target, obs);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
+
+    scrollRevealTargets.forEach(function (el) {
+      var mode = el.getAttribute("data-scroll-reveal");
+      if (mode === "donut" || mode === "bars") {
+        chartObserver.observe(el);
+      } else {
+        generalObserver.observe(el);
+      }
+    });
+  }
 
   // =========================================================================
   // Existing progressive enhancements
