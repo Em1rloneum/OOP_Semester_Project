@@ -213,6 +213,56 @@
     button.addEventListener("blur", function () { cancelHold(false); });
   });
 
+  // =========================================================================
+  // 3. MAGNETIC BUTTON (Cursor-attracted primary CTAs)
+  // =========================================================================
+  if (hasFinePointer() && !prefersReducedMotion()) {
+    document.querySelectorAll("[data-magnetic]").forEach(function (el) {
+      var strength = parseFloat(el.getAttribute("data-magnetic")) || 0.28;
+      var maxShift = strength < 0.22 ? 4.5 : 7.5;
+      var cx = 0, cy = 0, tx = 0, ty = 0;
+      var raf = null;
+
+      function animate() {
+        cx += (tx - cx) * 0.24;
+        cy += (ty - cy) * 0.24;
+        el.style.setProperty("--mag-x", cx.toFixed(2) + "px");
+        el.style.setProperty("--mag-y", cy.toFixed(2) + "px");
+        if (Math.abs(tx - cx) > 0.08 || Math.abs(ty - cy) > 0.08) {
+          raf = window.requestAnimationFrame(animate);
+        } else {
+          raf = null;
+        }
+      }
+
+      el.addEventListener("pointerenter", function () {
+        el.classList.remove("is-magnetic-return");
+        el.classList.add("is-magnetic-active");
+      });
+
+      el.addEventListener("pointermove", function (event) {
+        var rect = el.getBoundingClientRect();
+        var dx = (event.clientX - (rect.left + rect.width / 2)) * strength;
+        var dy = (event.clientY - (rect.top + rect.height / 2)) * strength;
+        tx = Math.max(-maxShift, Math.min(maxShift, dx));
+        ty = Math.max(-maxShift, Math.min(maxShift, dy));
+        if (!raf) raf = window.requestAnimationFrame(animate);
+      });
+
+      function resetMagnetic() {
+        if (raf) { window.cancelAnimationFrame(raf); raf = null; }
+        tx = 0; ty = 0; cx = 0; cy = 0;
+        el.classList.remove("is-magnetic-active");
+        el.classList.add("is-magnetic-return");
+        el.style.setProperty("--mag-x", "0px");
+        el.style.setProperty("--mag-y", "0px");
+      }
+
+      el.addEventListener("pointerleave", resetMagnetic);
+      el.addEventListener("blur", resetMagnetic);
+    });
+  }
+
   // --- Mobile navigation ----------------------------------------------------
   var openNav = document.querySelector("[data-nav-open]");
   if (openNav) {

@@ -10,10 +10,10 @@
     <p class="muted">{% blocktranslate with month=summary.month|date:"F Y" %}Here is how {{ month }} is going.{% endblocktranslate %}</p>
   </div>
   <div class="month-switch" role="group" aria-label="{% translate "Choose month" %}">
-    <a class="icon-btn" href="?month={{ summary.previous_month|date:'Y-m' }}" aria-label="{% translate "Previous month" %}">{% icon "chevron-left" %}</a>
+    <a class="icon-btn" href="?month={{ summary.previous_month|date:'Y-m' }}" data-magnetic="0.18" aria-label="{% translate "Previous month" %}">{% icon "chevron-left" %}</a>
     <span class="month-label">{% icon "calendar" 16 %} {{ summary.month|date:"F Y" }}</span>
     {% if summary.next_month %}
-      <a class="icon-btn" href="?month={{ summary.next_month|date:'Y-m' }}" aria-label="{% translate "Next month" %}">{% icon "chevron-right" %}</a>
+      <a class="icon-btn" href="?month={{ summary.next_month|date:'Y-m' }}" data-magnetic="0.18" aria-label="{% translate "Next month" %}">{% icon "chevron-right" %}</a>
     {% else %}
       <span class="icon-btn disabled" aria-hidden="true">{% icon "chevron-right" %}</span>
     {% endif %}
@@ -38,7 +38,7 @@
       <label class="sr-only" for="{{ base_currency_form.base_currency.id_for_label }}">{% translate "Standard currency" %}</label>
       {{ base_currency_form.base_currency }}
     </div>
-    <button class="btn btn-primary" type="submit">{% translate "Set standard currency" %}</button>
+    <button class="btn btn-primary" type="submit" data-magnetic>{% translate "Set standard currency" %}</button>
   </form>
 </section>
 {% endif %}

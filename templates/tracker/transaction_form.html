@@ -55,7 +55,7 @@
       </details>
 
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">{% if object %}{% translate "Save changes" %}{% else %}{% translate "Save transaction" %}{% endif %}</button>
+        <button class="btn btn-primary" type="submit" data-magnetic>{% if object %}{% translate "Save changes" %}{% else %}{% translate "Save transaction" %}{% endif %}</button>
         {% if not object %}
           <button class="btn btn-ghost" type="submit" name="next" value="list">{% translate "Save and view list" %}</button>
         {% endif %}

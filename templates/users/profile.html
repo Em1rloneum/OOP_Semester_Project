@@ -17,7 +17,7 @@
     {% csrf_token %}
     <input type="hidden" name="next" value="{% url 'profile' %}">
     {% include "includes/field.html" with field=base_currency_form.base_currency %}
-    <button class="btn btn-primary btn-sm" type="submit">{% translate "Save standard currency" %}</button>
+    <button class="btn btn-primary btn-sm" type="submit" data-magnetic>{% translate "Save standard currency" %}</button>
   </form>
 </div>
 {% endblock %}

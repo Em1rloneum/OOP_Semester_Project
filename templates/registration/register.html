@@ -21,7 +21,7 @@
       {% include "includes/field.html" with field=form.base_currency %}
       {% include "includes/field.html" with field=form.password1 %}
       {% include "includes/field.html" with field=form.password2 %}
-      <button class="btn btn-primary btn-block btn-lg" type="submit">{% translate "Create account" %}</button>
+      <button class="btn btn-primary btn-block btn-lg" type="submit" data-magnetic>{% translate "Create account" %}</button>
     </form>
     <p class="auth-switch">{% translate "Already registered?" %} <a href="{% url 'login' %}">{% translate "Log in" %}</a></p>
   </div>

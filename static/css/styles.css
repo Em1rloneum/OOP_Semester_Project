@@ -1028,6 +1028,26 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
   100% { transform: scale(1); }
 }
 
+/* --- 3. Magnetic Button --- */
+[data-magnetic] {
+  position: relative;
+  --mag-x: 0px;
+  --mag-y: 0px;
+  transform: translate3d(var(--mag-x), var(--mag-y), 0);
+  will-change: transform;
+}
+[data-magnetic].is-magnetic-active {
+  transition: background .15s, border-color .15s, color .15s, box-shadow .2s ease;
+  box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--primary) 42%, transparent);
+}
+[data-magnetic].is-magnetic-return {
+  transition: transform .5s var(--spring), background .15s, border-color .15s, color .15s, box-shadow .26s ease;
+}
+[data-magnetic]:not(:disabled):active {
+  transform: translate3d(var(--mag-x), calc(var(--mag-y) + 1px), 0) scale(.98);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  [data-magnetic] { transform: none !important; }
 }

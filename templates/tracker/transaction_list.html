@@ -18,7 +18,7 @@
         {% endfor %}
       </div>
     </div>
-    <a class="btn btn-primary" href="{% url 'transaction-create' %}">{% icon "plus" 16 %} {% translate "Add" %}</a>
+    <a class="btn btn-primary" href="{% url 'transaction-create' %}" data-magnetic>{% icon "plus" 16 %} {% translate "Add" %}</a>
   </div>
 </div>
 
@@ -31,7 +31,7 @@
     <button class="btn btn-ghost filter-toggle" type="button" data-collapse-toggle="filters" data-toggle-squash aria-expanded="{% if filter.is_active %}true{% else %}false{% endif %}">
       {% icon "filter" 16 %} {% translate "Filters" %}
     </button>
-    <button class="btn btn-primary" type="submit">{% translate "Search" context "button" %}</button>
+    <button class="btn btn-primary" type="submit" data-magnetic>{% translate "Search" context "button" %}</button>
   </div>
   <div class="filters {% if filter.is_active or form.errors %}is-open{% endif %}" id="filters">
     {% include "includes/field.html" with field=form.kind %}

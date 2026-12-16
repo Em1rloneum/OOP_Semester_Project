@@ -16,7 +16,7 @@
     {% endif %}
     <p class="muted">{{ object.date|date:_("l, F j, Y") }}</p>
     <div class="detail-actions">
-      <a class="btn btn-primary" href="{% url 'transaction-update' object.pk %}">{% icon "edit" 16 %} {% translate "Edit" %}</a>
+      <a class="btn btn-primary" href="{% url 'transaction-update' object.pk %}" data-magnetic>{% icon "edit" 16 %} {% translate "Edit" %}</a>
       <a class="btn btn-danger-ghost" href="{% url 'transaction-delete' object.pk %}">{% icon "trash" 16 %} {% translate "Delete" %}</a>
     </div>
   </div>

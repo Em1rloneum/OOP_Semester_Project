@@ -11,11 +11,11 @@
   </div>
   <div class="header-actions">
     <div class="month-switch" role="group" aria-label="{% translate "Choose month" %}">
-      <a class="icon-btn" href="?month={{ previous_month|date:'Y-m' }}" aria-label="{% translate "Previous month" %}">{% icon "chevron-left" %}</a>
+      <a class="icon-btn" href="?month={{ previous_month|date:'Y-m' }}" data-magnetic="0.18" aria-label="{% translate "Previous month" %}">{% icon "chevron-left" %}</a>
       <span class="month-label">{% icon "calendar" 16 %} {{ month|date:"F Y" }}</span>
-      <a class="icon-btn" href="?month={{ next_month|date:'Y-m' }}" aria-label="{% translate "Next month" %}">{% icon "chevron-right" %}</a>
+      <a class="icon-btn" href="?month={{ next_month|date:'Y-m' }}" data-magnetic="0.18" aria-label="{% translate "Next month" %}">{% icon "chevron-right" %}</a>
     </div>
-    <a class="btn btn-primary" href="{% url 'budget-create' %}?month={{ month|date:'Y-m' }}">{% icon "plus" 16 %} {% translate "New budget" %}</a>
+    <a class="btn btn-primary" href="{% url 'budget-create' %}?month={{ month|date:'Y-m' }}" data-magnetic>{% icon "plus" 16 %} {% translate "New budget" %}</a>
   </div>
 </div>
 

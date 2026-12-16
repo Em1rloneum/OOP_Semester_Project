@@ -34,7 +34,7 @@
         <button class="icon-btn sidebar-close" type="button" data-nav-dismiss aria-label="{% translate "Close menu" %}">{% icon "x" %}</button>
       </div>
 
-      <a class="btn btn-primary btn-block sidebar-cta" href="{% url 'transaction-create' %}">
+      <a class="btn btn-primary btn-block sidebar-cta" href="{% url 'transaction-create' %}" data-magnetic>
         {% icon "plus" 18 %} {% translate "New transaction" %}
       </a>
 
@@ -87,7 +87,7 @@
       <header class="topbar">
         <button class="icon-btn" type="button" data-nav-open aria-label="{% translate "Open menu" %}" aria-controls="sidebar" aria-expanded="false">{% icon "menu" 22 %}</button>
         <a class="brand" href="{% url 'dashboard' %}">{% include "includes/brand_mark.html" only %}<span class="brand-name">{{ APP_NAME }}</span></a>
-        <a class="icon-btn icon-btn-primary" href="{% url 'transaction-create' %}" aria-label="{% translate "New transaction" %}">{% icon "plus" 22 %}</a>
+        <a class="icon-btn icon-btn-primary" href="{% url 'transaction-create' %}" data-magnetic="0.18" aria-label="{% translate "New transaction" %}">{% icon "plus" 22 %}</a>
       </header>
       <main class="content" id="content" tabindex="-1">
         {% block content %}{% endblock %}

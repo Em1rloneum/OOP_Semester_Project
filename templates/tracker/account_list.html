@@ -9,7 +9,7 @@
     <h1>{% translate "Accounts" %}</h1>
     <p class="muted">{% translate "Each account type follows its own spending rule." %}</p>
   </div>
-  <a class="btn btn-primary" href="{% url 'account-create' %}">{% icon "plus" 16 %} {% translate "New account" %}</a>
+  <a class="btn btn-primary" href="{% url 'account-create' %}" data-magnetic>{% icon "plus" 16 %} {% translate "New account" %}</a>
 </div>
 
 {% if accounts %}

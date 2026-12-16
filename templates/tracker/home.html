@@ -8,7 +8,7 @@
     <h1>{% blocktranslate %}Your monthly<br>spending ledger{% endblocktranslate %}<span class="ink-stop">.</span></h1>
     <p class="lead">{% translate "Record what comes in, what goes out, and how much you have left in each budget." %}</p>
     <div class="hero-actions">
-      <a class="btn btn-primary btn-lg" href="{% url 'register' %}">{% translate "Create an account" %} {% icon "chevron-right" 16 %}</a>
+      <a class="btn btn-primary btn-lg" href="{% url 'register' %}" data-magnetic>{% translate "Create an account" %} {% icon "chevron-right" 16 %}</a>
       <a class="text-action" href="{% url 'login' %}">{% translate "Log in" %}</a>
     </div>
   </div>

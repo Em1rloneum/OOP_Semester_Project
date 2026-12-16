@@ -9,7 +9,7 @@
     <h1>{% translate "Categories" %}</h1>
     <p class="muted">{% translate "Default categories are shared by everyone. Add your own for anything else." %}</p>
   </div>
-  <a class="btn btn-primary" href="{% url 'category-create' %}">{% icon "plus" 16 %} {% translate "New category" %}</a>
+  <a class="btn btn-primary" href="{% url 'category-create' %}" data-magnetic>{% icon "plus" 16 %} {% translate "New category" %}</a>
 </div>
 
 <div class="grid-2 grid-gap-lg">
