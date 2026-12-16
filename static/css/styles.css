@@ -1335,6 +1335,88 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
   100% { transform: translateX(260%); }
 }
 
+/* --- 7. Origin Aware Menus (Dropdown, Currency Popover, Combobox, Filters) --- */
+.dropdown[data-origin-menu="dropdown"] .dropdown-menu {
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: var(--menu-origin, top right);
+  transform: scale(.86) translateY(-6px);
+  filter: blur(4px);
+  transition:
+    opacity .2s ease,
+    transform .28s var(--spring),
+    filter .2s ease,
+    visibility 0s linear .24s;
+}
+.dropdown[data-origin-menu="dropdown"].is-open .dropdown-menu {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1) translateY(0);
+  filter: blur(0);
+  transition:
+    opacity .22s ease,
+    transform .32s var(--spring),
+    filter .22s ease,
+    visibility 0s linear 0s;
+}
+.dropdown[data-origin-menu="dropdown"] .dropdown-menu a {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity .22s ease, transform .26s var(--spring), background .15s ease;
+}
+.dropdown[data-origin-menu="dropdown"].is-open .dropdown-menu a {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: calc(var(--item-i, 0) * 40ms);
+}
+
+/* Dashboard currency switcher origin-aware popover */
+.currency-switcher[data-origin-menu="details"] .currency-switcher-popover {
+  transform-origin: var(--menu-origin, top right);
+  opacity: 0;
+  transform: scale(.86) translateY(-6px);
+  filter: blur(4px);
+  transition: opacity .2s ease, transform .3s var(--spring), filter .2s ease;
+}
+.currency-switcher[data-origin-menu="details"].is-menu-open .currency-switcher-popover {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  filter: blur(0);
+}
+.currency-switcher[data-origin-menu="details"].is-menu-closing .currency-switcher-popover {
+  opacity: 0;
+  transform: scale(.88) translateY(-4px);
+  filter: blur(3px);
+  transition: opacity .16s ease, transform .18s ease, filter .16s ease;
+}
+
+/* Searchable select combobox origin-aware list */
+.searchable-select-options {
+  transform-origin: var(--menu-origin, top center);
+}
+.searchable-select-options.is-origin-open {
+  animation: origin-menu-in .26s var(--spring) both;
+}
+@keyframes origin-menu-in {
+  from { opacity: 0; transform: scale(.9) translateY(-5px); filter: blur(3px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+}
+
+/* Collapsible filters panel origin-aware reveal */
+.filters[data-origin-menu="collapse"] {
+  transform-origin: var(--menu-origin, top right);
+}
+.filters[data-origin-menu="collapse"].is-open {
+  animation: filters-origin-in .32s var(--spring) both;
+}
+@keyframes filters-origin-in {
+  from { opacity: 0; transform: scale(.96, .9) translateY(-8px); }
+  to   { opacity: 1; transform: scale(1, 1) translateY(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   [data-magnetic] { transform: none !important; }

@@ -10,7 +10,7 @@
     <p class="muted">{% translate "Search, filter and sort everything you have recorded." %}</p>
   </div>
   <div class="header-actions">
-    <div class="dropdown" data-dropdown>
+    <div class="dropdown" data-dropdown data-origin-menu="dropdown">
       <button class="btn btn-ghost" type="button" data-dropdown-toggle data-export-progress aria-haspopup="true" aria-expanded="false">{% icon "download" 16 %} {% translate "Export" %}</button>
       <div class="dropdown-menu" role="menu">
         {% for fmt in export_formats %}
@@ -33,7 +33,7 @@
     </button>
     <button class="btn btn-primary" type="submit" data-magnetic data-btn-progress>{% translate "Search" context "button" %}</button>
   </div>
-  <div class="filters {% if filter.is_active or form.errors %}is-open{% endif %}" id="filters">
+  <div class="filters {% if filter.is_active or form.errors %}is-open{% endif %}" id="filters" data-origin-menu="collapse">
     {% include "includes/field.html" with field=form.kind %}
     {% include "includes/field.html" with field=form.currency %}
     {% include "includes/field.html" with field=form.category %}

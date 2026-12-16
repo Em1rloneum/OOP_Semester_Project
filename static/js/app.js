@@ -599,6 +599,125 @@
     });
   });
 
+  // =========================================================================
+  // 7. ORIGIN AWARE MENUS (Dropdown, Currency Popover, Combobox, Filters)
+  // =========================================================================
+  function setMenuOrigin(menuEl, triggerEl) {
+    if (!menuEl || !triggerEl) return;
+    var tRect = triggerEl.getBoundingClientRect();
+    var mRect = menuEl.getBoundingClientRect();
+    if (!mRect.width || !mRect.height) return;
+    var ox = Math.max(0, Math.min(mRect.width, (tRect.left + tRect.width / 2) - mRect.left));
+    var oy = (tRect.top + tRect.height / 2) < mRect.top ? 0 : mRect.height;
+    menuEl.style.setProperty("--menu-origin", ox.toFixed(1) + "px " + oy.toFixed(1) + "px");
+  }
+
+  // Dropdown menus (Export)
+  document.querySelectorAll("[data-dropdown]").forEach(function (dropdown) {
+    var toggle = dropdown.querySelector("[data-dropdown-toggle]");
+    var menu = dropdown.querySelector(".dropdown-menu");
+    if (menu) {
+      menu.querySelectorAll("a, button").forEach(function (item, i) {
+        item.style.setProperty("--item-i", String(i));
+      });
+    }
+    toggle.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var willOpen = !dropdown.classList.contains("is-open");
+      document.querySelectorAll("[data-dropdown].is-open").forEach(function (other) {
+        if (other !== dropdown) {
+          other.classList.remove("is-open");
+          var ot = other.querySelector("[data-dropdown-toggle]");
+          if (ot) ot.setAttribute("aria-expanded", "false");
+        }
+      });
+      if (willOpen && menu) setMenuOrigin(menu, toggle);
+      dropdown.classList.toggle("is-open", willOpen);
+      toggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+  });
+
+  document.addEventListener("click", function () {
+    document.querySelectorAll("[data-dropdown].is-open").forEach(function (d) {
+      d.classList.remove("is-open");
+      var tBtn = d.querySelector("[data-dropdown-toggle]");
+      if (tBtn) tBtn.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  // Dashboard currency switcher (<details>) with smooth origin-aware open/close
+  function closeOriginDetails(details) {
+    if (!details || !details.open || details.classList.contains("is-menu-closing")) return;
+    if (prefersReducedMotion()) {
+      details.classList.remove("is-menu-open", "is-menu-closing");
+      details.removeAttribute("open");
+      return;
+    }
+    details.classList.remove("is-menu-open");
+    details.classList.add("is-menu-closing");
+    window.clearTimeout(details._closeTimer);
+    details._closeTimer = window.setTimeout(function () {
+      details.classList.remove("is-menu-closing");
+      details.removeAttribute("open");
+    }, 180);
+  }
+
+  document.querySelectorAll("details.currency-switcher[data-origin-menu='details']").forEach(function (details) {
+    var summary = details.querySelector("summary");
+    var popover = details.querySelector(".currency-switcher-popover");
+    if (!summary || !popover) return;
+
+    summary.addEventListener("click", function (event) {
+      event.preventDefault();
+      if (details.open && !details.classList.contains("is-menu-closing")) {
+        closeOriginDetails(details);
+      } else {
+        window.clearTimeout(details._closeTimer);
+        details.classList.remove("is-menu-closing");
+        details.setAttribute("open", "");
+        setMenuOrigin(popover, summary);
+        window.requestAnimationFrame(function () {
+          details.classList.add("is-menu-open");
+        });
+      }
+    });
+  });
+
+  document.addEventListener("click", function (event) {
+    document.querySelectorAll("details.currency-switcher[open]").forEach(function (el) {
+      if (!el.contains(event.target)) closeOriginDetails(el);
+    });
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      document.querySelectorAll("[data-dropdown].is-open").forEach(function (d) {
+        d.classList.remove("is-open");
+        var tBtn = d.querySelector("[data-dropdown-toggle]");
+        if (tBtn) tBtn.setAttribute("aria-expanded", "false");
+      });
+      document.querySelectorAll("details.currency-switcher[open]").forEach(function (el) {
+        closeOriginDetails(el);
+      });
+    }
+  });
+
+  // Collapsible filter panel with origin anchored to toggle button
+  document.querySelectorAll("[data-collapse-toggle]").forEach(function (button) {
+    var panel = document.getElementById(button.getAttribute("data-collapse-toggle"));
+    if (!panel) return;
+    button.addEventListener("click", function () {
+      var open = !panel.classList.contains("is-open");
+      panel.classList.toggle("is-open", open);
+      if (open) setMenuOrigin(panel, button);
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  });
+
+  // =========================================================================
+  // Existing progressive enhancements
+  // =========================================================================
+
   // --- Mobile navigation ----------------------------------------------------
   var openNav = document.querySelector("[data-nav-open]");
   if (openNav) {
@@ -641,12 +760,6 @@
     mobileNav.addEventListener("change", function () { setNav(false, false); });
     setNav(false, false);
   }
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") {
-      document.querySelectorAll("[data-dropdown].is-open").forEach(function (d) { d.classList.remove("is-open"); });
-    }
-  });
-
   // --- Toast messages: auto-dismiss after a few seconds -----------------------
   function dismiss(toast) {
     if (!toast || toast.classList.contains("is-leaving")) return;
@@ -658,29 +771,6 @@
     var timer = setTimeout(function () { dismiss(toast); }, (isImportant ? 9000 : 4500) + index * 400);
     toast.addEventListener("mouseenter", function () { clearTimeout(timer); });
     toast.querySelector("[data-toast-close]").addEventListener("click", function () { dismiss(toast); });
-  });
-
-  // --- Dropdown menus ---------------------------------------------------------
-  document.querySelectorAll("[data-dropdown]").forEach(function (dropdown) {
-    var toggle = dropdown.querySelector("[data-dropdown-toggle]");
-    toggle.addEventListener("click", function (e) {
-      e.stopPropagation();
-      var open = dropdown.classList.toggle("is-open");
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-  });
-  document.addEventListener("click", function () {
-    document.querySelectorAll("[data-dropdown].is-open").forEach(function (d) { d.classList.remove("is-open"); });
-  });
-
-  // --- Collapsible filter panel -------------------------------------------------
-  document.querySelectorAll("[data-collapse-toggle]").forEach(function (button) {
-    var panel = document.getElementById(button.getAttribute("data-collapse-toggle"));
-    if (!panel) return;
-    button.addEventListener("click", function () {
-      var open = panel.classList.toggle("is-open");
-      button.setAttribute("aria-expanded", open ? "true" : "false");
-    });
   });
 
   // --- Category icon picker live preview & colour sync ---------------------
@@ -729,7 +819,7 @@
     syncPreview();
   });
 
-  // --- Searchable currency selects ----------------------------------------
+  // --- Searchable currency selects (with origin-aware menu reveal) ---------
   document.querySelectorAll("select[data-searchable-select]").forEach(function (select) {
     var wrapper = document.createElement("div");
     wrapper.className = "searchable-select";
@@ -788,6 +878,7 @@
 
     function closeList() {
       list.hidden = true;
+      list.classList.remove("is-origin-open");
       input.setAttribute("aria-expanded", "false");
       input.removeAttribute("aria-activedescendant");
       activeIndex = -1;
@@ -846,8 +937,15 @@
     }
 
     function openList(query) {
+      var wasHidden = list.hidden;
       renderOptions(query);
       list.hidden = false;
+      if (wasHidden) {
+        setMenuOrigin(list, input);
+        list.classList.remove("is-origin-open");
+        void list.offsetWidth;
+        list.classList.add("is-origin-open");
+      }
       input.setAttribute("aria-expanded", "true");
     }
 
@@ -949,20 +1047,6 @@
     }
     select.addEventListener("change", updateAmounts);
     updateAmounts();
-  });
-
-  // Close dashboard currency switcher popovers on outside click / Escape
-  document.addEventListener("click", function (event) {
-    document.querySelectorAll("details.currency-switcher[open]").forEach(function (el) {
-      if (!el.contains(event.target)) el.removeAttribute("open");
-    });
-  });
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") {
-      document.querySelectorAll("details.currency-switcher[open]").forEach(function (el) {
-        el.removeAttribute("open");
-      });
-    }
   });
 
   // --- Transaction form: categories by type + live currency conversion skeleton handoff

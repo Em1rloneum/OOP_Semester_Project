@@ -53,7 +53,7 @@
           <small class="muted">{% blocktranslate with code=currency.currency sources=currency.converted_from_currencies|join:", " %}Combined total in {{ code }} (auto-converted from {{ sources }}){% endblocktranslate %}</small>
         {% endif %}
       </div>
-      <details class="currency-switcher">
+      <details class="currency-switcher" data-origin-menu="details">
         <summary class="link">{% translate "Change currency" %}</summary>
         <form class="currency-switcher-popover" method="post" action="{% url 'base-currency-update' %}">
           {% csrf_token %}
