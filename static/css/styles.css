@@ -1863,6 +1863,161 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
   background: var(--surface-2);
 }
 
+/* --- Gradient pill-rail 6-month trend bars --- */
+.trend-card-head {
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.bars-chart {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: stretch;
+  height: 228px;
+}
+.bars-yaxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 28px;
+  font-size: .76rem;
+  font-weight: 700;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.bars-chart .bars {
+  height: 100%;
+  gap: 12px;
+}
+.bars-chart .bar-group {
+  gap: 10px;
+}
+.bars-chart .bar-group small,
+.bar-month-link {
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: color .2s ease, background .18s ease;
+}
+.bars-chart .bar-group.is-current small,
+.bars-chart .bar-group.is-current .bar-month-link {
+  color: var(--text);
+  font-weight: 700;
+}
+.bars-chart .bar-group:hover small,
+.bar-month-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.bars-chart .bar-pair {
+  gap: 6px;
+  align-items: stretch;
+}
+.bar-rail {
+  position: relative;
+  width: min(14px, 40%);
+  height: 100%;
+  border-radius: 999px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform .24s var(--spring), box-shadow .22s ease, background .2s ease;
+}
+.bar-rail:hover,
+.bar-rail:focus-visible,
+.bar-rail.is-active {
+  transform: scaleX(1.14);
+}
+.bar-rail:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+.bar-rail:active {
+  transform: scaleX(1.06) scaleY(.98);
+}
+
+.bar-rail-income {
+  background: linear-gradient(180deg, var(--liquid-green-rail-top) 0%, var(--liquid-green-rail-bot) 100%);
+}
+.bar-rail-expense {
+  background: linear-gradient(180deg, var(--liquid-red-rail-top) 0%, var(--liquid-red-rail-bot) 100%);
+}
+.bar {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 999px;
+  transform-origin: bottom center;
+  transition:
+    transform .92s cubic-bezier(.22, 1, .36, 1),
+    opacity .45s ease,
+    filter .22s ease,
+    box-shadow .22s ease;
+}
+.bar-income {
+  background: linear-gradient(180deg, var(--liquid-green-top) 0%, var(--liquid-green-mid) 48%, var(--liquid-green-bot) 100%);
+  box-shadow: 0 4px 14px -4px var(--liquid-green-glow);
+}
+.bar-expense {
+  opacity: 1;
+  background: linear-gradient(180deg, var(--liquid-red-top) 0%, var(--liquid-red-mid) 50%, var(--liquid-red-bot) 100%);
+  box-shadow: 0 4px 14px -4px var(--liquid-red-glow);
+}
+.bar:not(.is-empty)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 255, 255, .28) 46%,
+    transparent 100%
+  );
+  background-size: 100% 240%;
+  animation: liquid-bar-flow 4.6s ease-in-out infinite;
+  animation-delay: calc(var(--bar-i, 0) * -0.65s);
+}
+[data-theme="dark"] .bar:not(.is-empty)::after {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 255, 255, .18) 46%,
+    transparent 100%
+  );
+  background-size: 100% 240%;
+}
+.bar.is-empty {
+  height: 0 !important;
+  opacity: 0;
+}
+.bar-rail:hover .bar:not(.is-empty) {
+  filter: brightness(1.08) saturate(1.08);
+}
+.bar-rail-income:hover .bar-income:not(.is-empty) {
+  box-shadow: 0 6px 18px -2px var(--liquid-green-glow);
+}
+.bar-rail-expense:hover .bar-expense:not(.is-empty) {
+  box-shadow: 0 6px 18px -2px var(--liquid-red-glow);
+}
+@keyframes liquid-bar-flow {
+  0%   { background-position: 0% 135%; opacity: .28; }
+  50%  { background-position: 0% 50%; opacity: .82; }
+  100% { background-position: 0% -35%; opacity: .28; }
+}
+
 /* --- Gradient pill-rail progress bars (Budgets & Credit cards) --- */
 .progress {
   position: relative;

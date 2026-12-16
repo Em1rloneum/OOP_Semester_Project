@@ -131,20 +131,29 @@
   </div>
 
   <div class="card trend-card" data-scroll-reveal="bars">
-    <div class="card-head">
+    <div class="card-head trend-card-head">
       <h2>{% blocktranslate with code=currency.currency %}Last 6 months · {{ code }}{% endblocktranslate %}</h2>
       <div class="chart-legend"><span class="dot" style="--c: var(--income)"></span> {% translate "Income" %} <span class="dot" style="--c: var(--expense)"></span> {% translate "Expenses" %}</div>
     </div>
-    <div class="bars">
-      {% for m in currency.trend %}
-        <div class="bar-group {% if m.month == summary.month %}is-current{% endif %}">
-          <div class="bar-pair">
-            <span class="bar bar-income" style="height: {{ m.income_pct }}%" title="{% blocktranslate with amount=m.income|money_in:currency.currency %}Income {{ amount }}{% endblocktranslate %}"></span>
-            <span class="bar bar-expense" style="height: {{ m.expense_pct }}%" title="{% blocktranslate with amount=m.expense|money_in:currency.currency %}Expenses {{ amount }}{% endblocktranslate %}"></span>
+    <div class="bars-chart">
+      <div class="bars-yaxis" aria-hidden="true">
+        {% for tick in currency.trend_ticks %}<span>{{ tick }}</span>{% endfor %}
+      </div>
+      <div class="bars">
+        {% for m in currency.trend %}
+          <div class="bar-group {% if m.month == summary.month %}is-current{% endif %}" style="--bar-i: {{ forloop.counter0 }}">
+            <div class="bar-pair">
+              <div class="bar-rail bar-rail-income" title="{% blocktranslate with amount=m.income|money_in:currency.currency %}Income {{ amount }}{% endblocktranslate %}">
+                <span class="bar bar-income{% if m.income_pct == 0 %} is-empty{% endif %}" style="height: {{ m.income_pct }}%"></span>
+              </div>
+              <div class="bar-rail bar-rail-expense" title="{% blocktranslate with amount=m.expense|money_in:currency.currency %}Expenses {{ amount }}{% endblocktranslate %}">
+                <span class="bar bar-expense{% if m.expense_pct == 0 %} is-empty{% endif %}" style="height: {{ m.expense_pct }}%"></span>
+              </div>
+            </div>
+            <small>{{ m.month|date:"M" }}</small>
           </div>
-          <small>{{ m.month|date:"M" }}</small>
-        </div>
-      {% endfor %}
+        {% endfor %}
+      </div>
     </div>
   </div>
 

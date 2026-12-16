@@ -7,6 +7,7 @@ standard display currency so the dashboard presents one cumulative total.
 
 from datetime import date
 from decimal import Decimal
+import math
 
 from django.db.models import Count, Sum
 from django.utils import timezone
@@ -15,6 +16,34 @@ from django.utils.functional import cached_property
 from ..models import Budget, Category, Transaction, get_user_base_currency
 from .exchange import CurrencyConverter, get_converter
 from .formatting import to_money
+
+
+def _compact_tick(value: float) -> str:
+    """Format a Y-axis scale tick compactly (e.g. ``0``, ``500``, ``1.5k``, ``4k``)."""
+    if value <= 0:
+        return "0"
+    for divisor, suffix in ((1_000_000_000, "B"), (1_000_000, "M"), (1_000, "k")):
+        if value >= divisor:
+            scaled = value / divisor
+            return f"{scaled:.0f}{suffix}" if abs(scaled - round(scaled)) < 0.05 else f"{scaled:.1f}{suffix}"
+    return f"{value:.0f}" if abs(value - round(value)) < 0.05 else f"{value:.1f}"
+
+
+def _nice_scale(raw_peak: Decimal) -> tuple[Decimal, list[str]]:
+    """Compute a clean 4-step ceiling and 5 Y-axis tick labels (top to 0)."""
+    peak_f = float(raw_peak)
+    if peak_f <= 0:
+        return Decimal("1"), ["100", "75", "50", "25", "0"]
+    raw_step = peak_f / 4.0
+    magnitude = 10 ** math.floor(math.log10(raw_step))
+    step = magnitude
+    for mult in (1.0, 2.0, 2.5, 5.0, 10.0):
+        candidate = mult * magnitude
+        if candidate >= raw_step:
+            step = candidate
+            break
+    ticks = [_compact_tick(step * i) for i in range(4, -1, -1)]
+    return Decimal(str(step * 4)), ticks
 
 
 def shift_month(value: date, months: int) -> date:
@@ -182,23 +211,27 @@ class MonthlySummary:
 
         trend = []
         for month in months:
+            m_income = to_money(
+                trend_totals.get((month.year, month.month, Transaction.Kind.INCOME)),
+                target,
+            )
+            m_expense = to_money(
+                trend_totals.get((month.year, month.month, Transaction.Kind.EXPENSE)),
+                target,
+            )
             trend.append(
                 {
                     "month": month,
-                    "income": to_money(
-                        trend_totals.get((month.year, month.month, Transaction.Kind.INCOME)),
-                        target,
-                    ),
-                    "expense": to_money(
-                        trend_totals.get((month.year, month.month, Transaction.Kind.EXPENSE)),
-                        target,
-                    ),
+                    "income": m_income,
+                    "expense": m_expense,
+                    "net": to_money(m_income - m_expense, target),
                 }
             )
-        peak = max([max(item["income"], item["expense"]) for item in trend] + [Decimal("1")])
+        raw_peak = max([max(item["income"], item["expense"]) for item in trend] + [Decimal("0")])
+        scale_max, trend_ticks = _nice_scale(raw_peak)
         for item in trend:
-            item["income_pct"] = int(item["income"] / peak * 100)
-            item["expense_pct"] = int(item["expense"] / peak * 100)
+            item["income_pct"] = min(100, int(round(float(item["income"] / scale_max) * 100))) if raw_peak > 0 else 0
+            item["expense_pct"] = min(100, int(round(float(item["expense"] / scale_max) * 100))) if raw_peak > 0 else 0
 
         return {
             "currency": target,
@@ -209,6 +242,7 @@ class MonthlySummary:
             "spending_by_category": spending_by_category,
             "donut_gradient": donut_gradient,
             "trend": trend,
+            "trend_ticks": trend_ticks,
             "source_currencies": sorted(source_currencies),
             "converted_from_currencies": sorted(c for c in source_currencies if c != target),
         }
