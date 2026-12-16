@@ -6,7 +6,7 @@
 <a class="back-link" href="{% url 'transaction-list' %}">{% icon "chevron-left" 16 %} {% translate "All transactions" %}</a>
 
 <div class="detail-layout">
-  <div class="card detail-hero">
+  <div class="card detail-hero" data-velocity-tilt>
     <span class="cat-icon cat-icon-lg" style="--c: {{ object.category.color }}">{% category_icon object.category.icon 28 %}</span>
     <span class="badge badge-{{ object.kind }}">{{ object.get_kind_display }}</span>
     <h1>{{ object.description }}</h1>

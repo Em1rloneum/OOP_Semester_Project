@@ -26,7 +26,7 @@
 
   <div class="account-grid">
     {% for account in accounts %}
-      <a class="card account-card acc-card-{{ account.kind }}" href="{{ account.get_absolute_url }}">
+      <a class="card account-card acc-card-{{ account.kind }}" href="{{ account.get_absolute_url }}" data-velocity-tilt>
         <div class="account-card-top">
           <span class="account-chip-icon acc-{{ account.kind }}">{% icon account.icon 20 %}</span>
           <span class="badge">{{ account.type_label }}</span>

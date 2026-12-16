@@ -33,7 +33,7 @@
 
   <div class="budget-grid">
     {% for b in budgets %}
-      <div class="card budget-card status-{{ b.status }}">
+      <div class="card budget-card status-{{ b.status }}" data-velocity-tilt>
         <div class="budget-card-head">
           <span class="cat-icon" style="--c: {{ b.category.color }}">{% category_icon b.category.icon 19 %}</span>
           <div>

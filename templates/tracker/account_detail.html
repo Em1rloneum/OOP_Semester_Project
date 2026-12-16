@@ -21,17 +21,17 @@
 </div>
 
 <section class="kpis kpis-3">
-  <div class="card kpi">
+  <div class="card kpi" data-velocity-tilt>
     <span class="kpi-icon kpi-net">{% icon "wallet" %}</span>
     <div><small>{% blocktranslate with code=object.currency %}Balance · {{ code }}{% endblocktranslate %}</small><strong class="{% if object.is_overdrawn %}amount-expense{% endif %}">{{ object.balance|money_in:object.currency }}</strong></div>
   </div>
-  <div class="card kpi">
+  <div class="card kpi" data-velocity-tilt>
     <span class="kpi-icon kpi-income">{% icon "check" %}</span>
     <div><small>{% translate "Available to spend" %}</small><strong>{{ object.available_funds|money_in:object.currency }}</strong>
       {% if object.kind == "credit" %}<span class="kpi-note">{% blocktranslate with percent=object.utilisation %}{{ percent }}% of limit used{% endblocktranslate %}</span>{% endif %}
     </div>
   </div>
-  <div class="card kpi">
+  <div class="card kpi" data-velocity-tilt>
     <span class="kpi-icon kpi-budget">{% icon "list" %}</span>
     <div><small>{% translate "Transactions" %}</small><strong>{{ txn_count }}</strong>
       <span class="kpi-note"><span class="text-income">+{{ totals.income|default:0|money_in:object.currency }}</span> · <span class="text-expense">-{{ totals.expense|default:0|money_in:object.currency }}</span></span>

@@ -811,6 +811,99 @@
   });
 
   // =========================================================================
+  // 9. VELOCITY TILT (3D pointer-velocity perspective tilt + specular sheen)
+  // =========================================================================
+  if (hasFinePointer() && !prefersReducedMotion()) {
+    document.querySelectorAll("[data-velocity-tilt]").forEach(function (card) {
+      var intensity = parseFloat(card.getAttribute("data-velocity-tilt")) || 1;
+      var rx = 0, ry = 0;
+      var baseRx = 0, baseRy = 0;
+      var kickRx = 0, kickRy = 0;
+      var lastX = null, lastY = null, lastT = 0;
+      var hovering = false;
+      var raf = null;
+
+      function clamp(v, limit) {
+        return Math.max(-limit, Math.min(limit, v));
+      }
+
+      function tick() {
+        kickRx *= 0.84;
+        kickRy *= 0.84;
+        var targetRx = hovering ? clamp(baseRx + kickRx, 9.5 * intensity) : 0;
+        var targetRy = hovering ? clamp(baseRy + kickRy, 9.5 * intensity) : 0;
+        rx += (targetRx - rx) * 0.16;
+        ry += (targetRy - ry) * 0.16;
+
+        card.style.setProperty("--tilt-x", rx.toFixed(2) + "deg");
+        card.style.setProperty("--tilt-y", ry.toFixed(2) + "deg");
+
+        var speed = Math.abs(kickRx) + Math.abs(kickRy);
+        var sheen = hovering ? Math.min(1, 0.42 + speed * 0.08) : 0;
+        card.style.setProperty("--tilt-sheen", sheen.toFixed(2));
+
+        var stillMoving =
+          hovering ||
+          Math.abs(rx) > 0.03 ||
+          Math.abs(ry) > 0.03 ||
+          Math.abs(kickRx) > 0.03 ||
+          Math.abs(kickRy) > 0.03;
+
+        if (stillMoving) {
+          raf = window.requestAnimationFrame(tick);
+        } else {
+          card.style.setProperty("--tilt-x", "0deg");
+          card.style.setProperty("--tilt-y", "0deg");
+          card.style.setProperty("--tilt-sheen", "0");
+          raf = null;
+        }
+      }
+
+      card.addEventListener("pointerenter", function (event) {
+        hovering = true;
+        lastX = event.clientX;
+        lastY = event.clientY;
+        lastT = performance.now();
+        card.style.setProperty("--tilt-lift", (-2 * intensity).toFixed(1) + "px");
+        if (!raf) raf = window.requestAnimationFrame(tick);
+      });
+
+      card.addEventListener("pointermove", function (event) {
+        var rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var px = (event.clientX - rect.left) / rect.width;
+        var py = (event.clientY - rect.top) / rect.height;
+        card.style.setProperty("--tilt-gx", (px * 100).toFixed(1) + "%");
+        card.style.setProperty("--tilt-gy", (py * 100).toFixed(1) + "%");
+
+        baseRx = (0.5 - py) * 5.2 * intensity;
+        baseRy = (px - 0.5) * 6.0 * intensity;
+
+        var now = performance.now();
+        var dt = Math.max(8, now - lastT);
+        if (lastX !== null) {
+          var vx = (event.clientX - lastX) / dt; // px/ms
+          var vy = (event.clientY - lastY) / dt;
+          kickRy = clamp(kickRy + vx * 3.8 * intensity, 6.5 * intensity);
+          kickRx = clamp(kickRx - vy * 3.4 * intensity, 6.5 * intensity);
+        }
+        lastX = event.clientX;
+        lastY = event.clientY;
+        lastT = now;
+        if (!raf) raf = window.requestAnimationFrame(tick);
+      });
+
+      card.addEventListener("pointerleave", function () {
+        hovering = false;
+        baseRx = 0; baseRy = 0;
+        lastX = null; lastY = null;
+        card.style.setProperty("--tilt-lift", "0px");
+        if (!raf) raf = window.requestAnimationFrame(tick);
+      });
+    });
+  }
+
+  // =========================================================================
   // Existing progressive enhancements
   // =========================================================================
 

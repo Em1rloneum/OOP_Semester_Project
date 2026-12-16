@@ -1553,9 +1553,49 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; min-height:
   .search-expand-compact.is-expanded { width: min(240px, calc(100vw - 48px)); }
 }
 
+/* --- 9. Velocity Tilt (3D velocity-reactive cards + specular sheen) --- */
+[data-velocity-tilt] {
+  position: relative;
+  transform-style: preserve-3d;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --tilt-lift: 0px;
+  --tilt-scale: 1;
+  --tilt-sheen: 0;
+  --tilt-gx: 50%;
+  --tilt-gy: 50%;
+  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(var(--tilt-lift)) scale(var(--tilt-scale));
+  will-change: transform;
+}
+[data-velocity-tilt]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  opacity: var(--tilt-sheen);
+  background: radial-gradient(
+    260px circle at var(--tilt-gx) var(--tilt-gy),
+    rgba(255, 255, 255, .36),
+    transparent 68%
+  );
+  transition: opacity .28s ease;
+}
+[data-theme="dark"] [data-velocity-tilt]::after {
+  background: radial-gradient(
+    260px circle at var(--tilt-gx) var(--tilt-gy),
+    rgba(166, 212, 180, .14),
+    transparent 68%
+  );
+}
+.account-card[data-velocity-tilt]:hover {
+  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(var(--tilt-lift)) scale(var(--tilt-scale));
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  [data-magnetic] { transform: none !important; }
+  [data-velocity-tilt], [data-magnetic] { transform: none !important; }
   .sk-item.is-sk-pending > * { opacity: 1 !important; transform: none !important; }
   .sk-item.is-sk-pending::before { opacity: 0 !important; }
 }

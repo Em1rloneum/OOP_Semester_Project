@@ -78,15 +78,15 @@
       </details>
     </div>
     <section class="kpis">
-      <div class="card kpi">
+      <div class="card kpi" data-velocity-tilt>
         <span class="kpi-icon kpi-income">{% icon "arrow-down" %}</span>
         <div><small>{% translate "Income" %}</small><strong class="amount-income">{{ currency.total_income|money_in:currency.currency }}</strong></div>
       </div>
-      <div class="card kpi">
+      <div class="card kpi" data-velocity-tilt>
         <span class="kpi-icon kpi-expense">{% icon "arrow-up" %}</span>
         <div><small>{% translate "Expenses" %}</small><strong class="amount-expense">{{ currency.total_expenses|money_in:currency.currency }}</strong></div>
       </div>
-      <div class="card kpi">
+      <div class="card kpi" data-velocity-tilt>
         <span class="kpi-icon kpi-net">{% icon "trend" %}</span>
         <div>
           <small>{% translate "Net savings" %}</small>
@@ -153,7 +153,7 @@
 {% endwith %}
 
 <section class="kpis">
-  <div class="card kpi">
+  <div class="card kpi" data-velocity-tilt>
     <span class="kpi-icon kpi-budget">{% icon "target" %}</span>
     <div>
       <small>{% translate "Budgets" %}</small>
@@ -214,7 +214,7 @@
   </div>
   <div class="account-strip">
     {% for account in accounts %}
-      <a class="account-chip" href="{{ account.get_absolute_url }}">
+      <a class="account-chip" href="{{ account.get_absolute_url }}" data-velocity-tilt="0.7">
         <span class="account-chip-icon acc-{{ account.kind }}">{% icon account.icon 18 %}</span>
         <span>
           <small>{{ account.name }} · {{ account.currency }}</small>
