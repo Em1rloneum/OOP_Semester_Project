@@ -1320,3 +1320,94 @@ msgstr "l, F j, Y"
 
 msgid "F j, Y"
 msgstr "F j, Y"
+
+# --- Post-merge dashboard and settings --------------------------------------
+msgid "%(month)s expenses %(amount)s"
+msgstr "%(month)s айындагы чыгымдар %(amount)s"
+
+msgid "%(month)s income %(amount)s"
+msgstr "%(month)s айындагы кирешелер %(amount)s"
+
+msgid "Add to favorites"
+msgstr "Тандалмаларга кошуу"
+
+msgid "Choose the display language for the interface."
+msgstr "Интерфейс үчүн көрсөтүү тилин тандаңыз."
+
+msgid "Choose your standard currency when creating your account. You can change it later in Settings."
+msgstr "Аккаунт түзгөндө негизги валютаны тандаңыз. Аны кийинчерээк Жөндөөлөрдөн өзгөртсөңүз болот."
+
+msgid "Clear search"
+msgstr "Издөөнү тазалоо"
+
+msgid "Click to view transactions"
+msgstr "Операцияларды көрүү үчүн басыңыз"
+
+msgid "Confirmed!"
+msgstr "Ырасталды!"
+
+msgid "Current standard currency: %(code)s"
+msgstr "Учурдагы негизги валюта: %(code)s"
+
+msgid "Customize appearance, language, and your standard currency."
+msgstr "Көрүнүштү, тилди жана негизги валютаны тууралаңыз."
+
+msgid "Dark mode"
+msgstr "Караңгы режим"
+
+msgid "Exported"
+msgstr "Экспорттолду"
+
+msgid "Exporting..."
+msgstr "Экспорттолууда..."
+
+msgid "Hold a little longer"
+msgstr "Бир аз көбүрөөк басып туруңуз"
+
+msgid "Hold the delete button to confirm"
+msgstr "Ырастоо үчүн өчүрүү баскычын басып туруңуз"
+
+msgid "Hold to confirm"
+msgstr "Ырастоо үчүн басып туруңуз"
+
+msgid "Home"
+msgstr "Башкы бет"
+
+msgid "Home totals and charts are combined and shown in this currency."
+msgstr "Башкы беттин жалпы суммасы жана графиктери бул валютада бириктирилип көрсөтүлөт."
+
+msgid "Keep holding..."
+msgstr "Дагы басып туруңуз..."
+
+msgid "Log in to see your home overview."
+msgstr "Башкы беттин көз жүгүртүүүн көрүү үчүн кириңиз."
+
+msgid "Log out of your account on this device."
+msgstr "Бул түзмөктөгү аккаунтуңуздан чыгыңыз."
+
+msgid "Preferences"
+msgstr "Тандоо параметрлери"
+
+msgid "Remove from favorites"
+msgstr "Тандалмалардан алып салуу"
+
+msgid "Search transactions"
+msgstr "Операцияларды издөө"
+
+msgid "Search transactions..."
+msgstr "Операцияларды издөө..."
+
+msgid "Settings"
+msgstr "Жөндөөлөр"
+
+msgid "Sign out"
+msgstr "Чыгуу"
+
+msgid "Standard currency set to %(code)s."
+msgstr "Негизги валюта %(code)s кылып коюлду."
+
+msgid "Switch between light and dark appearance."
+msgstr "Жарык жана караңгы көрүнүштөрдүн ортосунда которулуңуз."
+
+msgid "Working..."
+msgstr "Аткарылууда..."
