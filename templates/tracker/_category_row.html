@@ -5,7 +5,7 @@
     <small class="muted">{% if c.is_default %}{% translate "Default" %}{% else %}{% translate "Yours" %}{% endif %} · {% blocktranslate count counter=c.txn_count %}{{ counter }} transaction{% plural %}{{ counter }} transactions{% endblocktranslate %}</small>
   </span>
   {% if c.is_default %}
-    <span class="badge badge-muted" title="{% translate "Managed by administrators" %}">{% icon "lock" 12 %} {% translate "Shared" %}</span>
+    <span class="badge badge-muted" title="{% translate "Managed by administrators" %}">{% icon "lock" 12 %} {% translate "Default" %}</span>
   {% else %}
     <span class="row-actions">
       <a class="icon-btn icon-btn-sm" href="{% url 'category-update' c.pk %}" aria-label="{% blocktranslate with name=c.display_name %}Edit {{ name }}{% endblocktranslate %}">{% icon "edit" 16 %}</a>
