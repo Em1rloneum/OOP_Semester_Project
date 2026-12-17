@@ -436,11 +436,11 @@ msgstr "Жокко чыгаруу"
 msgid "How the rules work"
 msgstr "Эрежелер кантип иштейт"
 
-msgid "<strong>Any currency</strong> can be entered and converts automatically into the selected account"s currency."
-msgstr "<strong>Any currency</strong> can be entered and converts automatically into the selected account"s currency."
+msgid "<strong>Any currency</strong> can be entered and converts automatically into the selected account's currency."
+msgstr "<strong>Any currency</strong> can be entered and converts automatically into the selected account's currency."
 
-msgid "<strong>Cash</strong> can"t go below zero."
-msgstr "<strong>Cash</strong> can"t go below zero."
+msgid "<strong>Cash</strong> can't go below zero."
+msgstr "<strong>Cash</strong> can't go below zero."
 
 msgid "<strong>Bank accounts</strong> may use their overdraft."
 msgstr "<strong>Bank accounts</strong> may use their overdraft."
@@ -607,8 +607,8 @@ msgstr "Add a reason when you record an expense above the monthly limit."
 msgid "Lets you go over the limit, but warns you when you do."
 msgstr "Lets you go over the limit, but warns you when you do."
 
-msgid "Flexible, plus last month"s unspent money is added to this month."
-msgstr "Flexible, plus last month"s unspent money is added to this month."
+msgid "Flexible, plus last month's unspent money is added to this month."
+msgstr "Flexible, plus last month's unspent money is added to this month."
 
 msgid "Set a monthly limit for one expense category."
 msgstr "Set a monthly limit for one expense category."
@@ -622,8 +622,8 @@ msgstr "Save an over-limit expense with a written reason."
 msgid "Show a warning when spending exceeds the limit."
 msgstr "Show a warning when spending exceeds the limit."
 
-msgid "Adds last month"s unspent money to this month."
-msgstr "Adds last month"s unspent money to this month."
+msgid "Adds last month's unspent money to this month."
+msgstr "Adds last month's unspent money to this month."
 
 msgid "Save budget"
 msgstr "Бюджетти сактоо"
@@ -699,8 +699,8 @@ msgstr "Бул %(kind)s өчүрүлсүнбү?"
 msgid "This cannot be undone."
 msgstr "Муну артка кайтаруу мүмкүн эмес."
 
-msgid "You don"t have access to this page"
-msgstr "Сизде бул баракка мүмкүнчүлүк жок"
+msgid "You don't have access to this page"
+msgstr "You don't have access to this page"
 
 msgid "This area is for administrators only, or the record belongs to someone else."
 msgstr "This area is for administrators only, or the record belongs to someone else."
@@ -708,8 +708,8 @@ msgstr "This area is for administrators only, or the record belongs to someone e
 msgid "Page not found"
 msgstr "Барак табылган жок"
 
-msgid "The page or record you are looking for doesn"t exist, or it belongs to another user."
-msgstr "The page or record you are looking for doesn"t exist, or it belongs to another user."
+msgid "The page or record you are looking for doesn't exist, or it belongs to another user."
+msgstr "The page or record you are looking for doesn't exist, or it belongs to another user."
 
 msgid "Something went wrong"
 msgstr "Бир жерден ката кетти"
@@ -951,8 +951,8 @@ msgstr "Max amount"
 msgid "Sort"
 msgstr "Sort"
 
-msgid "Compared in each transaction"s account currency; filter by currency for a single unit."
-msgstr "Compared in each transaction"s account currency; filter by currency for a single unit."
+msgid "Compared in each transaction's account currency; filter by currency for a single unit."
+msgstr "Compared in each transaction's account currency; filter by currency for a single unit."
 
 msgid "The end date must be after the start date."
 msgstr "The end date must be after the start date."
@@ -1028,8 +1028,8 @@ msgstr "Allows going over the limit, but warns you."
 msgid "You are now %(excess)s over your %(category)s budget for this month."
 msgstr "You are now %(excess)s over your %(category)s budget for this month."
 
-msgid "Unspent money from last month is added to this month"s limit."
-msgstr "Unspent money from last month is added to this month"s limit."
+msgid "Unspent money from last month is added to this month's limit."
+msgstr "Unspent money from last month is added to this month's limit."
 
 msgid "Deleted."
 msgstr "Deleted."
