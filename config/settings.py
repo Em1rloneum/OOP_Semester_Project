@@ -6,6 +6,7 @@ are read from environment variables, with safe defaults for local development.
 """
 
 import os
+import socket
 import sys
 from pathlib import Path
 
@@ -18,8 +19,45 @@ SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY",
     "django-insecure-dev-only-key-change-me-in-production",
 )
+def _local_lan_ips() -> list[str]:
+    """Return local non-loopback IPv4 addresses so phones on the same Wi-Fi can connect in dev."""
+    ips: set[str] = set()
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = info[4][0]
+            if ip and not ip.startswith("127."):
+                ips.add(ip)
+    except OSError:
+        pass
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.connect(("8.8.8.8", 80))
+            ip = probe.getsockname()[0]
+            if ip and not ip.startswith("127."):
+                ips.add(ip)
+    except OSError:
+        pass
+    return sorted(ips)
+
+
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+_env_hosts = os.environ.get("DJANGO_ALLOWED_HOSTS")
+if _env_hosts is not None:
+    ALLOWED_HOSTS = [h.strip() for h in _env_hosts.split(",") if h.strip()]
+elif DEBUG:
+    ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]", *_local_lan_ips()]
+else:
+    ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+
+_env_csrf = os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS")
+if _env_csrf:
+    CSRF_TRUSTED_ORIGINS = [o.strip() for o in _env_csrf.split(",") if o.strip()]
+elif DEBUG:
+    CSRF_TRUSTED_ORIGINS = [
+        f"http://{host}:8000"
+        for host in ALLOWED_HOSTS
+        if host != "*"
+    ]
 
 # --- Applications ----------------------------------------------------------
 INSTALLED_APPS = [

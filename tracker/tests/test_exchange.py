@@ -252,31 +252,40 @@ class StandardCurrencyAndCumulativeDashboardTests(TrackerTestMixin, TestCase):
         self.assertNotContains(response, "<h2>PKR overview</h2>")
         self.assertNotContains(response, "<h2>INR overview</h2>")
 
-    def test_user_can_choose_standard_currency_on_dashboard_and_profile(self):
-        # Before confirmation, dashboard shows initial currency choice card
+    def test_user_can_change_standard_currency_in_settings(self):
+        # Home page does not clutter the overview with currency setup or switcher controls
         first = self.client.get(reverse("dashboard"))
-        self.assertContains(first, "Choose your standard currency")
+        self.assertNotContains(first, "Choose your standard currency")
+        self.assertNotContains(first, "Change currency")
 
-        # Choose KGS as standard currency
+        # Settings page displays and allows changing the standard currency (without profile details)
+        settings_page = self.client.get(reverse("settings"))
+        self.assertContains(settings_page, "Current standard currency: USD")
+        self.assertContains(settings_page, "Save standard currency")
+        self.assertNotContains(settings_page, "Member since")
+
+        # Update to KGS from Settings
         post = self.client.post(
             reverse("base-currency-update"),
-            {"base_currency": "KGS", "next": reverse("dashboard")},
+            {"base_currency": "KGS", "next": reverse("settings")},
         )
-        self.assertRedirects(post, reverse("dashboard"))
+        self.assertRedirects(post, reverse("settings"))
         self.assertEqual(get_user_base_currency(self.user), "KGS")
         self.assertTrue(UserPreference.objects.get(user=self.user).currency_confirmed)
 
-        # Prompt disappears and dashboard renders cumulative overview in KGS
+        # Home page renders cumulative overview in the updated standard currency
         self.record("10.00", account=self.cash)
         after = self.client.get(reverse("dashboard"))
-        self.assertNotContains(after, "Choose your standard currency")
         self.assertContains(after, "<h2>KGS overview</h2>")
         self.assertEqual(after.context["summary"].display_currency, "KGS")
         self.assertEqual(after.context["summary"].total_expenses, D("874.85"))
 
-        # Profile displays and allows changing the standard currency
+        # Updated currency appears on Settings, while Profile shows user details only
+        updated_settings = self.client.get(reverse("settings"))
+        self.assertContains(updated_settings, "Current standard currency: KGS")
         profile = self.client.get(reverse("profile"))
-        self.assertContains(profile, "<dd>KGS</dd>")
+        self.assertContains(profile, "Member since")
+        self.assertNotContains(profile, "Save standard currency")
 
     def test_registration_lets_user_choose_initial_standard_currency(self):
         self.client.logout()

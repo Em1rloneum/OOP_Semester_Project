@@ -16,7 +16,7 @@
       {% csrf_token %}
       {% include "includes/form_errors.html" %}
 
-      <div class="segmented" role="radiogroup" id="{{ form.kind.auto_id }}" tabindex="-1" aria-label="{% translate "Transaction type" %}"{% if form.kind.errors %} aria-describedby="{{ form.kind.auto_id }}_error"{% endif %}>
+      <div class="segmented" role="radiogroup" id="{{ form.kind.auto_id }}" tabindex="-1" data-pill-glide="horizontal" aria-label="{% translate "Transaction type" %}"{% if form.kind.errors %} aria-describedby="{{ form.kind.auto_id }}_error"{% endif %}>
         {% for radio in form.kind %}
           <label class="segment segment-{{ radio.data.value }}">
             {{ radio.tag }}
@@ -55,9 +55,9 @@
       </details>
 
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">{% if object %}{% translate "Save changes" %}{% else %}{% translate "Save transaction" %}{% endif %}</button>
+        <button class="btn btn-primary" type="submit" data-magnetic data-btn-progress>{% if object %}{% translate "Save changes" %}{% else %}{% translate "Save transaction" %}{% endif %}</button>
         {% if not object %}
-          <button class="btn btn-ghost" type="submit" name="next" value="list">{% translate "Save and view list" %}</button>
+          <button class="btn btn-ghost" type="submit" name="next" value="list" data-btn-progress>{% translate "Save and view list" %}</button>
         {% endif %}
         <a class="btn btn-ghost" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'transaction-list' %}{% endif %}">{% translate "Cancel" %}</a>
       </div>

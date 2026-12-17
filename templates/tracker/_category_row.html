@@ -10,6 +10,6 @@
     <span class="row-actions">
       <a class="icon-btn icon-btn-sm" href="{% url 'category-update' c.pk %}" aria-label="{% blocktranslate with name=c.display_name %}Edit {{ name }}{% endblocktranslate %}">{% icon "edit" 16 %}</a>
       <a class="icon-btn icon-btn-sm danger" href="{% url 'category-delete' c.pk %}" aria-label="{% blocktranslate with name=c.display_name %}Delete {{ name }}{% endblocktranslate %}">{% icon "trash" 16 %}</a>
-    </span>
-  {% endif %}
+    {% endif %}
+  </span>
 </li>

@@ -9,11 +9,11 @@
     <h1>{% translate "Categories" %}</h1>
     <p class="muted">{% translate "Default categories are shared by everyone. Add your own for anything else." %}</p>
   </div>
-  <a class="btn btn-primary" href="{% url 'category-create' %}">{% icon "plus" 16 %} {% translate "New category" %}</a>
+  <a class="btn btn-primary" href="{% url 'category-create' %}" data-magnetic>{% icon "plus" 16 %} {% translate "New category" %}</a>
 </div>
 
 <div class="grid-2 grid-gap-lg">
-  <section class="card">
+  <section class="card" data-scroll-reveal="list">
     <div class="card-head"><h2>{% icon "arrow-up" 18 %} {% translate "Expense categories" %}</h2><span class="badge">{{ expense_categories|length }}</span></div>
     <ul class="cat-list">
       {% for c in expense_categories %}
@@ -21,7 +21,7 @@
       {% endfor %}
     </ul>
   </section>
-  <section class="card">
+  <section class="card" data-scroll-reveal="list">
     <div class="card-head"><h2>{% icon "arrow-down" 18 %} {% translate "Income categories" %}</h2><span class="badge">{{ income_categories|length }}</span></div>
     <ul class="cat-list">
       {% for c in income_categories %}

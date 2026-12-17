@@ -6,7 +6,7 @@
 <a class="back-link" href="{% url 'transaction-list' %}">{% icon "chevron-left" 16 %} {% translate "All transactions" %}</a>
 
 <div class="detail-layout">
-  <div class="card detail-hero">
+  <div class="card detail-hero" data-velocity-tilt>
     <span class="cat-icon cat-icon-lg" style="--c: {{ object.category.color }}">{% category_icon object.category.icon 28 %}</span>
     <span class="badge badge-{{ object.kind }}">{{ object.get_kind_display }}</span>
     <h1>{{ object.description }}</h1>
@@ -16,8 +16,9 @@
     {% endif %}
     <p class="muted">{{ object.date|date:_("l, F j, Y") }}</p>
     <div class="detail-actions">
-      <a class="btn btn-primary" href="{% url 'transaction-update' object.pk %}">{% icon "edit" 16 %} {% translate "Edit" %}</a>
+      <a class="btn btn-primary" href="{% url 'transaction-update' object.pk %}" data-magnetic>{% icon "edit" 16 %} {% translate "Edit" %}</a>
       <a class="btn btn-danger-ghost" href="{% url 'transaction-delete' object.pk %}">{% icon "trash" 16 %} {% translate "Delete" %}</a>
+      {% with tkey=object.pk|stringformat:"s" %}{% include "includes/liquid_heart.html" with heart_key="txn-"|add:tkey extra_class="liquid-heart-framed" %}{% endwith %}
     </div>
   </div>
 

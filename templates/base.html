@@ -2,9 +2,14 @@
 <html lang="{{ LANGUAGE_CODE|default:"en" }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{{ APP_NAME }}{% endblock %} · {{ APP_NAME }}</title>
   <meta name="description" content="{% blocktranslate %}{{ APP_NAME }} – a personal expense and budget tracker.{% endblocktranslate %}">
+  <meta name="theme-color" content="#f7f6f0" data-theme-color>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="{{ APP_NAME }}">
   <script>
     // Apply the saved (or system) colour theme before the page paints.
     (function () {
@@ -12,16 +17,20 @@
       try { theme = localStorage.getItem("bw-theme"); } catch (e) {}
       if (!theme) theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", theme);
+      var meta = document.querySelector("meta[data-theme-color]");
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#181c19" : "#f7f6f0");
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/svg+xml" href="{% static 'img/budgetwise-mark.svg' %}">
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/budgetwise-mark.svg' %}?v=4">
+  <link rel="apple-touch-icon" href="{% static 'img/budgetwise-mark.svg' %}?v=4">
+  <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
-<body class="{% if user.is_authenticated %}is-app{% else %}is-public{% endif %}">
+<body class="{% if user.is_authenticated %}is-app{% else %}is-public{% endif %}" data-user="{{ user.username|default:'anon' }}">
 <a class="skip-link" href="#content">{% translate "Skip to content" %}</a>
 {% if user.is_authenticated %}
   <div class="shell">
@@ -34,18 +43,19 @@
         <button class="icon-btn sidebar-close" type="button" data-nav-dismiss aria-label="{% translate "Close menu" %}">{% icon "x" %}</button>
       </div>
 
-      <a class="btn btn-primary btn-block sidebar-cta" href="{% url 'transaction-create' %}">
+      <a class="btn btn-primary btn-block sidebar-cta" href="{% url 'transaction-create' %}" data-magnetic>
         {% icon "plus" 18 %} {% translate "New transaction" %}
       </a>
 
-      <nav class="nav">
+      <nav class="nav" data-pill-glide="vertical">
         <span class="nav-label">{% translate "Overview" %}</span>
-        <a href="{% url 'dashboard' %}" class="nav-link {% if nav_section == 'dashboard' %}active{% endif %}" {% if nav_section == 'dashboard' %}aria-current="location"{% endif %}>{% icon "dashboard" %} {% translate "Dashboard" %}</a>
+        <a href="{% url 'dashboard' %}" class="nav-link {% if nav_section == 'dashboard' %}active{% endif %}" {% if nav_section == 'dashboard' %}aria-current="location"{% endif %}>{% icon "home" %} {% translate "Home" %}</a>
         <a href="{% url 'transaction-list' %}" class="nav-link {% if nav_section == 'transaction' %}active{% endif %}" {% if nav_section == 'transaction' %}aria-current="location"{% endif %}>{% icon "list" %} {% translate "Transactions" %}</a>
         <a href="{% url 'budget-list' %}" class="nav-link {% if nav_section == 'budget' %}active{% endif %}" {% if nav_section == 'budget' %}aria-current="location"{% endif %}>{% icon "target" %} {% translate "Budgets" %}</a>
         <span class="nav-label">{% translate "Setup" %}</span>
         <a href="{% url 'account-list' %}" class="nav-link {% if nav_section == 'account' %}active{% endif %}" {% if nav_section == 'account' %}aria-current="location"{% endif %}>{% icon "wallet" %} {% translate "Accounts" %}</a>
         <a href="{% url 'category-list' %}" class="nav-link {% if nav_section == 'category' %}active{% endif %}" {% if nav_section == 'category' %}aria-current="location"{% endif %}>{% icon "folder" %} {% translate "Categories" %}</a>
+        <a href="{% url 'settings' %}" class="nav-link {% if nav_section == 'settings' %}active{% endif %}" {% if nav_section == 'settings' %}aria-current="location"{% endif %}>{% icon "settings" %} {% translate "Settings" %}</a>
         {% if user.is_staff %}
           <span class="nav-label">{% translate "Administration" %}</span>
           <a href="{% url 'manage-dashboard' %}" class="nav-link {% if nav_section == 'manage' %}active{% endif %}" {% if nav_section == 'manage' %}aria-current="location"{% endif %}>{% icon "shield" %} {% translate "Admin panel" %}</a>
@@ -63,18 +73,7 @@
             </span>
             {% icon "chevron-right" 14 %}
           </a>
-          <button class="icon-btn" type="button" data-theme-toggle title="{% translate "Toggle dark mode" %}" aria-label="{% translate "Toggle dark mode" %}">
-            <span class="show-light">{% icon "moon" %}</span><span class="show-dark">{% icon "sun" %}</span>
-          </button>
         </div>
-        <div class="sidebar-lang">
-          <span class="sidebar-lang-label">{% icon "globe" 16 %} {% translate "Language" %}</span>
-          {% include "includes/language_switch.html" %}
-        </div>
-        <form method="post" action="{% url 'logout' %}">
-          {% csrf_token %}
-          <button class="nav-link nav-button" type="submit">{% icon "logout" %} {% translate "Log out" %}</button>
-        </form>
       </div>
     </aside>
     <div class="backdrop" data-nav-close></div>
@@ -83,9 +82,9 @@
       <header class="topbar">
         <button class="icon-btn" type="button" data-nav-open aria-label="{% translate "Open menu" %}" aria-controls="sidebar" aria-expanded="false">{% icon "menu" 22 %}</button>
         <a class="brand" href="{% url 'dashboard' %}">{% include "includes/brand_mark.html" only %}<span class="brand-name">{{ APP_NAME }}</span></a>
-        <a class="icon-btn icon-btn-primary" href="{% url 'transaction-create' %}" aria-label="{% translate "New transaction" %}">{% icon "plus" 22 %}</a>
+        <a class="icon-btn icon-btn-primary" href="{% url 'transaction-create' %}" data-magnetic="0.18" aria-label="{% translate "New transaction" %}">{% icon "plus" 22 %}</a>
       </header>
-      <main class="content" id="content" tabindex="-1">
+      <main class="content" id="content" tabindex="-1" data-skeleton-handoff>
         {% block content %}{% endblock %}
       </main>
     </div>
@@ -95,8 +94,12 @@
     <a class="brand" href="{% url 'home' %}">{% include "includes/brand_mark.html" only %}<span class="brand-name">{{ APP_NAME }}</span></a>
     <nav class="public-nav">
       {% include "includes/language_switch.html" %}
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="{% translate "Toggle dark mode" %}">
-        <span class="show-light">{% icon "moon" %}</span><span class="show-dark">{% icon "sun" %}</span>
+      <button class="theme-switch" type="button" role="switch" aria-checked="false" data-theme-toggle data-toggle-squash title="{% translate "Toggle dark mode" %}" aria-label="{% translate "Toggle dark mode" %}">
+        <span class="theme-switch-track" aria-hidden="true">
+          <span class="theme-switch-thumb">
+            <span class="show-light">{% icon "moon" 14 %}</span><span class="show-dark">{% icon "sun" 14 %}</span>
+          </span>
+        </span>
       </button>
       {% if request.resolver_match.url_name == "login" %}
         <a class="text-action" href="{% url 'register' %}">{% translate "Create account" %}</a>
@@ -105,7 +108,7 @@
       {% endif %}
     </nav>
   </header>
-  <main class="public-main" id="content" tabindex="-1">
+  <main class="public-main" id="content" tabindex="-1" data-skeleton-handoff>
     {% block public_content %}{% endblock %}
   </main>
 {% endif %}

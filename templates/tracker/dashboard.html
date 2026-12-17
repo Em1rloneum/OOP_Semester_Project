@@ -1,22 +1,31 @@
 {% extends "base.html" %}
 {% load i18n tracker_extras %}
-{% block title %}{% translate "Dashboard" %}{% endblock %}
+{% block title %}{% translate "Home" %}{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <div>
-    <span class="eyebrow">{% translate "Dashboard" %}</span>
+    <span class="eyebrow">{% translate "Home" %}</span>
     <h1>{% blocktranslate with name=user.get_short_name|default:user.username %}Hi, {{ name }}{% endblocktranslate %}</h1>
     <p class="muted">{% blocktranslate with month=summary.month|date:"F Y" %}Here is how {{ month }} is going.{% endblocktranslate %}</p>
   </div>
-  <div class="month-switch" role="group" aria-label="{% translate "Choose month" %}">
-    <a class="icon-btn" href="?month={{ summary.previous_month|date:'Y-m' }}" aria-label="{% translate "Previous month" %}">{% icon "chevron-left" %}</a>
-    <span class="month-label">{% icon "calendar" 16 %} {{ summary.month|date:"F Y" }}</span>
-    {% if summary.next_month %}
-      <a class="icon-btn" href="?month={{ summary.next_month|date:'Y-m' }}" aria-label="{% translate "Next month" %}">{% icon "chevron-right" %}</a>
-    {% else %}
-      <span class="icon-btn disabled" aria-hidden="true">{% icon "chevron-right" %}</span>
-    {% endif %}
+  <div class="header-actions">
+    <form class="search-expand search-expand-compact" method="get" action="{% url 'transaction-list' %}" role="search" data-search-expand="compact">
+      <button class="search-expand-trigger" type="button" data-search-trigger aria-label="{% translate "Search transactions" %}" aria-expanded="false">
+        {% icon "search" 17 %}
+      </button>
+      <input class="search-expand-input" type="search" name="q" placeholder="{% translate "Search transactions..." %}" aria-label="{% translate "Search transactions" %}" autocomplete="off">
+      <button class="search-expand-clear" type="button" data-search-clear aria-label="{% translate "Clear search" %}" hidden>{% icon "x" 14 %}</button>
+    </form>
+    <div class="month-switch" role="group" aria-label="{% translate "Choose month" %}">
+      <a class="icon-btn" href="?month={{ summary.previous_month|date:'Y-m' }}" data-magnetic="0.18" aria-label="{% translate "Previous month" %}">{% icon "chevron-left" %}</a>
+      <span class="month-label">{% icon "calendar" 16 %} {{ summary.month|date:"F Y" }}</span>
+      {% if summary.next_month %}
+        <a class="icon-btn" href="?month={{ summary.next_month|date:'Y-m' }}" data-magnetic="0.18" aria-label="{% translate "Next month" %}">{% icon "chevron-right" %}</a>
+      {% else %}
+        <span class="icon-btn disabled" aria-hidden="true">{% icon "chevron-right" %}</span>
+      {% endif %}
+    </div>
   </div>
 </div>
 
@@ -24,24 +33,6 @@
   {% url 'account-create' as create_url %}
   {% include "includes/empty_state.html" with icon_name="wallet" title=_("Add your first account") text=_("Accounts are where your money lives – a wallet, a bank account or a credit card.") action_url=create_url action_label=_("Add account") %}
 {% else %}
-
-{% if not currency_confirmed %}
-<section class="card currency-setup-card" aria-labelledby="standard-currency-heading">
-  <div class="currency-setup-copy">
-    <h2 id="standard-currency-heading">{% translate "Choose your standard currency" %}</h2>
-    <p class="muted">{% translate "Dashboard totals and charts automatically convert spending from any currency (such as KGS, PKR, INR, or EUR) into one combined total." %}</p>
-  </div>
-  <form class="currency-setup-form" method="post" action="{% url 'base-currency-update' %}">
-    {% csrf_token %}
-    <input type="hidden" name="next" value="{{ request.get_full_path }}">
-    <div class="currency-setup-field">
-      <label class="sr-only" for="{{ base_currency_form.base_currency.id_for_label }}">{% translate "Standard currency" %}</label>
-      {{ base_currency_form.base_currency }}
-    </div>
-    <button class="btn btn-primary" type="submit">{% translate "Set standard currency" %}</button>
-  </form>
-</section>
-{% endif %}
 
 {% with currency=summary.overview %}
 <section class="currency-report">
@@ -53,35 +44,21 @@
           <small class="muted">{% blocktranslate with code=currency.currency sources=currency.converted_from_currencies|join:", " %}Combined total in {{ code }} (auto-converted from {{ sources }}){% endblocktranslate %}</small>
         {% endif %}
       </div>
-      <details class="currency-switcher">
-        <summary class="link">{% translate "Change currency" %}</summary>
-        <form class="currency-switcher-popover" method="post" action="{% url 'base-currency-update' %}">
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.get_full_path }}">
-          <label for="dashboard-base-currency">{% translate "Standard currency" %}</label>
-          <select name="base_currency" id="dashboard-base-currency" class="input select" data-searchable-select="true">
-            {% for code, label in base_currency_form.base_currency.field.choices %}
-              <option value="{{ code }}"{% if code == currency.currency %} selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-          <button class="btn btn-primary btn-sm btn-block" type="submit">{% translate "Update" %}</button>
-        </form>
-      </details>
     </div>
     <section class="kpis">
-      <div class="card kpi">
+      <div class="card kpi" data-velocity-tilt>
         <span class="kpi-icon kpi-income">{% icon "arrow-down" %}</span>
         <div><small>{% translate "Income" %}</small><strong class="amount-income">{{ currency.total_income|money_in:currency.currency }}</strong></div>
       </div>
-      <div class="card kpi">
+      <div class="card kpi" data-velocity-tilt>
         <span class="kpi-icon kpi-expense">{% icon "arrow-up" %}</span>
         <div><small>{% translate "Expenses" %}</small><strong class="amount-expense">{{ currency.total_expenses|money_in:currency.currency }}</strong></div>
       </div>
-      <div class="card kpi">
+      <div class="card kpi" data-velocity-tilt>
         <span class="kpi-icon kpi-net">{% icon "trend" %}</span>
         <div>
           <small>{% translate "Net savings" %}</small>
-          <strong>{{ currency.net|signed_money_in:currency.currency }}</strong>
+          <strong class="{% if currency.net < 0 %}amount-deficit{% elif currency.net > 0 %}amount-income{% endif %}">{{ currency.net|signed_money_in:currency.currency }}</strong>
           {% if currency.total_income %}<span class="kpi-note">{% blocktranslate with rate=currency.savings_rate %}{{ rate }}% of income saved{% endblocktranslate %}</span>{% endif %}
         </div>
       </div>
@@ -89,7 +66,7 @@
   </div>
 
   <section class="grid-dashboard">
-  <div class="card spending-card">
+  <div class="card spending-card" data-scroll-reveal="donut">
     <div class="card-head">
       <h2>{% blocktranslate with code=currency.currency %}Spending by category · {{ code }}{% endblocktranslate %}</h2>
       <a class="link" href="{% url 'transaction-list' %}?kind=expense&amp;date_from={{ summary.month|date:'Y-m-d' }}&amp;date_to={{ summary.month|date:'Y-m-t' }}">{% translate "See all" %}</a>
@@ -107,7 +84,7 @@
         {% endwith %}
         <ul class="legend">
           {% for row in currency.spending_by_category %}
-            <li>
+            <li style="--row-i: {{ forloop.counter0 }}">
               <span class="dot" style="--c: {{ row.color }}"></span>
               <span class="legend-name">{% category_icon row.icon 15 "legend-icon" %}<span>{{ row.name }}</span></span>
               <span class="legend-value">{{ row.total|chart_amount:currency.currency }}</span>
@@ -121,21 +98,60 @@
     {% endif %}
   </div>
 
-  <div class="card">
-    <div class="card-head">
+  <div class="card trend-card" data-scroll-reveal="bars">
+    <div class="card-head trend-card-head">
       <h2>{% blocktranslate with code=currency.currency %}Last 6 months · {{ code }}{% endblocktranslate %}</h2>
       <div class="chart-legend"><span class="dot" style="--c: var(--income)"></span> {% translate "Income" %} <span class="dot" style="--c: var(--expense)"></span> {% translate "Expenses" %}</div>
     </div>
-    <div class="bars">
-      {% for m in currency.trend %}
-        <div class="bar-group {% if m.month == summary.month %}is-current{% endif %}">
-          <div class="bar-pair">
-            <span class="bar bar-income" style="height: {{ m.income_pct }}%" title="{% blocktranslate with amount=m.income|money_in:currency.currency %}Income {{ amount }}{% endblocktranslate %}"></span>
-            <span class="bar bar-expense" style="height: {{ m.expense_pct }}%" title="{% blocktranslate with amount=m.expense|money_in:currency.currency %}Expenses {{ amount }}{% endblocktranslate %}"></span>
+    <div
+      class="bars-chart"
+      data-bar-chart
+      data-label-income="{% translate 'Income' %}"
+      data-label-expense="{% translate 'Expenses' %}"
+      data-label-savings="{% translate 'Net savings' %}"
+      data-label-hint="{% translate 'Click to view transactions' %}"
+    >
+      <div class="bars-yaxis" aria-hidden="true">
+        {% for tick in currency.trend_ticks %}<span>{{ tick }}</span>{% endfor %}
+      </div>
+      <div class="bars">
+        {% for m in currency.trend %}
+          <div class="bar-group {% if m.month == summary.month %}is-current{% endif %}" style="--bar-i: {{ forloop.counter0 }}">
+            <div class="bar-pair">
+              <a
+                class="bar-rail bar-rail-income"
+                href="{% url 'transaction-list' %}?kind=income&amp;date_from={{ m.month|date:'Y-m-d' }}&amp;date_to={{ m.month|date:'Y-m-t' }}"
+                data-bar-trigger
+                data-bar-kind="income"
+                data-bar-month="{{ m.month|date:'F Y' }}"
+                data-bar-income="{{ m.income|money_in:currency.currency }}"
+                data-bar-expense="{{ m.expense|money_in:currency.currency }}"
+                data-bar-net="{{ m.net|signed_money_in:currency.currency }}"
+                data-bar-net-sign="{% if m.net < 0 %}deficit{% elif m.net > 0 %}income{% else %}neutral{% endif %}"
+                aria-label="{% blocktranslate with month=m.month|date:'F Y' amount=m.income|money_in:currency.currency %}{{ month }} income {{ amount }}{% endblocktranslate %}"
+              >
+                <span class="bar bar-income{% if m.income_pct == 0 %} is-empty{% endif %}" style="height: {{ m.income_pct }}%"></span>
+              </a>
+              <a
+                class="bar-rail bar-rail-expense"
+                href="{% url 'transaction-list' %}?kind=expense&amp;date_from={{ m.month|date:'Y-m-d' }}&amp;date_to={{ m.month|date:'Y-m-t' }}"
+                data-bar-trigger
+                data-bar-kind="expense"
+                data-bar-month="{{ m.month|date:'F Y' }}"
+                data-bar-income="{{ m.income|money_in:currency.currency }}"
+                data-bar-expense="{{ m.expense|money_in:currency.currency }}"
+                data-bar-net="{{ m.net|signed_money_in:currency.currency }}"
+                data-bar-net-sign="{% if m.net < 0 %}deficit{% elif m.net > 0 %}income{% else %}neutral{% endif %}"
+                aria-label="{% blocktranslate with month=m.month|date:'F Y' amount=m.expense|money_in:currency.currency %}{{ month }} expenses {{ amount }}{% endblocktranslate %}"
+              >
+                <span class="bar bar-expense{% if m.expense_pct == 0 %} is-empty{% endif %}" style="height: {{ m.expense_pct }}%"></span>
+              </a>
+            </div>
+            <a class="bar-month-link" href="?month={{ m.month|date:'Y-m' }}">{{ m.month|date:"M" }}</a>
           </div>
-          <small>{{ m.month|date:"M" }}</small>
-        </div>
-      {% endfor %}
+        {% endfor %}
+      </div>
+      <div class="bar-tooltip" data-bar-tooltip role="tooltip" aria-hidden="true"></div>
     </div>
   </div>
 
@@ -144,7 +160,7 @@
 {% endwith %}
 
 <section class="kpis">
-  <div class="card kpi">
+  <div class="card kpi" data-velocity-tilt>
     <span class="kpi-icon kpi-budget">{% icon "target" %}</span>
     <div>
       <small>{% translate "Budgets" %}</small>
@@ -159,16 +175,19 @@
 </section>
 
 <section class="grid-dashboard">
-  <div class="card">
+  <div class="card" data-scroll-reveal="progress">
     <div class="card-head">
       <h2>{% translate "Budgets" %}</h2>
       <a class="link" href="{% url 'budget-list' %}?month={{ summary.month|date:'Y-m' }}">{% translate "Manage" %}</a>
     </div>
     {% for budget in summary.budgets %}
-      <div class="budget-row">
+      <div class="budget-row" style="--row-i: {{ forloop.counter0 }}">
         <div class="budget-row-top">
           <span class="budget-row-label"><span class="cat-icon cat-icon-xs" style="--c: {{ budget.category.color }}">{% category_icon budget.category.icon 14 %}</span><span>{{ budget.category.display_name }} <small class="muted">{{ budget.currency }}</small></span></span>
-          <span class="muted">{{ budget.spent|money_in:budget.currency }} / {{ budget.allowance|money_in:budget.currency }}</span>
+          <span class="budget-row-right">
+            <span class="muted">{{ budget.spent|money_in:budget.currency }} / {{ budget.allowance|money_in:budget.currency }}</span>
+            {% with bkey=budget.pk|stringformat:"s" %}{% include "includes/liquid_heart.html" with heart_key="budget-"|add:bkey extra_class="liquid-heart-xs" %}{% endwith %}
+          </span>
         </div>
         <div class="progress progress-{{ budget.status }}"><span style="width: {{ budget.percent_used|clamp_percent }}%"></span></div>
       </div>
@@ -180,7 +199,7 @@
     {% endfor %}
   </div>
 
-  <div class="card">
+  <div class="card" data-scroll-reveal="list">
     <div class="card-head">
       <h2>{% translate "Recent activity" %}</h2>
       <a class="link" href="{% url 'transaction-list' %}">{% translate "View all" %}</a>
@@ -198,18 +217,18 @@
   </div>
 </section>
 
-<section class="card">
+<section class="card" data-scroll-reveal="cards">
   <div class="card-head">
     <h2>{% translate "Accounts" %}</h2>
     <a class="link" href="{% url 'account-list' %}">{% translate "Manage" %}</a>
   </div>
   <div class="account-strip">
     {% for account in accounts %}
-      <a class="account-chip" href="{{ account.get_absolute_url }}">
+      <a class="account-chip" href="{{ account.get_absolute_url }}" data-velocity-tilt="0.7">
         <span class="account-chip-icon acc-{{ account.kind }}">{% icon account.icon 18 %}</span>
         <span>
           <small>{{ account.name }} · {{ account.currency }}</small>
-          <strong class="{% if account.is_overdrawn %}text-expense{% endif %}">{{ account.balance|money_in:account.currency }}</strong>
+          <strong class="{% if account.balance < 0 or account.is_overdrawn %}text-expense{% endif %}">{{ account.balance|money_in:account.currency }}</strong>
           {% if account.converted_balance is not None %}<small class="muted">≈ {{ account.converted_balance|money_in:base_currency }}</small>{% endif %}
         </span>
       </a>

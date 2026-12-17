@@ -66,6 +66,20 @@ python manage.py runserver
 
 Open <http://127.0.0.1:8000/>.
 
+### Running on your phone (same Wi-Fi)
+
+1. Connect your computer and your phone to the **same Wi-Fi network**.
+2. Start the server bound to your local network using the built-in helper command:
+
+   ```bash
+   python manage.py runphone
+   ```
+
+   *(Or manually: `python manage.py runserver 0.0.0.0:8000` — local LAN IP addresses are automatically allowed in `DEBUG` mode, or you can set `DJANGO_ALLOWED_HOSTS` explicitly.)*
+3. Open the **Phone URL** printed in your terminal (for example `http://192.168.1.42:8000/`) in Safari or Chrome on your phone.
+4. **Optional — Install like an app:** In your phone browser menu, tap **Share → Add to Home Screen** (iOS) or **Menu → Add to Home screen / Install app** (Android). BudgetWise includes a web app manifest (`static/manifest.webmanifest`) and safe-area mobile layout so it opens full-screen with its home screen icon.
+5. **Windows Firewall note:** If the page does not load on your phone, make sure Windows Defender Firewall allows Python on Private networks (port `8000`), and note that some university or public Wi-Fi networks enable client isolation (in which case a phone hotspot works great).
+
 If you ran `seed_demo`, you can log in with:
 
 | Username | Password | Role |
@@ -112,7 +126,8 @@ development:
 |---|---|---|
 | `DJANGO_SECRET_KEY` | development key | **Must** be set in production |
 | `DJANGO_DEBUG` | `1` | Set to `0` in production |
-| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host names |
+| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` (+ auto LAN IPs in dev) | Comma-separated host names |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | local dev origins | Comma-separated origins (e.g. `https://example.com`) |
 | `DJANGO_TIME_ZONE` | `UTC` | e.g. `Asia/Tashkent`, `Europe/London` |
 
 ---
@@ -150,9 +165,11 @@ docs/                   OOP report and test results
 |---|---|---|
 | Landing page | `/` | Everyone |
 | Register / Log in | `/auth/register/`, `/auth/login/` | Everyone |
-| Dashboard | `/dashboard/` | Logged-in users |
+| Home | `/dashboard/` | Logged-in users |
 | Transactions (search/filter/sort, export) | `/transactions/` | Logged-in users |
 | Transaction detail / create / edit / delete | `/transactions/<id>/…` | Owner only |
 | Accounts, Categories, Budgets | `/accounts/`, `/categories/`, `/budgets/` | Logged-in users (own data) |
+| Settings (theme, language, standard currency) | `/settings/` | Logged-in users |
+| Profile (account details) | `/profile/` | Logged-in users |
 | Admin panel | `/manage/` | Administrators only |
 | Django admin | `/admin/` | Administrators only |

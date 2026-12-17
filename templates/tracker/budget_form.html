@@ -26,7 +26,7 @@
       <legend>{% translate "Budget policy" %}<span class="req">*</span></legend>
       <div class="choice-cards">
         {% for radio in form.policy %}
-          <label class="choice-card">
+          <label class="choice-card" data-toggle-squash>
             {{ radio.tag }}
             <span class="choice-body">
               <strong>{{ radio.choice_label }}</strong>
@@ -44,7 +44,7 @@
 
     <div class="form-actions">
       <a class="btn btn-ghost" href="{% url 'budget-list' %}">{% translate "Cancel" %}</a>
-      <button class="btn btn-primary" type="submit">{% icon "check" 16 %} {% translate "Save budget" %}</button>
+      <button class="btn btn-primary" type="submit" data-magnetic data-btn-progress>{% icon "check" 16 %} {% translate "Save budget" %}</button>
     </div>
   </form>
 </div>

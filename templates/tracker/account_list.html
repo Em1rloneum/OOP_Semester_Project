@@ -9,7 +9,7 @@
     <h1>{% translate "Accounts" %}</h1>
     <p class="muted">{% translate "Each account type follows its own spending rule." %}</p>
   </div>
-  <a class="btn btn-primary" href="{% url 'account-create' %}">{% icon "plus" 16 %} {% translate "New account" %}</a>
+  <a class="btn btn-primary" href="{% url 'account-create' %}" data-magnetic>{% icon "plus" 16 %} {% translate "New account" %}</a>
 </div>
 
 {% if accounts %}
@@ -17,22 +17,22 @@
     {% for totals in currency_totals %}
       <span>
         <small>{% blocktranslate with code=totals.currency %}Net worth · {{ code }}{% endblocktranslate %}{% if totals.converted_from %} · {% blocktranslate with sources=totals.converted_from|join:", " %}incl. {{ sources }}{% endblocktranslate %}{% endif %}</small>
-        <strong class="{% if totals.net_worth < 0 %}amount-expense{% endif %}">{{ totals.net_worth|money_in:totals.currency }}</strong>
+        <strong class="{% if totals.net_worth < 0 %}amount-deficit{% endif %}">{{ totals.net_worth|money_in:totals.currency }}</strong>
       </span>
-      <span><small>{% blocktranslate with code=totals.currency %}Available · {{ code }}{% endblocktranslate %}</small><strong>{{ totals.total_available|money_in:totals.currency }}</strong></span>
+      <span><small>{% blocktranslate with code=totals.currency %}Available · {{ code }}{% endblocktranslate %}</small><strong class="{% if totals.total_available < 0 %}amount-deficit{% endif %}">{{ totals.total_available|money_in:totals.currency }}</strong></span>
     {% endfor %}
     <span><small>{% translate "Accounts" %}</small><strong>{{ accounts|length }}</strong></span>
   </div>
 
   <div class="account-grid">
     {% for account in accounts %}
-      <a class="card account-card acc-card-{{ account.kind }}" href="{{ account.get_absolute_url }}">
+      <a class="card account-card acc-card-{{ account.kind }}" href="{{ account.get_absolute_url }}" data-velocity-tilt data-scroll-reveal="progress" style="--row-i: {{ forloop.counter0 }}">
         <div class="account-card-top">
           <span class="account-chip-icon acc-{{ account.kind }}">{% icon account.icon 20 %}</span>
           <span class="badge">{{ account.type_label }}</span>
         </div>
         <h3>{{ account.name }}</h3>
-        <p class="account-balance {% if account.is_overdrawn %}text-expense{% endif %}">
+        <p class="account-balance {% if account.balance < 0 or account.is_overdrawn %}text-expense{% endif %}">
           {{ account.balance|money_in:account.currency }}
           {% if account.converted_balance is not None %}<small class="account-converted muted">≈ {{ account.converted_balance|money_in:base_currency }}</small>{% endif %}
         </p>

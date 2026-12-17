@@ -11,17 +11,17 @@
   </div>
   <div class="header-actions">
     <div class="month-switch" role="group" aria-label="{% translate "Choose month" %}">
-      <a class="icon-btn" href="?month={{ previous_month|date:'Y-m' }}" aria-label="{% translate "Previous month" %}">{% icon "chevron-left" %}</a>
+      <a class="icon-btn" href="?month={{ previous_month|date:'Y-m' }}" data-magnetic="0.18" aria-label="{% translate "Previous month" %}">{% icon "chevron-left" %}</a>
       <span class="month-label">{% icon "calendar" 16 %} {{ month|date:"F Y" }}</span>
-      <a class="icon-btn" href="?month={{ next_month|date:'Y-m' }}" aria-label="{% translate "Next month" %}">{% icon "chevron-right" %}</a>
+      <a class="icon-btn" href="?month={{ next_month|date:'Y-m' }}" data-magnetic="0.18" aria-label="{% translate "Next month" %}">{% icon "chevron-right" %}</a>
     </div>
-    <a class="btn btn-primary" href="{% url 'budget-create' %}?month={{ month|date:'Y-m' }}">{% icon "plus" 16 %} {% translate "New budget" %}</a>
+    <a class="btn btn-primary" href="{% url 'budget-create' %}?month={{ month|date:'Y-m' }}" data-magnetic>{% icon "plus" 16 %} {% translate "New budget" %}</a>
   </div>
 </div>
 
 {% if budgets %}
   {% for group in currency_groups %}
-    <div class="card budget-total">
+    <div class="card budget-total" data-scroll-reveal="progress">
       <div class="budget-total-text">
         <small>{% blocktranslate with month=month|date:"F" code=group.currency %}Total for {{ month }} · {{ code }}{% endblocktranslate %}</small>
         <strong>{{ group.total_spent|money_in:group.currency }} <span class="muted">{% blocktranslate with amount=group.total_limit|money_in:group.currency %}of {{ amount }}{% endblocktranslate %}</span></strong>
@@ -33,7 +33,7 @@
 
   <div class="budget-grid">
     {% for b in budgets %}
-      <div class="card budget-card status-{{ b.status }}">
+      <div class="card budget-card status-{{ b.status }}" data-velocity-tilt data-scroll-reveal="progress" style="--row-i: {{ forloop.counter0 }}">
         <div class="budget-card-head">
           <span class="cat-icon" style="--c: {{ b.category.color }}">{% category_icon b.category.icon 19 %}</span>
           <div>
@@ -57,6 +57,7 @@
           {% endif %}
           {% if b.carried_over > 0 %}<span class="muted" title="{% translate "Unspent money carried over from last month" %}">{% blocktranslate with amount=b.carried_over|money_in:b.currency %}+{{ amount }} rolled over{% endblocktranslate %}</span>{% endif %}
           <span class="row-actions">
+            {% with bkey=b.pk|stringformat:"s" %}{% include "includes/liquid_heart.html" with heart_key="budget-"|add:bkey extra_class="liquid-heart-sm" %}{% endwith %}
             <a class="icon-btn icon-btn-sm" href="{% url 'transaction-list' %}?category={{ b.category.pk }}&kind=expense&date_from={{ b.month|date:'Y-m-d' }}" aria-label="{% translate "See transactions" %}">{% icon "list" 16 %}</a>
             <a class="icon-btn icon-btn-sm" href="{% url 'budget-update' b.pk %}" aria-label="{% translate "Edit budget" %}">{% icon "edit" 16 %}</a>
             <a class="icon-btn icon-btn-sm danger" href="{% url 'budget-delete' b.pk %}" aria-label="{% translate "Delete budget" %}">{% icon "trash" 16 %}</a>
@@ -70,7 +71,7 @@
   {% include "includes/empty_state.html" with icon_name="target" title=_("No budgets for this month") text=_("Set a spending limit for a category and choose how strict it should be.") action_url=create_url action_label=_("Create a budget") %}
 {% endif %}
 
-<section class="policy-explainer">
+<section class="policy-explainer" data-scroll-reveal="cards">
   <h2>{% translate "Budget types" %}</h2>
   <div class="policy-cards">
     <div class="card policy-card"><span class="badge badge-policy-strict">{% translate "Strict" %}</span><p>{% translate "Add a reason when you record an expense above the monthly limit." %}</p></div>

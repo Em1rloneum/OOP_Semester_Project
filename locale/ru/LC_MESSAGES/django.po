@@ -1329,6 +1329,99 @@ msgstr "Сумма будет пересчитана из %(from)s в %(to)s (1 
 msgid "Will auto-convert from %(from)s to %(to)s on %(account)s (1 %(from)s = %(rate)s %(to)s)"
 msgstr "Сумма будет пересчитана из %(from)s в %(to)s на счёт «%(account)s» (1 %(from)s = %(rate)s %(to)s)"
 
+msgid "Hold to confirm"
+msgstr "Удерживайте для подтверждения"
+
+msgid "Keep holding..."
+msgstr "Удерживайте..."
+
+msgid "Hold a little longer"
+msgstr "Удерживайте чуть дольше"
+
+msgid "Confirmed!"
+msgstr "Подтверждено!"
+
+msgid "Hold the delete button to confirm"
+msgstr "Удерживайте кнопку удаления для подтверждения"
+
+msgid "Working..."
+msgstr "Выполняется..."
+
+msgid "Exporting..."
+msgstr "Экспорт..."
+
+msgid "Exported"
+msgstr "Экспортировано"
+
+msgid "Clear search"
+msgstr "Очистить поиск"
+
+msgid "Search transactions"
+msgstr "Поиск операций"
+
+msgid "Search transactions..."
+msgstr "Поиск операций..."
+
+msgid "Add to favorites"
+msgstr "Добавить в избранное"
+
+msgid "Remove from favorites"
+msgstr "Убрать из избранного"
+
+msgid "Home"
+msgstr "Главная"
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Manage your account details and standard currency."
+msgstr "Управляйте данными аккаунта и основной валютой."
+
+msgid "Log in to see your home overview."
+msgstr "Войдите, чтобы открыть главную страницу."
+
+msgid "Choose your standard currency when creating your account. You can change it later in Settings."
+msgstr "Выберите основную валюту при создании аккаунта. Позже её можно изменить в Настройках."
+
+msgid "Home totals and charts are combined and shown in this currency."
+msgstr "Итоги и графики на главной странице объединяются и показываются в этой валюте."
+
+msgid "Standard currency set to %(code)s."
+msgstr "Основная валюта установлена: %(code)s."
+
+msgid "Customize appearance, language, and your standard currency."
+msgstr "Настройте оформление, язык и основную валюту."
+
+msgid "Preferences"
+msgstr "Параметры"
+
+msgid "Dark mode"
+msgstr "Тёмная тема"
+
+msgid "Switch between light and dark appearance."
+msgstr "Переключение между светлым и тёмным оформлением."
+
+msgid "Choose the display language for the interface."
+msgstr "Выберите язык интерфейса."
+
+msgid "Current standard currency: %(code)s"
+msgstr "Текущая основная валюта: %(code)s"
+
+msgid "Sign out"
+msgstr "Выход"
+
+msgid "Log out of your account on this device."
+msgstr "Выйти из аккаунта на этом устройстве."
+
+msgid "Click to view transactions"
+msgstr "Нажмите, чтобы открыть операции"
+
+msgid "%(month)s income %(amount)s"
+msgstr "Доходы за %(month)s: %(amount)s"
+
+msgid "%(month)s expenses %(amount)s"
+msgstr "Расходы за %(month)s: %(amount)s"
+
 # --- Date formats (Django date filter syntax) --------------------------------
 msgid "M j"
 msgstr "j b"

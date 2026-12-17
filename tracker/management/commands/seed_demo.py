@@ -22,7 +22,17 @@ from django.utils import timezone
 from tracker.domain.exceptions import BusinessRuleError
 from tracker.domain.reports import shift_month
 from tracker.domain.services import TransactionService
-from tracker.models import BankAccount, Budget, CashAccount, Category, CreditCardAccount, Tag, Transaction
+from tracker.models import (
+    Account,
+    BankAccount,
+    Budget,
+    CashAccount,
+    Category,
+    CreditCardAccount,
+    Tag,
+    Transaction,
+    set_user_base_currency,
+)
 
 User = get_user_model()
 
@@ -74,6 +84,7 @@ class Command(BaseCommand):
             user.is_staff = is_staff
             user.is_superuser = is_staff
             user.save()
+            set_user_base_currency(user, Account.Currency.USD)
         return user
 
     def _seed(self, user):

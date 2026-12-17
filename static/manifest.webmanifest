@@ -1,0 +1,19 @@
+{
+  "name": "BudgetWise",
+  "short_name": "BudgetWise",
+  "description": "Personal expense and budget tracker.",
+  "start_url": "/dashboard/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f6f0",
+  "theme_color": "#1b503f",
+  "icons": [
+    {
+      "src": "/static/img/budgetwise-mark.svg?v=4",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -55,6 +55,10 @@ class SignInView(LoginView):
 class ProfileView(LoginRequiredMixin, TemplateView):
     template_name = "users/profile.html"
 
+
+class SettingsView(LoginRequiredMixin, TemplateView):
+    template_name = "users/settings.html"
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         base_currency = get_user_base_currency(self.request.user)

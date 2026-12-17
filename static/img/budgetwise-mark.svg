@@ -1,7 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="11" fill="#164b3b"/>
-  <path d="M7 12c6-1 11 0 15 3v22c-4-3-9-4-15-3z" fill="#f4eed9"/>
-  <path d="M25 15c5-3 10-4 16-3v22c-6-1-11 0-16 3z" fill="#fffaf0"/>
-  <path d="M32 12.3l4-.7v12.1l-2-1.5-2 2.2z" fill="#b45332"/>
-  <path d="M11 20q4 0 7 1.5M11 25q4 0 7 1.5" fill="none" stroke="#507565" stroke-width="1.6" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="bw-bg" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1d614a"/>
+      <stop offset="55%" stop-color="#144837"/>
+      <stop offset="100%" stop-color="#0b2d22"/>
+    </linearGradient>
+    <radialGradient id="bw-glow" cx="38" cy="14" r="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bw-sheen" x1="0" y1="0" x2="30" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bw-rise" x1="34" y1="33" x2="39" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#5eead4"/>
+    </linearGradient>
+    <linearGradient id="bw-spark" x1="37" y1="11.5" x2="41.5" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Modern deep-emerald squircle with subtle glass sheen & glow -->
+  <rect width="48" height="48" rx="13" fill="url(#bw-bg)"/>
+  <rect width="48" height="48" rx="13" fill="url(#bw-glow)"/>
+  <rect width="48" height="48" rx="13" fill="url(#bw-sheen)"/>
+  <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="12.25" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
+
+  <!-- Geometric "B" monogram in crisp warm ivory -->
+  <path
+    d="M9 15V33M9 15H14.5C17 15 18.6 16.4 18.6 18.9C18.6 21.3 17 23.1 14.5 23.1H9M9 23.1H15.4C18.2 23.1 19.8 25 19.8 28.1C19.8 31.3 18.2 33 15.4 33H9"
+    stroke="#fffdf7"
+    stroke-width="2.9"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Geometric "W" monogram with compact balanced height and ascending mint leg -->
+  <path
+    d="M24.2 18.4L27.5 32.8L31.1 23.2L34.6 32.8"
+    stroke="#e6f7ef"
+    stroke-width="2.9"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M34.6 32.8L38.3 18.4"
+    stroke="url(#bw-rise)"
+    stroke-width="3.0"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Subtle golden growth glint balanced above the peak of W -->
+  <circle cx="39.1" cy="13.8" r="2" fill="url(#bw-spark)"/>
 </svg>

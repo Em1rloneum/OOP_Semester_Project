@@ -1,0 +1,27 @@
+{% load i18n %}<button
+  class="liquid-heart-btn{% if extra_class %} {{ extra_class }}{% endif %}"
+  type="button"
+  data-liquid-heart
+  data-heart-key="{{ heart_key }}"
+  aria-pressed="false"
+  aria-label="{% translate "Add to favorites" %}"
+  title="{% translate "Add to favorites" %}"
+>
+  <svg class="liquid-heart-svg" viewBox="0 0 28 28" width="20" height="20" aria-hidden="true">
+    <defs>
+      <clipPath id="lh-clip-{{ heart_key }}">
+        <path d="M14 23.6C13.6 23.6 4.2 17.5 4.2 10.6C4.2 7.2 6.8 4.8 9.8 4.8C11.7 4.8 13.2 5.8 14 7.1C14.8 5.8 16.3 4.8 18.2 4.8C21.2 4.8 23.8 7.2 23.8 10.6C23.8 17.5 14.4 23.6 14 23.6Z"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#lh-clip-{{ heart_key }})">
+      <g class="liquid-heart-wave-wrap">
+        <path class="liquid-heart-wave" d="M-28 4 Q-21 0 -14 4 T0 4 T14 4 T28 4 T42 4 T56 4 V32 H-28 Z"/>
+        <path class="liquid-heart-wave liquid-heart-wave-back" d="M-28 5.5 Q-21 9.5 -14 5.5 T0 5.5 T14 5.5 T28 5.5 T42 5.5 T56 5.5 V32 H-28 Z"/>
+      </g>
+    </g>
+    <path class="liquid-heart-outline" d="M14 23.6C13.6 23.6 4.2 17.5 4.2 10.6C4.2 7.2 6.8 4.8 9.8 4.8C11.7 4.8 13.2 5.8 14 7.1C14.8 5.8 16.3 4.8 18.2 4.8C21.2 4.8 23.8 7.2 23.8 10.6C23.8 17.5 14.4 23.6 14 23.6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <span class="liquid-heart-sparks" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i>
+  </span>
+</button>
