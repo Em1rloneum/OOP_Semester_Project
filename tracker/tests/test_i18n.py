@@ -66,6 +66,18 @@ class LanguageSwitchTests(ResetLanguageMixin, TrackerTestMixin, TestCase):
         self.assertContains(response, '<html lang="en">')
 
 
+class KyrgyzPublicPageTests(ResetLanguageMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "ky"
+
+    def test_landing_page(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, '<html lang="ky">')
+        self.assertContains(response, "Жеке чыгымдар китеби")
+        self.assertContains(response, "Айлык бюджеттер")
+
+
 class RussianPublicPageTests(ResetLanguageMixin, TestCase):
     def setUp(self):
         super().setUp()
